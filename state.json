@@ -1,30 +1,41 @@
 {
   "elements": {
     "tag": {
-      "visible": false,
+      "visible": true,
       "data": {
-        "text": "exclusivo",
-        "variant": "exclusivo",
+        "text": "URGENTE",
+        "variant": "",
+        "effectIn": "pop",
+        "effectOut": "fade",
+        "effectSwap": "",
         "style": {}
-      }
+      },
+      "until": 0
     },
     "title": {
       "visible": true,
       "data": {
-        "text": "Águas de Matão",
-        "sub": "Vazamento de Esgoto",
+        "text": "ÁGUAS DE MATÃO",
+        "sub": "CONCESSIONÁRIA ARRUMA VAZAMENTO E PIORA A SITUAÇÃO",
         "variant": "",
+        "effectIn": "",
+        "effectOut": "",
+        "effectSwap": "",
         "style": {}
-      }
+      },
+      "until": 0
     },
     "name": {
       "visible": false,
       "data": {
         "name": "Carla Kamel",
-        "role": "Apresentadora",
-        "duration": 1,
+        "role": "Repórter",
+        "duration": 3.5,
         "duckTitle": true,
         "variant": "",
+        "effectIn": "fade",
+        "effectOut": "fade",
+        "effectSwap": "",
         "style": {}
       },
       "until": 0
@@ -32,26 +43,34 @@
     "headline": {
       "visible": true,
       "data": {
-        "text": "vazamento de esgoto no meio da rua preocupa moradores do azul ville",
+        "text": "dona vera toma no rabo mais uma vez",
         "mode": "auto",
         "variant": "",
+        "effectIn": "",
+        "effectOut": "",
+        "effectSwap": "up",
         "style": {}
-      }
+      },
+      "until": 0
     },
     "ticker": {
       "visible": true,
       "data": {
         "items": [
-          "Dona Vera se fode mais uma vez com a Águas de Matão",
-          "Caminhão da Águas de Matão cai em valeta aberta pela concessionária",
-          "Polícia Militar realiza operações contra ferro velhos"
+          "nos siga nas redes sociais",
+          "moradores do bairro santa rosa reclamam de falta de água",
+          "brinquedo com problemas é removido de parquinho no jardim italia"
         ],
         "separator": "|",
-        "speed": 150,
-        "apply": "now",
+        "speed": 120,
+        "apply": "loop",
         "variant": "",
+        "effectIn": "fade",
+        "effectOut": "fade",
+        "effectSwap": "",
         "style": {}
-      }
+      },
+      "until": 0
     },
     "clock": {
       "visible": true,
@@ -59,9 +78,69 @@
         "format": "HH:mm A",
         "timezone": "America/Sao_Paulo",
         "variant": "",
+        "effectIn": "",
+        "effectOut": "",
+        "effectSwap": "",
         "style": {}
-      }
+      },
+      "until": 0
+    },
+    "live": {
+      "visible": true,
+      "data": {
+        "kind": "aovivo",
+        "label": "",
+        "location": "Av. Mastropietro",
+        "detail": "Carla Kamel",
+        "showTime": false,
+        "timezone": "America/Sao_Paulo",
+        "dot": false,
+        "variant": "",
+        "effectIn": "",
+        "effectOut": "",
+        "effectSwap": "",
+        "style": {}
+      },
+      "until": 0
+    },
+    "credit": {
+      "visible": false,
+      "data": {
+        "prefix": "Imagens",
+        "text": "Jota Marcos",
+        "variant": "",
+        "effectIn": "",
+        "effectOut": "",
+        "effectSwap": "",
+        "style": {}
+      },
+      "until": 0
+    },
+    "countdown": {
+      "visible": false,
+      "data": {
+        "label": "AO VIVO EM",
+        "mode": "down",
+        "duration": 10,
+        "target": "",
+        "endText": "",
+        "endAction": "hold",
+        "autostart": false,
+        "variant": "",
+        "effectIn": "",
+        "effectOut": "",
+        "effectSwap": "",
+        "style": {},
+        "running": false,
+        "startedAt": 0,
+        "accumulated": 0
+      },
+      "until": 0
     }
   },
-  "updatedAt": 1796860806882
+  "look": {
+    "profile": "normal",
+    "overrides": {}
+  },
+  "updatedAt": 1796864074080
 }

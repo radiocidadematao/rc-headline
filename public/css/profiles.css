@@ -1,0 +1,18 @@
+/* ==========================================================================
+   RC HEADLINE — AJUSTES DE CSS POR PERFIL
+   Cores, fontes, tamanhos e efeitos de cada perfil ficam em profiles.json
+   (editáveis pela API e pelo painel). Use este arquivo apenas para o que
+   variáveis não resolvem, com o seletor html[data-profile="ID"].
+   ========================================================================== */
+
+/* Notícia extraordinária: filete amarelo no topo da faixa principal */
+html[data-profile="extraordinaria"] #gc-headline .gc-bar { box-shadow: inset 0 6px 0 #FFD400; }
+
+/* Acidentes: nada pisca ou pulsa */
+html[data-profile="acidente"] #gc-tag[data-state="in"] .gc-bar,
+html[data-profile="acidente"] .gc-live__dot { animation: none !important; }
+
+/* Comercial: cantos levemente arredondados */
+html[data-profile="comercial"] #gc-headline .gc-bar,
+html[data-profile="comercial"] .gc-label .gc-bar,
+html[data-profile="comercial"] #gc-tag .gc-bar { border-radius: 4px; }

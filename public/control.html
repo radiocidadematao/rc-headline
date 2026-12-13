@@ -2,216 +2,612 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>RC Headline — Painel de Teste</title>
+<title>RC Headline — Painel de Controle</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  :root { --bg:#111317; --panel:#1a1d23; --line:#2a2e37; --fg:#e8e9ec; --mut:#8b909c; --acc:#ff00de; --ok:#2ecc71; --in:#1f8f4e; --out:#8f1f2a; }
+  :root { --bg:#101216; --panel:#181b21; --panel2:#1f232b; --line:#2a2f39; --fg:#e8e9ec; --mut:#8b909c; --acc:#ff00de; --ok:#2ecc71; --in:#1d8a4b; --out:#8f1f2a; --warn:#e0a400; }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  header { display:flex; align-items:center; gap:16px; padding:12px 20px; border-bottom:1px solid var(--line); }
-  header h1 { font-size:16px; margin:0; letter-spacing:.02em; }
-  header .dot { width:10px; height:10px; border-radius:50%; background:#c33; display:inline-block; margin-right:6px; }
-  header .dot.on { background:var(--ok); }
-  header .sp { flex:1; }
-  main { display:grid; grid-template-columns: minmax(420px, 560px) 1fr; gap:16px; padding:16px 20px; }
-  .col { display:flex; flex-direction:column; gap:12px; min-width:0; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
-  .card h2 { font-size:13px; margin:0 0 10px; display:flex; align-items:center; gap:8px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); }
-  .card h2 .st { margin-left:auto; font-size:11px; padding:2px 8px; border-radius:10px; background:#2a2e37; color:var(--mut); text-transform:none; letter-spacing:0; }
-  .card h2 .st.on { background:var(--in); color:#fff; }
-  label { display:block; font-size:12px; color:var(--mut); margin:6px 0 3px; }
-  input, textarea, select { width:100%; background:#0d0f12; color:var(--fg); border:1px solid var(--line); border-radius:5px; padding:7px 9px; font:inherit; }
-  textarea { resize:vertical; min-height:60px; }
-  .row { display:flex; gap:8px; }
+  html, body { height: 100%; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:15px; margin:0; letter-spacing:.02em; white-space:nowrap; }
+  .dot { width:9px; height:9px; border-radius:50%; background:#c33; display:inline-block; margin-right:5px; }
+  .dot.on { background:var(--ok); }
+  .sp { flex:1; }
+  nav { display:flex; gap:2px; padding:0 16px; border-bottom:1px solid var(--line); }
+  nav button { background:none; border:0; border-bottom:2px solid transparent; border-radius:0; color:var(--mut); padding:10px 14px; font-weight:600; }
+  nav button.on { color:var(--fg); border-bottom-color:var(--acc); }
+  main { flex:1; min-height:0; display:grid; grid-template-columns: minmax(460px, 600px) 1fr; }
+  .left { overflow:auto; padding:14px 16px; border-right:1px solid var(--line); }
+  .right { overflow:auto; padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
+  .tab { display:none; flex-direction:column; gap:10px; }
+  .tab.on { display:flex; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .card h2 { font-size:12px; margin:0 0 8px; display:flex; align-items:center; gap:8px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); }
+  .badge { margin-left:auto; font-size:11px; padding:2px 8px; border-radius:10px; background:#2a2f39; color:var(--mut); text-transform:none; letter-spacing:0; }
+  .badge.on { background:var(--in); color:#fff; }
+  .badge.anim { background:var(--warn); color:#111; }
+  label.f { display:block; font-size:11px; color:var(--mut); margin:6px 0 2px; }
+  input, textarea, select { width:100%; background:#0c0e11; color:var(--fg); border:1px solid var(--line); border-radius:5px; padding:6px 8px; font:inherit; }
+  input[type=checkbox] { width:auto; }
+  input[type=color] { width:38px; height:30px; padding:2px; flex:none; }
+  input[type=range] { padding:0; }
+  textarea { resize:vertical; min-height:54px; }
+  .row { display:flex; gap:8px; align-items:flex-end; }
   .row > * { flex:1; min-width:0; }
-  .btns { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
-  button { background:#2a2e37; color:var(--fg); border:1px solid #363b46; border-radius:5px; padding:7px 12px; font:600 13px system-ui, sans-serif; cursor:pointer; }
-  button:hover { background:#343945; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 8px; }
+  .btns { display:flex; gap:5px; margin-top:8px; flex-wrap:wrap; }
+  button { background:#2a2f39; color:var(--fg); border:1px solid #363c48; border-radius:5px; padding:6px 11px; font:600 12px system-ui, sans-serif; cursor:pointer; white-space:nowrap; }
+  button:hover { background:#343a47; }
   button.in { background:var(--in); border-color:#27a85d; }
   button.out { background:var(--out); border-color:#a82734; }
   button.acc { background:#7a0a6b; border-color:#a0168f; }
-  .preview { position:relative; width:100%; aspect-ratio:16/9; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:#000; }
+  button.sm { padding:3px 7px; font-size:11px; }
+  .chk { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--mut); }
+  details > summary { cursor:pointer; color:var(--mut); font-size:11px; margin-top:8px; }
+  .preview { position:relative; width:100%; aspect-ratio:16/9; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:#000; flex:none; }
   .preview iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
-  pre { margin:0; font:12px/1.45 ui-monospace, Consolas, monospace; color:#b9bdc7; white-space:pre-wrap; word-break:break-all; max-height:240px; overflow:auto; }
-  .hint { font-size:12px; color:var(--mut); margin-top:6px; }
-  .chk { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--mut); margin-top:8px; }
-  .chk input { width:auto; }
-  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  pre { margin:0; font:11.5px/1.45 ui-monospace, Consolas, monospace; color:#b9bdc7; white-space:pre-wrap; word-break:break-all; max-height:320px; overflow:auto; }
+  .hint { font-size:11px; color:var(--mut); }
+  .scopes { display:flex; flex-wrap:wrap; gap:4px; }
+  .scopes button.on { background:#7a0a6b; border-color:#a0168f; }
+  .var { display:grid; grid-template-columns: 170px 1fr 22px; gap:6px; align-items:center; padding:3px 0; border-bottom:1px dashed #23272f; }
+  .var .name { font-size:12px; }
+  .var .name small { display:block; color:var(--mut); font:10px ui-monospace, monospace; }
+  .var.over .name { color:#ff7ae9; }
+  .var .ctl { display:flex; gap:6px; align-items:center; }
+  .var .ctl input[type=number] { width:80px; flex:none; }
+  .var .ctl .unit { color:var(--mut); font-size:11px; width:28px; }
+  .list .it { display:flex; gap:8px; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); }
+  .list .it .t { flex:1; min-width:0; }
+  .list .it .t b { display:block; }
+  .list .it .t span { color:var(--mut); font-size:11px; }
+  .tag-on { color:var(--ok); font-weight:700; font-size:11px; margin-left:6px; }
+  table { width:100%; border-collapse:collapse; font-size:11.5px; }
+  td, th { text-align:left; padding:3px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mut); font-weight:600; }
+  .toast { position:fixed; right:16px; bottom:16px; background:#2a2f39; border:1px solid #444; padding:8px 12px; border-radius:6px; opacity:0; transition:opacity .2s; pointer-events:none; max-width:420px; }
+  .toast.show { opacity:1; }
+  .toast.err { border-color:#c33; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .left { border-right:0; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>RC HEADLINE · Painel de Teste do Playout</h1>
+  <h1>RC HEADLINE · Controle</h1>
   <span><span id="dot" class="dot"></span><span id="conn">desconectado</span></span>
+  <span class="hint" id="playouts">playouts: —</span>
   <span class="sp"></span>
-  <label class="chk" style="margin:0"><input type="checkbox" id="cut"> Corte seco (sem animação)</label>
-  <button class="in" data-group="all" data-act="in">TUDO IN</button>
-  <button class="out" data-group="all" data-act="out">TUDO OUT</button>
-  <button class="out" id="clear">LIMPAR (corte)</button>
+  <select id="profileSel" title="Perfil de exibição" style="width:auto"></select>
+  <label class="chk"><input type="checkbox" id="cut"> Corte seco</label>
+  <button class="in" data-run='{"group":"all","action":"in"}'>TUDO IN</button>
+  <button class="out" data-run='{"group":"all","action":"out"}'>TUDO OUT</button>
+  <button class="out" id="clear">LIMPAR</button>
 </header>
+<nav>
+  <button data-tab="op" class="on">Operação</button>
+  <button data-tab="layout">Layout e tema</button>
+  <button data-tab="profiles">Perfis e presets</button>
+  <button data-tab="api">Estado e API</button>
+</nav>
 
 <main>
-  <div class="col">
+  <div class="left">
+    <!-- ============================== OPERAÇÃO -->
+    <section class="tab on" id="tab-op">
+      <div class="card"><h2>Grupos</h2><div class="btns" id="groups" style="margin-top:0"></div></div>
+      <div class="card"><h2>Presets</h2><div class="btns" id="presetBtns" style="margin-top:0"></div></div>
+      <div id="cards" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
 
-    <div class="card">
-      <h2>Grupos</h2>
-      <div class="btns" style="margin-top:0">
-        <button class="in" data-group="lowerthird" data-act="in">Lower third IN</button>
-        <button class="out" data-group="lowerthird" data-act="out">Lower third OUT</button>
-        <button class="in" data-group="tickerbar" data-act="in">Barra ticker IN</button>
-        <button class="out" data-group="tickerbar" data-act="out">Barra ticker OUT</button>
+    <!-- ============================== LAYOUT -->
+    <section class="tab" id="tab-layout">
+      <div class="card">
+        <h2>Escopo</h2>
+        <div class="scopes" id="scopes"></div>
+        <div class="btns">
+          <button id="resetScope">Resetar escopo</button>
+          <button class="out" id="resetAll">Resetar todos os ajustes</button>
+          <button id="exportCss">Exportar CSS</button>
+          <button class="acc" id="saveAsProfile">Salvar como perfil…</button>
+        </div>
+        <p class="hint">Os ajustes valem na hora, em todos os playouts, por cima do perfil ativo. Itens em rosa estão ajustados. "Exportar CSS" gera o trecho para colar no theme.css.</p>
       </div>
-    </div>
+      <div id="vars" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
 
-    <div class="card" data-el="headline">
-      <h2>Headline <span class="st">out</span></h2>
-      <label>Texto (use “|” para forçar a quebra de linha)</label>
-      <textarea name="text">Fogo é pegado em matagal próximo da linha do trem | Mendigos culpam a prefeitura e ameaçam entrar em greve</textarea>
-      <div class="row">
-        <div><label>Modo</label><select name="mode"><option value="auto">auto</option><option value="single">single</option><option value="multi">multi</option></select></div>
-        <div><label>Variante</label><input name="variant" placeholder="ex.: plantao"></div>
+    <!-- ============================== PERFIS / PRESETS -->
+    <section class="tab" id="tab-profiles">
+      <div class="card"><h2>Perfis de exibição</h2><div class="list" id="profileList"></div></div>
+      <div class="card">
+        <h2>Novo perfil a partir do visual atual</h2>
+        <div class="grid2">
+          <div><label class="f">ID (ex.: eleicoes)</label><input id="npId"></div>
+          <div><label class="f">Nome</label><input id="npName"></div>
+        </div>
+        <label class="f">Descrição</label><input id="npDesc">
+        <label class="chk" style="margin-top:6px"><input type="checkbox" id="npData" checked> Incluir efeitos e variantes atuais dos elementos</label>
+        <div class="btns"><button class="acc" id="npSave">Salvar perfil</button></div>
       </div>
-      <div class="btns"><button class="in" data-act="in">IN</button><button class="out" data-act="out">OUT</button><button data-act="update">ATUALIZAR</button><button data-act="toggle">TOGGLE</button></div>
-    </div>
+      <div class="card"><h2>Presets</h2><div class="list" id="presetList"></div></div>
+      <div class="card">
+        <h2>Editar / criar preset</h2>
+        <div class="grid2">
+          <div><label class="f">ID</label><input id="prId"></div>
+          <div><label class="f">Nome</label><input id="prName"></div>
+        </div>
+        <label class="f">Descrição</label><input id="prDesc">
+        <label class="f">Comandos (JSON)</label>
+        <textarea id="prCmds" rows="8" spellcheck="false">[
+  { "profile": "extraordinaria" },
+  { "element": "tag", "action": "in" },
+  { "group": "lowerthird", "action": "in", "delay": 250 }
+]</textarea>
+        <div class="btns"><button class="acc" id="prSave">Salvar preset</button><button id="prTest">Executar sem salvar</button></div>
+      </div>
+    </section>
 
-    <div class="card" data-el="title">
-      <h2>Título (barra azul) <span class="st">out</span></h2>
-      <div class="row">
-        <div><label>Texto</label><input name="text" value="Carla Abu Câmbio"></div>
-        <div><label>Complemento</label><input name="sub" value="Apresentadora"></div>
+    <!-- ============================== ESTADO / API -->
+    <section class="tab" id="tab-api">
+      <div class="card"><h2>No ar agora</h2><table id="statusTable"></table></div>
+      <div class="card"><h2>Playouts conectados</h2><table id="playoutTable"></table></div>
+      <div class="card">
+        <h2>Testar a API</h2>
+        <div class="row">
+          <select id="tMethod" style="flex:0 0 90px"><option>GET</option><option selected>POST</option></select>
+          <input id="tPath" value="/api/status">
+          <button id="tSend" style="flex:0 0 auto">Enviar</button>
+        </div>
+        <label class="f">Corpo (JSON)</label>
+        <textarea id="tBody" rows="4" spellcheck="false">{}</textarea>
+        <div class="btns">
+          <button class="sm" data-ex='["GET","/api/status",""]'>status</button>
+          <button class="sm" data-ex='["GET","/api/schema",""]'>schema</button>
+          <button class="sm" data-ex='["POST","/api/headline/in","{\"text\":\"Texto da manchete | Segunda linha\",\"effect\":\"pop\"}"]'>headline in</button>
+          <button class="sm" data-ex='["POST","/api/ticker/add","{\"item\":\"Nova notícia no ticker\"}"]'>ticker add</button>
+          <button class="sm" data-ex='["POST","/api/countdown/start","{\"duration\":30}"]'>countdown start</button>
+          <button class="sm" data-ex='["POST","/api/layout","{\"vars\":{\"global\":{\"--safe-bottom\":\"70px\"}}}"]'>layout</button>
+          <button class="sm" data-ex='["POST","/api/profiles/acidente/apply",""]'>perfil</button>
+        </div>
       </div>
-      <div class="btns"><button class="in" data-act="in">IN</button><button class="out" data-act="out">OUT</button><button data-act="update">ATUALIZAR</button><button data-act="toggle">TOGGLE</button></div>
-    </div>
-
-    <div class="card" data-el="name">
-      <h2>Entrevistado (sobre o título) <span class="st">out</span></h2>
-      <div class="row">
-        <div><label>Nome</label><input name="name" value="João da Silva"></div>
-        <div><label>Função</label><input name="role" value="Economista"></div>
-      </div>
-      <div class="row">
-        <div><label>Tempo em tela (s, 0 = manual)</label><input name="duration" type="number" min="0" step="0.5" value="6"></div>
-        <div><label>Variante</label><input name="variant" placeholder="ex.: destaque"></div>
-      </div>
-      <label class="chk"><input type="checkbox" name="duckTitle" checked> Ocultar o título enquanto estiver no ar</label>
-      <div class="btns"><button class="in" data-act="in">IN</button><button class="out" data-act="out">OUT</button><button data-act="update">ATUALIZAR</button></div>
-    </div>
-
-    <div class="card" data-el="ticker">
-      <h2>Ticker <span class="st">out</span></h2>
-      <label>Itens (um por linha)</label>
-      <textarea name="items" rows="4">Crise econômica atinge favela da Rocinha
-Ex-vereador cai dentro de rio enquanto gravava vídeo
-Previsão de chuva forte para o fim de semana no Rio</textarea>
-      <div class="row">
-        <div><label>Velocidade (px/s)</label><input name="speed" type="number" min="5" value="150"></div>
-        <div><label>Separador</label><input name="separator" value="|"></div>
-        <div><label>Aplicar</label><select name="apply"><option value="loop">no próximo loop</option><option value="now">agora</option></select></div>
-      </div>
-      <div class="btns"><button class="in" data-act="in">IN</button><button class="out" data-act="out">OUT</button><button data-act="update">ATUALIZAR</button></div>
-    </div>
-
-    <div class="row">
-      <div class="card" data-el="clock" style="flex:1">
-        <h2>Relógio <span class="st">out</span></h2>
-        <label>Formato</label><input name="format" value="HH:mm A">
-        <label>Fuso horário</label><input name="timezone" value="America/Sao_Paulo">
-        <div class="btns"><button class="in" data-act="in">IN</button><button class="out" data-act="out">OUT</button><button data-act="update">OK</button></div>
-      </div>
-      <div class="card" data-el="tag" style="flex:1">
-        <h2>Tag <span class="st">out</span></h2>
-        <label>Texto</label><input name="text" value="URGENTE">
-        <label>Variante</label><input name="variant" placeholder="aovivo, exclusivo, pulse">
-        <div class="btns"><button class="in" data-act="in">IN</button><button class="out" data-act="out">OUT</button><button data-act="update">OK</button></div>
-      </div>
-    </div>
+      <div class="card"><h2>Resposta</h2><pre id="tRes">—</pre></div>
+      <div class="card"><h2>Log de comandos</h2><table id="logTable"></table></div>
+    </section>
   </div>
 
-  <div class="col">
-    <div class="preview"><iframe id="pv" src="playout.html?fit=1&bg=checker"></iframe></div>
-    <div class="row">
-      <label class="chk" style="margin:0"><input type="checkbox" id="guides"> Área segura</label>
-      <label class="chk" style="margin:0"><input type="checkbox" id="black"> Fundo preto</label>
+  <div class="right">
+    <div class="preview"><iframe id="pv" src="playout.html?fit=1&bg=checker&noreport=1"></iframe></div>
+    <div class="row" style="align-items:center">
+      <label class="chk"><input type="checkbox" id="guides" checked> Áreas seguras</label>
+      <label class="chk"><input type="checkbox" id="black"> Fundo preto</label>
+      <span class="sp"></span>
+      <span class="hint" id="profileName"></span>
     </div>
-    <div class="card">
-      <h2>Última requisição</h2>
-      <pre id="req">—</pre>
-    </div>
-    <div class="card">
-      <h2>Resposta</h2>
-      <pre id="res">—</pre>
-    </div>
+    <div class="card"><h2>Última requisição</h2><pre id="req">—</pre></div>
+    <div class="card"><h2>Resposta</h2><pre id="res">—</pre></div>
   </div>
 </main>
+<div class="toast" id="toast"></div>
 
 <script>
 (function () {
+  'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const cut = () => $('#cut').checked;
-
-  function collect(card) {
-    const el = card.dataset.el;
-    const d = {};
-    $$('[name]', card).forEach((f) => {
-      if (f.type === 'checkbox') d[f.name] = f.checked;
-      else if (f.type === 'number') { if (f.value !== '') d[f.name] = Number(f.value); }
-      else if (f.name === 'items') d.items = f.value.split('\n').map((s) => s.trim()).filter(Boolean);
-      else d[f.name] = f.value;
-    });
-    return d;
-  }
-
-  async function call(path, body) {
-    if (cut()) body = Object.assign({ cut: true }, body);
-    $('#req').textContent = `POST ${path}\n${JSON.stringify(body, null, 2)}`;
-    try {
-      const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const j = await r.json();
-      $('#res').textContent = JSON.stringify(j.ok ? { ok: j.ok, executed: j.executed } : j, null, 2);
-    } catch (e) { $('#res').textContent = String(e); }
-  }
-
-  $$('.card[data-el]').forEach((card) => {
-    $$('button[data-act]', card).forEach((b) => b.addEventListener('click', () => {
-      const act = b.dataset.act;
-      const body = act === 'out' ? {} : collect(card);
-      call(`/api/${card.dataset.el}/${act}`, body);
-    }));
-  });
-  $$('button[data-group]').forEach((b) => b.addEventListener('click', () => {
-    const g = b.dataset.group;
-    const body = {};
-    if (b.dataset.act === 'in') {
-      // envia o conteúdo atual dos campos junto com o disparo do grupo
-      body.data = {};
-      $$('.card[data-el]').forEach((c) => { body.data[c.dataset.el] = collect(c); });
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'html') el.innerHTML = v;
+      else el.setAttribute(k, v === true ? '' : v);
     }
-    call(g === 'all' ? `/api/all/${b.dataset.act}` : `/api/group/${g}/${b.dataset.act}`, body);
-  }));
-  $('#clear').addEventListener('click', () => call('/api/clear', {}));
+    kids.flat().forEach((c) => c !== null && c !== undefined && el.append(c.nodeType ? c : String(c)));
+    return el;
+  }
+  const toastEl = $('#toast');
+  let toastT;
+  function toast(msg, err) {
+    toastEl.textContent = msg; toastEl.className = 'toast show' + (err ? ' err' : '');
+    clearTimeout(toastT); toastT = setTimeout(() => toastEl.className = 'toast', 2600);
+  }
 
+  let schema = null, state = null, look = null;
+  const dirty = new Set();
+
+  /* ------------------------------------------------------------ API */
+  async function api(method, path, body, quiet) {
+    const opts = { method, headers: {} };
+    if (method !== 'GET') { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body || {}); }
+    if (!quiet) $('#req').textContent = `${method} ${path}${method !== 'GET' ? '\n' + JSON.stringify(body || {}, null, 2) : ''}`;
+    try {
+      const r = await fetch(path, opts);
+      const ct = r.headers.get('content-type') || '';
+      const j = ct.includes('json') ? await r.json() : await r.text();
+      if (!quiet) $('#res').textContent = typeof j === 'string' ? j : JSON.stringify(j.ok && j.executed ? { ok: j.ok, executed: j.executed } : j, null, 2).slice(0, 4000);
+      if (j && j.ok === false) toast(j.error, true);
+      return j;
+    } catch (e) { toast(String(e), true); return null; }
+  }
+  const cut = () => $('#cut').checked;
+  const cmd = (body) => (cut() ? Object.assign({ cut: true }, body) : body);
+
+  /* ---------------------------------------------------------- Abas */
+  $$('nav button').forEach((b) => b.addEventListener('click', () => {
+    $$('nav button').forEach((x) => x.classList.toggle('on', x === b));
+    $$('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
+    if (b.dataset.tab === 'layout') renderVars();
+    if (b.dataset.tab === 'api') refreshApiTab();
+    if (b.dataset.tab === 'profiles') loadLists();
+  }));
+
+  /* ------------------------------------------------- Pré-visualização */
   const setPreview = () => {
-    const q = new URLSearchParams({ fit: '1', bg: $('#black').checked ? '000000' : 'checker' });
+    const q = new URLSearchParams({ fit: '1', noreport: '1', bg: $('#black').checked ? '000000' : 'checker' });
     if ($('#guides').checked) q.set('guides', '1');
     $('#pv').src = 'playout.html?' + q;
   };
   $('#guides').addEventListener('change', setPreview);
   $('#black').addEventListener('change', setPreview);
+  setPreview();
+  const pvDoc = () => { try { return $('#pv').contentDocument; } catch (e) { return null; } };
 
-  function showState(st) {
-    for (const [el, s] of Object.entries(st.elements || {})) {
-      const badge = $(`.card[data-el="${el}"] .st`);
-      if (!badge) continue;
-      badge.textContent = s.visible ? 'NO AR' : 'out';
-      badge.classList.toggle('on', !!s.visible);
+  /* ===================================================== OPERAÇÃO */
+  const effectLabel = (id) => (schema.effects.find((e) => e.id === id) || {}).label || id;
+  const swapLabel = (id) => (schema.swaps.find((e) => e.id === id) || {}).label || id;
+  const ACTION_LABEL = { in: 'IN', out: 'OUT', toggle: 'TOGGLE', update: 'ATUALIZAR', add: '+ ITEM', remove: '− ITEM', start: '▶ INICIAR', pause: '❚❚ PAUSAR', reset: '↺ ZERAR' };
+  const TZ = ['America/Sao_Paulo', 'America/Manaus', 'America/Cuiaba', 'America/Belem', 'America/Fortaleza', 'America/Recife', 'America/Noronha', 'America/Rio_Branco', 'America/New_York', 'Europe/Lisbon', 'Europe/London', 'UTC'];
+
+  function fieldInput(el, f) {
+    const id = `f-${el}-${f.key}`;
+    let input;
+    if (f.type === 'text' || f.type === 'list') input = h('textarea', { id, rows: f.type === 'list' ? 4 : 2 });
+    else if (f.type === 'bool') input = h('input', { id, type: 'checkbox' });
+    else if (f.type === 'number') input = h('input', { id, type: 'number', min: f.min, max: f.max, step: f.step || 1 });
+    else if (f.type === 'enum') {
+      const lab = f.key === 'effectIn' || f.key === 'effectOut' ? effectLabel : f.key === 'effectSwap' ? swapLabel : (x) => x;
+      input = h('select', { id }, f.options.map((o) => h('option', { value: o }, lab(o) || '(padrão)')));
+    } else if (f.type === 'tz') input = h('input', { id, list: 'tzlist', placeholder: 'America/Sao_Paulo' });
+    else input = h('input', { id });
+    input.dataset.el = el; input.dataset.key = f.key; input.dataset.type = f.type;
+    input.addEventListener('input', () => dirty.add(id));
+    input.addEventListener('change', () => dirty.add(id));
+    if (f.type === 'bool') return h('label', { class: 'chk', style: 'margin-top:6px' }, input, f.label);
+    return h('div', {}, h('label', { class: 'f', for: id }, f.label + (f.unit ? ` (${f.unit})` : '')), input);
+  }
+
+  function readField(input) {
+    const t = input.dataset.type;
+    if (t === 'bool') return input.checked;
+    if (t === 'number') return input.value === '' ? undefined : Number(input.value);
+    if (t === 'list') return input.value.split('\n').map((s) => s.trim()).filter(Boolean);
+    return input.value;
+  }
+  function writeField(input, v) {
+    const t = input.dataset.type;
+    if (t === 'bool') input.checked = !!v;
+    else if (t === 'list') input.value = (v || []).join('\n');
+    else input.value = v === undefined || v === null ? '' : v;
+  }
+  function collect(el) {
+    const d = {};
+    $$(`[data-el="${el}"][data-key]`).forEach((i) => { const v = readField(i); if (v !== undefined) d[i.dataset.key] = v; });
+    return d;
+  }
+
+  function buildCards() {
+    const box = $('#cards'); box.innerHTML = '';
+    const tzl = h('datalist', { id: 'tzlist' }, TZ.map((z) => h('option', { value: z })));
+    box.append(tzl);
+    for (const [el, info] of Object.entries(schema.elements)) {
+      const main = info.fields.map((f) => fieldInput(el, f));
+      const fx = schema.commonFields.filter((f) => f.type !== 'object').map((f) => fieldInput(el, f));
+      const extra = [];
+      if (el === 'ticker') {
+        extra.push(h('div', { class: 'row', style: 'margin-top:6px' },
+          h('input', { id: 'tickerItem', placeholder: 'Item para adicionar / remover (texto ou índice)' }),
+          h('select', { id: 'tickerPos', style: 'flex:0 0 110px' }, h('option', { value: 'end' }, 'no fim'), h('option', { value: 'start' }, 'no início'))));
+      }
+      const btns = info.actions.map((a) => h('button', {
+        class: a === 'in' ? 'in' : a === 'out' ? 'out' : '',
+        onclick: () => runAction(el, a),
+      }, ACTION_LABEL[a] || a.toUpperCase()));
+      const card = h('div', { class: 'card', id: 'card-' + el },
+        h('h2', {}, info.label, h('span', { class: 'badge', id: 'badge-' + el }, 'fora')),
+        h('div', { class: main.length > 2 ? 'grid2' : '' }, main),
+        extra,
+        h('details', {}, h('summary', {}, 'Efeitos e variante'), h('div', { class: 'grid2' }, fx)),
+        h('div', { class: 'btns' }, btns));
+      box.append(card);
     }
   }
-  const es = new EventSource('/api/events?client=control');
-  es.addEventListener('open', () => { $('#dot').classList.add('on'); $('#conn').textContent = 'conectado'; });
-  es.addEventListener('error', () => { $('#dot').classList.remove('on'); $('#conn').textContent = 'reconectando…'; });
-  es.addEventListener('sync', (e) => showState(JSON.parse(e.data)));
-  es.addEventListener('state', (e) => showState(JSON.parse(e.data)));
+
+  async function runAction(el, a) {
+    let body = {};
+    if (a === 'add' || a === 'remove') {
+      const v = $('#tickerItem').value.trim();
+      if (!v) return toast('Digite o item (ou o índice, para remover)', true);
+      body = a === 'add' ? { item: v, position: $('#tickerPos').value } : (/^-?\d+$/.test(v) ? { index: Number(v) } : { item: v });
+    } else if (a !== 'out' && a !== 'pause' && a !== 'reset') {
+      body = collect(el);
+    }
+    const r = await api('POST', `/api/${el}/${a}`, cmd(body));
+    if (r && r.ok) $$(`[data-el="${el}"][data-key]`).forEach((i) => dirty.delete(i.id));
+  }
+
+  function fillForms(force) {
+    if (!state) return;
+    for (const [el, s] of Object.entries(state.elements)) {
+      $$(`[data-el="${el}"][data-key]`).forEach((i) => {
+        if (!force && (dirty.has(i.id) || document.activeElement === i)) return;
+        writeField(i, s.data[i.dataset.key]);
+      });
+    }
+  }
+
+  function renderBadges(status) {
+    for (const el of Object.keys(schema.elements)) {
+      const b = $('#badge-' + el);
+      if (!b) continue;
+      const vis = state && state.elements[el] && state.elements[el].visible;
+      const real = status && status.elements[el] && status.elements[el].playout;
+      let txt = vis ? 'NO AR' : 'fora';
+      if (el === 'countdown' && status) txt += ' · ' + status.elements.countdown.countdown.display + (status.elements.countdown.countdown.running ? ' ▶' : '');
+      if (el === 'name' && status && status.elements.name.remainingMs) txt += ' · ' + Math.ceil(status.elements.name.remainingMs / 1000) + 's';
+      b.textContent = txt;
+      b.className = 'badge' + (vis ? ' on' : '') + (real === 'entering' || real === 'leaving' ? ' anim' : '');
+    }
+  }
+
+  function renderGroups() {
+    const g = $('#groups'); g.innerHTML = '';
+    for (const name of Object.keys(state.groups || {})) {
+      g.append(h('button', { class: 'in', onclick: () => groupIn(name) }, name + ' IN'));
+      g.append(h('button', { class: 'out', onclick: () => api('POST', `/api/group/${name}/out`, cmd({})) }, name + ' OUT'));
+    }
+  }
+  function groupIn(name) {
+    const data = {};
+    for (const el of state.groups[name]) data[el] = collect(el);
+    api('POST', `/api/group/${name}/in`, cmd({ data }));
+  }
+
+  /* ======================================================= LAYOUT */
+  let scope = 'global';
+  const scopeLabel = (s) => (s === 'global' ? 'Global' : schema.elements[s].label);
+  function renderScopes() {
+    const box = $('#scopes'); box.innerHTML = '';
+    for (const s of schema.layout.scopes) {
+      const n = Object.keys((look.overrides || {})[s] || {}).length;
+      box.append(h('button', { class: s === scope ? 'on' : '', onclick: () => { scope = s; renderScopes(); renderVars(); } }, scopeLabel(s) + (n ? ` (${n})` : '')));
+    }
+  }
+  function computedVar(sc, name) {
+    const d = pvDoc();
+    if (!d) return '';
+    const target = sc === 'global' ? d.documentElement : d.getElementById('gc-' + sc);
+    if (!target) return '';
+    return d.defaultView.getComputedStyle(target).getPropertyValue(name).trim();
+  }
+  function toHex(c) {
+    const m = String(c).match(/^#([0-9a-f]{6})$/i);
+    if (m) return c;
+    const m3 = String(c).match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i);
+    if (m3) return '#' + m3[1] + m3[1] + m3[2] + m3[2] + m3[3] + m3[3];
+    const r = String(c).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (r) return '#' + [r[1], r[2], r[3]].map((x) => Number(x).toString(16).padStart(2, '0')).join('');
+    return '#000000';
+  }
+  const pending = {};
+  let sendT;
+  function setVar(sc, name, value) {
+    pending[sc] = pending[sc] || {};
+    pending[sc][name] = value;
+    clearTimeout(sendT);
+    sendT = setTimeout(async () => {
+      const vars = JSON.parse(JSON.stringify(pending));
+      for (const k of Object.keys(pending)) delete pending[k];
+      await api('POST', '/api/layout', { vars }, true);
+    }, 120);
+  }
+  function varRow(sc, v) {
+    const over = ((look.overrides || {})[sc] || {})[v.name];
+    const eff = ((look.vars || {})[sc] || {})[v.name];
+    const cur = over !== undefined ? over : (eff !== undefined ? eff : computedVar(sc, v.name));
+    const row = h('div', { class: 'var' + (over !== undefined ? ' over' : '') });
+    const ctl = h('div', { class: 'ctl' });
+    const send = (val) => { row.classList.add('over'); setVar(sc, v.name, val); };
+    const num = parseFloat(cur);
+    if (v.type === 'color') {
+      const text = h('input', { value: cur });
+      const pick = h('input', { type: 'color', value: toHex(cur) });
+      pick.addEventListener('input', () => { text.value = pick.value; send(pick.value); });
+      text.addEventListener('change', () => { pick.value = toHex(text.value); send(text.value); });
+      ctl.append(pick, text);
+    } else if (v.type === 'px' || v.type === 'ms' || v.type === 'number') {
+      const unit = v.unit && v.unit !== 'em' ? v.unit : (v.unit === 'em' ? 'em' : '');
+      const range = h('input', { type: 'range', min: v.min, max: v.max, step: v.step || 1, value: Number.isFinite(num) ? num : 0 });
+      const box = h('input', { type: 'number', min: v.min, max: v.max, step: v.step || 1, value: Number.isFinite(num) ? num : '' });
+      const fire = (x) => send(x === '' ? null : x + unit);
+      range.addEventListener('input', () => { box.value = range.value; fire(range.value); });
+      box.addEventListener('change', () => { range.value = box.value; fire(box.value); });
+      ctl.append(range, box, h('span', { class: 'unit' }, unit));
+    } else if (v.type === 'weight') {
+      const sel = h('select', {}, [100, 200, 300, 400, 500, 600, 700, 800, 900].map((w) => h('option', { value: w }, String(w))));
+      sel.value = String(parseInt(cur, 10) || 400);
+      sel.addEventListener('change', () => send(sel.value));
+      ctl.append(sel);
+    } else if (v.type === 'enum') {
+      const sel = h('select', {}, v.options.map((o) => h('option', { value: o }, o)));
+      sel.value = cur || v.options[0];
+      sel.addEventListener('change', () => send(sel.value));
+      ctl.append(sel);
+    } else if (v.type === 'font') {
+      const inp = h('input', { value: cur, list: 'fontlist' });
+      inp.addEventListener('change', () => send(inp.value));
+      ctl.append(inp);
+    } else {
+      const inp = h('input', { value: cur });
+      inp.addEventListener('change', () => send(inp.value));
+      ctl.append(inp);
+    }
+    const reset = h('button', { class: 'sm', title: 'Voltar ao valor do perfil/tema', onclick: () => { row.classList.remove('over'); setVar(sc, v.name, null); setTimeout(renderVars, 400); } }, '×');
+    row.append(h('div', { class: 'name' }, v.label, h('small', {}, v.name)), ctl, reset);
+    return row;
+  }
+  function renderVars() {
+    if (!schema || !look) return;
+    renderScopes();
+    const box = $('#vars'); box.innerHTML = '';
+    box.append(h('datalist', { id: 'fontlist' }, schema.layout.fontSuggestions.map((f) => h('option', { value: f }))));
+    for (const grp of schema.layout.vars[scope]) {
+      box.append(h('div', { class: 'card' }, h('h2', {}, grp.group), grp.vars.map((v) => varRow(scope, v))));
+    }
+  }
+  $('#resetScope').addEventListener('click', async () => { await api('POST', '/api/layout/reset', { scope }); setTimeout(renderVars, 300); });
+  $('#resetAll').addEventListener('click', async () => { if (!confirm('Remover todos os ajustes ao vivo?')) return; await api('POST', '/api/layout/reset', {}); setTimeout(renderVars, 300); });
+  $('#exportCss').addEventListener('click', async () => {
+    const css = await (await fetch('/api/layout/css')).text();
+    $('#res').textContent = css;
+    try { await navigator.clipboard.writeText(css); toast('CSS copiado para a área de transferência'); } catch (e) { toast('CSS exibido no painel de resposta'); }
+  });
+  $('#saveAsProfile').addEventListener('click', async () => {
+    const id = prompt('ID do novo perfil (letras minúsculas, números, - ou _):');
+    if (!id) return;
+    const name = prompt('Nome do perfil:', id) || id;
+    const r = await api('POST', `/api/profiles/${encodeURIComponent(id)}/capture`, { name, includeData: true, apply: true });
+    if (r && r.ok) toast('Perfil salvo e aplicado: ' + name);
+  });
+
+  /* ============================================ PERFIS / PRESETS */
+  async function loadLists() {
+    const [pr, ps] = await Promise.all([api('GET', '/api/profiles', null, true), api('GET', '/api/presets', null, true)]);
+    if (pr && pr.ok) {
+      const sel = $('#profileSel'); sel.innerHTML = '';
+      pr.profiles.forEach((p) => sel.append(h('option', { value: p.id }, 'Perfil: ' + p.name)));
+      sel.value = pr.active;
+      const list = $('#profileList'); list.innerHTML = '';
+      pr.profiles.forEach((p) => list.append(h('div', { class: 'it' },
+        h('div', { class: 't' }, h('b', {}, p.name, p.active ? h('span', { class: 'tag-on' }, 'ATIVO') : null), h('span', {}, `${p.id} — ${p.description || ''}`)),
+        h('button', { class: 'in sm', onclick: () => api('POST', `/api/profiles/${p.id}/apply`, {}).then(loadLists) }, 'Aplicar'),
+        h('button', { class: 'sm', title: 'Aplica mantendo os ajustes ao vivo', onclick: () => api('POST', `/api/profiles/${p.id}/apply`, { keepOverrides: true }).then(loadLists) }, '+ ajustes'),
+        h('button', { class: 'sm', onclick: async () => { const r = await api('GET', `/api/profiles/${p.id}`, null, true); $('#res').textContent = JSON.stringify(r.profile, null, 2); } }, 'JSON'),
+        p.id !== 'normal' ? h('button', { class: 'out sm', onclick: () => confirm(`Excluir o perfil "${p.name}"?`) && api('POST', `/api/profiles/${p.id}/delete`, {}).then(loadLists) }, 'Excluir') : null)));
+    }
+    if (ps && ps.ok) {
+      const btns = $('#presetBtns'); btns.innerHTML = '';
+      const list = $('#presetList'); list.innerHTML = '';
+      ps.presets.forEach((p) => {
+        btns.append(h('button', { class: 'acc', title: p.description, onclick: () => api('POST', `/api/presets/${p.id}/run`, {}) }, p.name));
+        list.append(h('div', { class: 'it' },
+          h('div', { class: 't' }, h('b', {}, p.name), h('span', {}, `${p.id} — ${p.commands} comando(s) — ${p.description || ''}`)),
+          h('button', { class: 'in sm', onclick: () => api('POST', `/api/presets/${p.id}/run`, {}) }, 'Executar'),
+          h('button', { class: 'sm', onclick: async () => {
+            const r = await api('GET', `/api/presets/${p.id}`, null, true);
+            $('#prId').value = r.preset.id; $('#prName').value = r.preset.name; $('#prDesc').value = r.preset.description;
+            $('#prCmds').value = JSON.stringify(r.preset.commands, null, 2);
+          } }, 'Editar'),
+          h('button', { class: 'out sm', onclick: () => confirm(`Excluir o preset "${p.name}"?`) && api('POST', `/api/presets/${p.id}/delete`, {}).then(loadLists) }, 'Excluir')));
+      });
+    }
+  }
+  $('#profileSel').addEventListener('change', (e) => api('POST', `/api/profiles/${e.target.value}/apply`, {}).then(loadLists));
+  $('#npSave').addEventListener('click', async () => {
+    const id = $('#npId').value.trim();
+    if (!id) return toast('Informe o ID', true);
+    const r = await api('POST', `/api/profiles/${encodeURIComponent(id)}/capture`, { name: $('#npName').value || id, description: $('#npDesc').value, includeData: $('#npData').checked });
+    if (r && r.ok) { toast('Perfil salvo'); loadLists(); }
+  });
+  function presetCommands() {
+    try { return JSON.parse($('#prCmds').value); } catch (e) { toast('JSON inválido nos comandos', true); return null; }
+  }
+  $('#prSave').addEventListener('click', async () => {
+    const commands = presetCommands(); if (!commands) return;
+    const id = $('#prId').value.trim(); if (!id) return toast('Informe o ID', true);
+    const r = await api('POST', `/api/presets/${encodeURIComponent(id)}`, { name: $('#prName').value || id, description: $('#prDesc').value, commands });
+    if (r && r.ok) { toast('Preset salvo'); loadLists(); }
+  });
+  $('#prTest').addEventListener('click', () => { const commands = presetCommands(); if (commands) api('POST', '/api/batch', { commands }); });
+
+  /* ================================================ ESTADO / API */
+  let apiT;
+  async function refreshApiTab() {
+    const st = await api('GET', '/api/status', null, true);
+    if (st && st.ok) {
+      renderBadges(st);
+      $('#playouts').textContent = `playouts: ${st.playouts.length}`;
+      if ($('#tab-api').classList.contains('on')) {
+        $('#statusTable').innerHTML = '';
+        $('#statusTable').append(h('tr', {}, h('th', {}, 'Elemento'), h('th', {}, 'Estado'), h('th', {}, 'Texto')));
+        for (const [el, s] of Object.entries(st.elements)) {
+          $('#statusTable').append(h('tr', {}, h('td', {}, el), h('td', {}, (s.visible ? 'NO AR' : 'fora') + (s.playout ? ` (${[].concat(s.playout).join('/')})` : '')), h('td', {}, s.text)));
+        }
+        $('#playoutTable').innerHTML = '';
+        $('#playoutTable').append(h('tr', {}, h('th', {}, 'ID'), h('th', {}, 'IP'), h('th', {}, 'Último sinal'), h('th', {}, 'Navegador')));
+        st.playouts.forEach((p) => $('#playoutTable').append(h('tr', {}, h('td', {}, p.id), h('td', {}, p.ip), h('td', {}, `${(p.ageMs / 1000).toFixed(1)} s atrás`), h('td', {}, p.ua.slice(0, 60)))));
+        if (!st.playouts.length) $('#playoutTable').append(h('tr', {}, h('td', { colspan: 4 }, 'Nenhum playout reportando (abra o playout.html no vMix ou em um navegador).')));
+        const lg = await api('GET', '/api/log?limit=40', null, true);
+        $('#logTable').innerHTML = '';
+        $('#logTable').append(h('tr', {}, h('th', {}, 'Hora'), h('th', {}, 'Origem'), h('th', {}, 'Comando'), h('th', {}, 'Texto')));
+        (lg.log || []).forEach((l) => $('#logTable').append(h('tr', {},
+          h('td', {}, l.t.slice(11, 19)), h('td', {}, l.source),
+          h('td', {}, l.element ? `${l.element} ${l.action}${l.requested && l.requested !== l.action ? ' (' + l.requested + ')' : ''}` : (l.note || '') + (l.look ? ' → ' + l.look : '')),
+          h('td', {}, l.text || ''))));
+      }
+    }
+  }
+  function refreshSoon() { clearTimeout(apiT); apiT = setTimeout(refreshApiTab, 250); }
+  setInterval(refreshApiTab, 2000);
+  $('#tSend').addEventListener('click', async () => {
+    let body = {};
+    const raw = $('#tBody').value.trim();
+    if ($('#tMethod').value !== 'GET' && raw) { try { body = JSON.parse(raw); } catch (e) { return toast('JSON inválido', true); } }
+    const r = await api($('#tMethod').value, $('#tPath').value, body, true);
+    $('#tRes').textContent = typeof r === 'string' ? r : JSON.stringify(r, null, 2);
+  });
+  $$('[data-ex]').forEach((b) => b.addEventListener('click', () => {
+    const [m, p, body] = JSON.parse(b.dataset.ex);
+    $('#tMethod').value = m; $('#tPath').value = p; $('#tBody').value = body ? JSON.stringify(JSON.parse(body), null, 2) : '{}';
+  }));
+
+  /* ---------------------------------------------------- Cabeçalho */
+  $$('[data-run]').forEach((b) => b.addEventListener('click', () => {
+    const c = JSON.parse(b.dataset.run);
+    api('POST', `/api/group/${c.group}/${c.action}`, cmd({}));
+  }));
+  $('#clear').addEventListener('click', () => api('POST', '/api/clear', {}));
+
+  /* ------------------------------------------------------- Início */
+  async function init() {
+    const sc = await api('GET', '/api/schema', null, true);
+    if (!sc || !sc.ok) { toast('Não foi possível ler /api/schema', true); return; }
+    schema = sc;
+    buildCards();
+    await loadLists();
+    const es = new EventSource('/api/events?client=control');
+    es.addEventListener('open', () => { $('#dot').classList.add('on'); $('#conn').textContent = 'conectado'; });
+    es.addEventListener('error', () => { $('#dot').classList.remove('on'); $('#conn').textContent = 'reconectando…'; });
+    const onState = (e, force) => {
+      state = JSON.parse(e.data);
+      const prevProfile = look && look.profile;
+      look = state.look;
+      $('#profileName').textContent = 'Perfil: ' + look.profileName + (Object.keys(look.overrides || {}).length ? ' + ajustes' : '');
+      if ($('#profileSel').value !== look.profile) $('#profileSel').value = look.profile;
+      if (force) renderGroups();
+      fillForms(force);
+      renderBadges(null);
+      refreshSoon();
+      if (prevProfile && prevProfile !== look.profile && $('#tab-layout').classList.contains('on')) setTimeout(renderVars, 300);
+    };
+    es.addEventListener('sync', (e) => onState(e, true));
+    es.addEventListener('state', (e) => onState(e, false));
+    es.addEventListener('look', (e) => {
+      look = Object.assign({}, look, JSON.parse(e.data));
+      if ($('#tab-layout').classList.contains('on')) renderScopes();
+    });
+  }
+  init();
 })();
 </script>
 </body>

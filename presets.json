@@ -1,0 +1,73 @@
+{
+  "abertura": {
+    "name": "Abertura do jornal",
+    "description": "Barra do ticker e lower third em sequência.",
+    "commands": [
+      {
+        "group": "tickerbar",
+        "action": "in"
+      },
+      {
+        "group": "lowerthird",
+        "action": "in",
+        "delay": 400
+      }
+    ]
+  },
+  "plantao": {
+    "name": "Entrar em plantão",
+    "description": "Aplica o perfil extraordinário e mostra a tag e o lower third.",
+    "commands": [
+      {
+        "profile": "extraordinaria"
+      },
+      {
+        "element": "tag",
+        "action": "in"
+      },
+      {
+        "group": "lowerthird",
+        "action": "in",
+        "delay": 250
+      }
+    ]
+  },
+  "link-ao-vivo": {
+    "name": "Link ao vivo",
+    "description": "Mostra o selo de participação ao vivo com o local configurado.",
+    "commands": [
+      {
+        "element": "live",
+        "action": "in",
+        "data": {
+          "kind": "aovivo"
+        }
+      }
+    ]
+  },
+  "limpar-campo": {
+    "name": "Limpar elementos de campo",
+    "description": "Tira participação ao vivo e crédito de imagens.",
+    "commands": [
+      {
+        "group": "field",
+        "action": "out"
+      }
+    ]
+  },
+  "encerramento": {
+    "name": "Encerramento",
+    "description": "Tira tudo do ar e volta ao perfil normal.",
+    "commands": [
+      {
+        "group": "all",
+        "action": "out"
+      },
+      {
+        "profile": "normal",
+        "keepOverrides": true,
+        "delay": 1500
+      }
+    ]
+  }
+}

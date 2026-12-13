@@ -1,131 +1,128 @@
 /* ==========================================================================
-   RC HEADLINE — TEMA DO PLAYOUT
+   RC HEADLINE — TEMA DO PLAYOUT (v2)
    ==========================================================================
-   Este é o arquivo de customização. Aqui ficam CORES, FONTES, TAMANHOS,
-   POSIÇÕES e ANIMAÇÕES de todos os elementos. Não é preciso mexer no JS.
+   Arquivo de customização: CORES, FONTES, TAMANHOS, POSIÇÕES e ANIMAÇÕES.
+   Não é preciso mexer no JS. Depois de salvar, dê Refresh no input do vMix.
 
-   Depois de salvar, basta recarregar o Browser Input no vMix
-   (botão direito no input > Refresh / ou Input Settings > Refresh).
+   Ordem de prioridade (a de baixo vence):
+     1. este arquivo (theme.css)
+     2. perfil ativo (profiles.json / API /api/profiles)
+     3. ajustes ao vivo do painel (API /api/layout)
+     4. "style" enviado num disparo específico
 
    Índice
-     1. Fontes ............. troque aqui a família de cada elemento
-     2. Paleta ............. cores principais
-     3. Grade .............. área segura e posição vertical das barras
-     4. Animação (global) .. tempos e curvas padrão
-     5. TAG (URGENTE)
-     6. TÍTULO (barra azul)
-     7. ENTREVISTADO (sobreposto ao título)
-     8. HEADLINE (faixa rosa)
-     9. TICKER (faixa inferior)
-    10. RELÓGIO
-    11. Variantes (estilos alternativos acionados pela API com "variant")
+     1. Fontes          5. Animação padrão     9. Ticker        13. Crédito
+     2. Paleta          6. Tag                10. Relógio       14. Contagem
+     3. Área segura     7. Título / Entrev.   11. Ao vivo       15. Variantes
+     4. Grade inferior  8. Headline           12. (efeitos: effects.css)
 
-   Animações disponíveis (definidas em animations.css):
-     gc-wipe-l-in / gc-wipe-l-out .... revela/recolhe da esquerda
-     gc-wipe-r-in / gc-wipe-r-out .... revela/recolhe da direita
-     gc-wipe-up-in / gc-wipe-down-out  revela de baixo / recolhe para baixo
-     gc-wipe-center-in / -out ........ abre/fecha a partir do centro
-     gc-slide-up-in / gc-slide-down-out   desliza de/para baixo
-     gc-slide-l-in / gc-slide-l-out ...... desliza da/para a esquerda
-     gc-rise-in / gc-drop-out ........ texto sobe entrando / desce saindo
-     gc-scale-y-in / gc-scale-y-out .. abre/fecha verticalmente
-     gc-fade-in / gc-fade-out ........ opacidade
-     gc-swap-up-in / gc-swap-up-out .. troca de texto (sobe)
-     gc-none ......................... sem animação
+   Efeitos prontos (effectIn / effectOut pela API, ou por perfil):
+     wipe, wipe-right, wipe-up, wipe-down, center, diagonal, slide-up,
+     slide-down, slide-left, slide-right, push, stretch, skew, flip, fade,
+     zoom, pop, bounce, blur, typewriter, cut
+   As animações base (@keyframes) estão em animations.css.
    ========================================================================== */
 
 :root {
-  /* ------------------------------------------------------------------ 1 */
-  /* FONTES — use qualquer família declarada em fonts.css ou instalada.   */
-  --font-base:     "Inter", "Helvetica Neue", Arial, sans-serif;
-  --font-tag:      var(--font-base);
-  --font-title:    var(--font-base);
-  --font-name:     var(--font-base);
-  --font-headline: var(--font-base);
-  --font-ticker:   var(--font-base);
-  --font-clock:    var(--font-base);
+  /* -------------------------------------------------------------- 1 */
+  /* FONTES — qualquer família declarada em fonts.css ou instalada      */
+  --font-base:      "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-tag:       var(--font-base);
+  --font-title:     var(--font-base);
+  --font-name:      var(--font-base);
+  --font-headline:  var(--font-base);
+  --font-ticker:    var(--font-base);
+  --font-clock:     var(--font-base);
+  --font-live:      var(--font-base);
+  --font-credit:    var(--font-base);
+  --font-countdown: var(--font-base);
 
-  /* ------------------------------------------------------------------ 2 */
-  /* PALETA                                                               */
-  --c-text:        #EBEBEB;   /* texto claro padrão            */
-  --c-blue:        #0000FF;   /* barra de título               */
-  --c-pink:        #FF00DE;   /* faixa do headline             */
-  --c-ticker:      #630056;   /* faixa do ticker               */
-  --c-clock:       #AC0096;   /* caixa do relógio              */
-  --c-red:         #FF0000;   /* tag URGENTE                   */
+  /* -------------------------------------------------------------- 2 */
+  /* PALETA — nomes por função (os perfis trocam estas variáveis)       */
+  --c-text:       #EBEBEB;              /* texto claro                  */
+  --c-title:      #0000FF;              /* barra de título              */
+  --c-name:       #0000FF;              /* barra do entrevistado        */
+  --c-headline:   #FF00DE;              /* faixa do headline            */
+  --c-ticker:     #630056;              /* faixa do ticker              */
+  --c-clock:      #AC0096;              /* caixa do relógio             */
+  --c-tag:        #FF0000;              /* tag URGENTE                  */
+  --c-live:       #FF0000;              /* rótulo AO VIVO               */
+  --c-live-info:  #0000FF;              /* local / detalhe do ao vivo   */
+  --c-credit:     rgba(0, 0, 0, 0.62);  /* fundo do crédito de imagens  */
+  --c-countdown:  #111111;              /* fundo do valor da contagem   */
 
-  /* ------------------------------------------------------------------ 3 */
-  /* GRADE (tela 1920×1080). Valores em px a partir das bordas.           */
-  --safe-left:        107px;  /* margem esquerda (title safe)  */
-  --safe-right:       104px;  /* margem direita                */
-  --safe-top:          66px;  /* topo da tag URGENTE           */
+  /* -------------------------------------------------------------- 3 */
+  /* ÁREA SEGURA (title safe 90% em 1920×1080 = 96 px / 54 px)           */
+  --safe-top:     54px;
+  --safe-bottom:  54px;
+  --safe-left:    96px;
+  --safe-right:   96px;
 
-  --ticker-bottom:      0px;  /* distância da base da tela     */
-  --ticker-height:     58px;
-  --headline-bottom:   61px;  /* fica logo acima do ticker     */
-  --headline-height:  126px;
-  --title-bottom:     187px;  /* fica logo acima do headline   */
-  --title-height:      33px;
+  /* -------------------------------------------------------------- 4 */
+  /* GRADE INFERIOR — empilhada a partir da margem inferior segura       */
+  --ticker-height:    58px;
+  --headline-height: 126px;
+  --title-height:     33px;
+  --stack-gap:         3px;   /* espaço entre ticker e headline */
 
-  /* ------------------------------------------------------------------ 4 */
-  /* ANIMAÇÃO — padrão para todos (cada elemento pode sobrescrever).      */
+  /* calculados (não editar): base de cada linha                        */
+  --row-ticker:   var(--safe-bottom);
+  --row-headline: calc(var(--safe-bottom) + var(--ticker-height) + var(--stack-gap));
+  --row-title:    calc(var(--row-headline) + var(--headline-height));
+
+  /* -------------------------------------------------------------- 5 */
+  /* ANIMAÇÃO PADRÃO                                                     */
   --dur-in:        450ms;
   --dur-out:       350ms;
-  --ease-in:       cubic-bezier(0.16, 1, 0.3, 1);      /* desacelera ao entrar */
-  --ease-out:      cubic-bezier(0.55, 0.05, 0.7, 0.2); /* acelera ao sair      */
-  --swap-dur:      450ms;                               /* troca de texto: entrada do novo  */
-  --swap-dur-out:  260ms;                               /* troca de texto: saída do antigo  */
-  --swap-delay-in: 170ms;                               /* novo texto espera o antigo sair  */
-  --resize-dur:    350ms;                               /* largura das barras   */
+  --ease-in:       cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out:      cubic-bezier(0.55, 0.05, 0.7, 0.2);
+  --swap-dur:      450ms;   /* troca de texto: entrada do novo       */
+  --swap-dur-out:  260ms;   /* troca de texto: saída do antigo       */
+  --swap-delay-in: 170ms;   /* novo texto espera o antigo sair       */
+  --resize-dur:    350ms;   /* largura das barras ao trocar texto    */
 }
 
-/* ===================================================================== 5 */
-/* TAG — "URGENTE" no canto superior direito                               */
+/* ================================================================= 6 */
+/* TAG — canto superior direito                                         */
 #gc-tag {
   --top:        var(--safe-top);
   --right:      var(--safe-right);
   --height:     33px;
   --pad-x:      9px;
-
-  --bg:         var(--c-red);
+  --bg:         var(--c-tag);
   --fg:         var(--c-text);
   --font:       var(--font-tag);
   --size:       27px;
   --weight:     700;
-  --tracking:   0;
+  --tracking:   0em;
   --transform:  uppercase;
 
   --anim-bar-in:   gc-wipe-r-in;
   --anim-bar-out:  gc-wipe-r-out;
   --anim-text-in:  gc-fade-in;
   --anim-text-out: gc-fade-out;
-  --dur-in:        400ms;
-  --dur-out:       300ms;
   --text-delay-in: 150ms;
   --bar-delay-out: 100ms;
 }
 
-/* ===================================================================== 6 */
-/* TÍTULO — barra azul acima do headline                                   */
+/* ================================================================= 7 */
+/* TÍTULO — barra acima do headline                                     */
 #gc-title {
   --left:       var(--safe-left);
-  --bottom:     var(--title-bottom);
+  --bottom:     var(--row-title);
   --height:     var(--title-height);
   --pad-x:      18px;
   --max-width:  calc(1920px - var(--safe-left) - var(--safe-right));
-
-  --bg:         var(--c-blue);
+  --bg:         var(--c-title);
   --fg:         var(--c-text);
   --font:       var(--font-title);
   --size:       27px;
   --weight:     700;
-  --tracking:   0;
+  --tracking:   0em;
   --transform:  uppercase;
-
-  /* complemento (campo "sub"), exibido após o texto principal */
   --sub-size:   27px;
   --sub-weight: 400;
-  --sub-color:  var(--c-text);
+  --sub-color:  var(--fg);
   --sub-gap:    10px;
 
   --anim-bar-in:   gc-wipe-l-in;
@@ -134,36 +131,31 @@
   --anim-text-out: gc-fade-out;
   --text-delay-in: 120ms;
   --bar-delay-out: 120ms;
-  --anim-swap-in:  gc-swap-up-in;
-  --anim-swap-out: gc-swap-up-out;
 
-  /* Quando o entrevistado entra, o título "abaixa" por baixo dele */
+  /* o título "abaixa" por baixo do entrevistado */
   --anim-duck-out: gc-fade-out;
   --anim-duck-in:  gc-fade-in;
   --duck-dur:      250ms;
-  --duck-delay-out: 200ms;   /* espera o entrevistado cobrir antes de sumir */
+  --duck-delay-out: 200ms;
 }
 
-/* ===================================================================== 7 */
-/* ENTREVISTADO — nome + função, sobreposto ao título                      */
+/* ENTREVISTADO — nome + função, sobreposto ao título                   */
 #gc-name {
   --left:       var(--safe-left);
-  --bottom:     var(--title-bottom);
+  --bottom:     var(--row-title);
   --height:     var(--title-height);
   --pad-x:      18px;
   --max-width:  calc(1920px - var(--safe-left) - var(--safe-right));
-
-  --bg:         var(--c-blue);
+  --bg:         var(--c-name);
   --fg:         var(--c-text);
   --font:       var(--font-name);
-  --size:       27px;           /* nome   */
+  --size:       27px;
   --weight:     700;
-  --tracking:   0;
+  --tracking:   0em;
   --transform:  uppercase;
-
-  --sub-size:   27px;           /* função */
+  --sub-size:   27px;
   --sub-weight: 400;
-  --sub-color:  var(--c-text);
+  --sub-color:  var(--fg);
   --sub-gap:    10px;
 
   --anim-bar-in:   gc-wipe-l-in;
@@ -172,30 +164,27 @@
   --anim-text-out: gc-fade-out;
   --text-delay-in: 120ms;
   --bar-delay-out: 100ms;
-  --anim-swap-in:  gc-swap-up-in;
-  --anim-swap-out: gc-swap-up-out;
 }
 
-/* ===================================================================== 8 */
-/* HEADLINE — faixa rosa principal                                         */
+/* ================================================================= 8 */
+/* HEADLINE — faixa principal                                           */
 #gc-headline {
   --left:       var(--safe-left);
   --right:      var(--safe-right);
-  --bottom:     var(--headline-bottom);
+  --bottom:     var(--row-headline);
   --height:     var(--headline-height);
   --pad-x:      20px;
-
-  --bg:         var(--c-pink);
+  --bg:         var(--c-headline);
   --fg:         var(--c-text);
   --font:       var(--font-headline);
   --transform:  uppercase;
-  --tracking:   0;
+  --tracking:   0em;
 
   /* Linha única: escala vertical mais alta que o texto normal */
   --single-size:     69px;
   --single-weight:   800;
-  --single-scale-y:  1.32;    /* 1 = normal; >1 estica na vertical */
-  --single-offset-y: 0px;     /* ajuste fino da posição vertical   */
+  --single-scale-y:  1.32;
+  --single-offset-y: 0px;
 
   /* Duas linhas (automático ou forçado com "|") */
   --l1-size:    56px;
@@ -204,45 +193,38 @@
   --l2-size:    49px;
   --l2-weight:  400;
   --l2-color:   var(--fg);
-  --line-gap:   0px;
-  /* Peso da 2ª linha quando a quebra é automática (sem "|") */
   --auto-l2-weight: var(--l2-weight);
+  --line-gap:   0px;
 
-  /* Texto maior que a faixa é comprimido na horizontal até este limite */
-  --min-scale-x: 0.72;
+  --min-scale-x: 0.72;  /* compressão horizontal máxima */
 
   --anim-bar-in:   gc-wipe-l-in;
   --anim-bar-out:  gc-wipe-l-out;
   --anim-text-in:  gc-rise-in;
   --anim-text-out: gc-drop-out;
-  --dur-in:        500ms;
   --text-delay-in: 220ms;
   --text-dur-out:  250ms;
   --bar-delay-out: 150ms;
-  --anim-swap-in:  gc-swap-up-in;
-  --anim-swap-out: gc-swap-up-out;
 }
 
-/* ===================================================================== 9 */
-/* TICKER — faixa inferior com texto em loop                               */
+/* ================================================================= 9 */
+/* TICKER — faixa inferior, dentro da área segura                       */
 #gc-ticker {
   --left:       var(--safe-left);
   --right:      var(--safe-right);
-  --bottom:     var(--ticker-bottom);
+  --bottom:     var(--row-ticker);
   --height:     var(--ticker-height);
-
   --bg:         var(--c-ticker);
   --fg:         var(--c-text);
   --font:       var(--font-ticker);
   --size:       32px;
   --weight:     700;
-  --tracking:   0;
+  --tracking:   0em;
   --transform:  uppercase;
-  --offset-y:   0px;            /* ajuste fino vertical do texto */
-
-  --sep-color:  var(--c-text);
+  --text-offset-y: 0px;
+  --sep-color:  var(--fg);
   --sep-weight: 400;
-  --sep-gap:    14px;           /* espaço antes e depois do separador */
+  --sep-gap:    14px;
 
   --anim-bar-in:   gc-slide-up-in;
   --anim-bar-out:  gc-slide-down-out;
@@ -252,20 +234,19 @@
   --bar-delay-out: 100ms;
 }
 
-/* ==================================================================== 10 */
-/* RELÓGIO — caixa à esquerda do ticker (fica por cima dele)               */
+/* ================================================================ 10 */
+/* RELÓGIO — sobre o início do ticker                                   */
 #gc-clock {
   --left:       var(--safe-left);
-  --bottom:     var(--ticker-bottom);
+  --bottom:     var(--row-ticker);
   --height:     var(--ticker-height);
   --width:      213px;
-
   --bg:         var(--c-clock);
   --fg:         var(--c-text);
   --font:       var(--font-clock);
   --size:       31px;
   --weight:     600;
-  --tracking:   0;
+  --tracking:   0em;
   --transform:  none;
 
   --anim-bar-in:   gc-wipe-l-in;
@@ -276,19 +257,105 @@
   --bar-delay-out: 100ms;
 }
 
-/* ==================================================================== 11 */
-/* VARIANTES — acionadas pela API com o parâmetro "variant".               */
-/* Ex.: /api/tag/in?text=AO VIVO&variant=aovivo                            */
-/* Crie quantas quiser seguindo o padrão  #gc-ELEMENTO.is-variant-NOME     */
+/* ================================================================ 11 */
+/* AO VIVO — participação externa, canto superior esquerdo              */
+#gc-live {
+  --top:        var(--safe-top);
+  --left:       var(--safe-left);
+  --height:     40px;
+  --pad-x:      14px;
+  --bg:         var(--c-live-info);     /* local / detalhe */
+  --fg:         var(--c-text);
+  --label-bg:   var(--c-live);          /* rótulo AO VIVO  */
+  --label-fg:   var(--c-text);
+  --dot-color:  var(--c-text);
+  --time-bg:    var(--c-ticker);
+  --font:       var(--font-live);
+  --size:       26px;
+  --weight:     700;
+  --sub-size:   22px;
+  --sub-weight: 400;
+  --tracking:   0em;
+  --transform:  uppercase;
 
+  --anim-bar-in:   gc-wipe-l-in;
+  --anim-bar-out:  gc-wipe-l-out;
+  --anim-text-in:  gc-slide-l-in;
+  --anim-text-out: gc-fade-out;
+  --text-delay-in: 150ms;
+  --bar-delay-out: 100ms;
+}
+
+/* ================================================================ 13 */
+/* CRÉDITO DE IMAGENS — à direita, na altura do título                  */
+#gc-credit {
+  --right:      var(--safe-right);
+  --bottom:     calc(var(--row-title) + 4px);
+  --height:     28px;
+  --pad-x:      10px;
+  --bg:         var(--c-credit);
+  --fg:         var(--c-text);
+  --font:       var(--font-credit);
+  --size:       19px;
+  --weight:     400;
+  --prefix-weight: 700;
+  --tracking:   0.02em;
+  --transform:  uppercase;
+
+  --anim-bar-in:   gc-fade-in;
+  --anim-bar-out:  gc-fade-out;
+  --anim-text-in:  gc-none;
+  --anim-text-out: gc-none;
+}
+
+/* ================================================================ 14 */
+/* CONTAGEM — abaixo da tag, canto superior direito                     */
+#gc-countdown {
+  --top:        calc(var(--safe-top) + 43px);
+  --right:      var(--safe-right);
+  --height:     40px;
+  --pad-x:      12px;
+  --bg:         var(--c-countdown);
+  --fg:         var(--c-text);
+  --label-bg:   var(--c-headline);
+  --label-fg:   var(--c-text);
+  --label-size: 20px;
+  --font:       var(--font-countdown);
+  --size:       28px;
+  --weight:     700;
+  --tracking:   0em;
+  --transform:  uppercase;
+
+  --anim-bar-in:   gc-wipe-r-in;
+  --anim-bar-out:  gc-wipe-r-out;
+  --anim-text-in:  gc-fade-in;
+  --anim-text-out: gc-fade-out;
+  --text-delay-in: 120ms;
+}
+
+/* ================================================================ 15 */
+/* VARIANTES — "variant" na API. Padrão: #gc-ELEMENTO.is-variant-NOME    */
 #gc-tag.is-variant-aovivo      { --bg: #D10000; }
 #gc-tag.is-variant-exclusivo   { --bg: #FFC400; --fg: #111111; }
 #gc-tag.is-variant-pulse[data-state="in"] .gc-bar { animation: gc-pulse 1.2s ease-in-out infinite; }
 
 #gc-title.is-variant-plantao   { --bg: #D10000; }
-#gc-name.is-variant-destaque   { --bg: #FFFFFF; --fg: #0000FF; --sub-color: #0000FF; }
+#gc-name.is-variant-destaque   { --bg: #FFFFFF; --fg: #0000FF; }
+#gc-name.is-variant-reporter   { --bg: #111111; }
 
 #gc-headline.is-variant-plantao { --bg: #D10000; }
 #gc-headline.is-variant-escuro  { --bg: #1A1A1A; --l2-color: #FF00DE; }
 
 #gc-ticker.is-variant-alerta   { --bg: #8A0000; }
+
+#gc-live.is-variant-escuro     { --bg: #111111; }
+#gc-credit.is-variant-claro    { --bg: rgba(255, 255, 255, 0.85); --fg: #111111; }
+#gc-countdown.is-variant-alerta { --label-bg: #D10000; }
+
+/* Tipos de participação (kind) — cor do rótulo por tipo */
+#gc-live.is-kind-telefone      { --label-bg: #F28C00; }
+#gc-live.is-kind-video         { --label-bg: #7A2BD9; }
+#gc-live.is-kind-satelite      { --label-bg: #0077C8; }
+#gc-live.is-kind-gravado,
+#gc-live.is-kind-reprise,
+#gc-live.is-kind-arquivo       { --label-bg: #555555; }

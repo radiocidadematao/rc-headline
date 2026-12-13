@@ -1,0 +1,198 @@
+{
+  "normal": {
+    "name": "Notícias normais",
+    "description": "Visual padrão definido no theme.css.",
+    "vars": {},
+    "data": {
+      "tag": {
+        "text": "URGENTE",
+        "variant": ""
+      },
+      "title": {
+        "effectIn": "",
+        "effectOut": ""
+      },
+      "headline": {
+        "effectIn": "",
+        "effectOut": ""
+      }
+    }
+  },
+  "extraordinaria": {
+    "name": "Notícia extraordinária / Plantão",
+    "description": "Vermelho intenso, tag pulsante e animações rápidas para coberturas urgentes.",
+    "vars": {
+      "global": {
+        "--c-headline": "#C8102E",
+        "--c-title": "#111111",
+        "--c-name": "#111111",
+        "--c-ticker": "#4A0610",
+        "--c-clock": "#8E0B1C",
+        "--c-tag": "#FFD400",
+        "--c-live": "#FFD400",
+        "--dur-in": "320ms",
+        "--dur-out": "260ms",
+        "--c-live-info": "#111111"
+      },
+      "tag": {
+        "--fg": "#111111"
+      },
+      "live": {
+        "--label-fg": "#111111",
+        "--dot-color": "#C8102E"
+      }
+    },
+    "data": {
+      "tag": {
+        "text": "PLANTÃO",
+        "variant": "pulse",
+        "effectIn": "pop",
+        "effectOut": "fade"
+      },
+      "title": {
+        "effectIn": "wipe",
+        "effectOut": "wipe"
+      },
+      "headline": {
+        "effectIn": "stretch",
+        "effectOut": "wipe"
+      }
+    }
+  },
+  "acidente": {
+    "name": "Acidentes e tragédias (sóbrio)",
+    "description": "Tons neutros e transições suaves, sem elementos chamativos.",
+    "vars": {
+      "global": {
+        "--c-text": "#F2F2F2",
+        "--c-headline": "#262626",
+        "--c-title": "#4A4A4A",
+        "--c-name": "#4A4A4A",
+        "--c-ticker": "#141414",
+        "--c-clock": "#333333",
+        "--c-tag": "#E6E6E6",
+        "--c-live": "#5A5A5A",
+        "--c-credit": "rgba(0,0,0,0.75)",
+        "--dur-in": "650ms",
+        "--dur-out": "500ms",
+        "--c-live-info": "#3A3A3A"
+      },
+      "tag": {
+        "--fg": "#1A1A1A"
+      }
+    },
+    "data": {
+      "tag": {
+        "text": "ATENÇÃO",
+        "variant": "",
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "title": {
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "name": {
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "headline": {
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "ticker": {
+        "speed": 120,
+        "effectIn": "fade",
+        "effectOut": "fade"
+      }
+    }
+  },
+  "comercial": {
+    "name": "Temática / comercial",
+    "description": "Paleta de marca (verde-água e dourado) para conteúdos temáticos e informes publicitários.",
+    "vars": {
+      "global": {
+        "--c-headline": "#00857C",
+        "--c-title": "#F2A900",
+        "--c-name": "#F2A900",
+        "--c-ticker": "#004D47",
+        "--c-clock": "#00A396",
+        "--c-tag": "#F2A900",
+        "--c-live": "#F2A900",
+        "--c-live-info": "#004D47"
+      },
+      "tag": {
+        "--fg": "#10302E"
+      },
+      "title": {
+        "--fg": "#10302E",
+        "--sub-color": "#10302E"
+      },
+      "name": {
+        "--fg": "#10302E",
+        "--sub-color": "#10302E"
+      },
+      "live": {
+        "--label-fg": "#10302E"
+      }
+    },
+    "data": {
+      "tag": {
+        "text": "INFORME PUBLICITÁRIO",
+        "variant": "",
+        "effectIn": "push",
+        "effectOut": "push"
+      },
+      "title": {
+        "effectIn": "slide-right",
+        "effectOut": "slide-right"
+      },
+      "headline": {
+        "effectIn": "push",
+        "effectOut": "push"
+      }
+    }
+  },
+  "esporte": {
+    "name": "Esporte",
+    "description": "Exemplo de tema temático: verde e amarelo com entradas inclinadas.",
+    "vars": {
+      "global": {
+        "--c-headline": "#00A651",
+        "--c-title": "#FFD200",
+        "--c-name": "#FFD200",
+        "--c-ticker": "#00391A",
+        "--c-clock": "#007A3D",
+        "--c-tag": "#FFD200",
+        "--c-live-info": "#00391A"
+      },
+      "tag": {
+        "--fg": "#003D1B"
+      },
+      "title": {
+        "--fg": "#003D1B",
+        "--sub-color": "#003D1B"
+      },
+      "name": {
+        "--fg": "#003D1B",
+        "--sub-color": "#003D1B"
+      }
+    },
+    "data": {
+      "tag": {
+        "text": "AO VIVO",
+        "variant": "",
+        "effectIn": "skew",
+        "effectOut": "skew"
+      },
+      "title": {
+        "effectIn": "skew",
+        "effectOut": "skew"
+      },
+      "headline": {
+        "effectIn": "skew",
+        "effectOut": "skew"
+      }
+    }
+  }
+}

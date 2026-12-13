@@ -1,0 +1,67 @@
+/* ==========================================================================
+   RC HEADLINE — EFEITOS PRONTOS DE ENTRADA / SAÍDA
+   Acionados pela API com effectIn / effectOut (ou "effect" para os dois) e
+   pelos perfis. Ex.: /api/headline/in?text=...&effectIn=pop&effectOut=blur
+   Sem efeito escolhido, vale a animação definida no theme.css.
+   Para criar um efeito: copie um bloco, troque o nome e as animações e
+   inclua o id em EFFECTS no arquivo js/gc-schema.js.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- ENTRADA */
+#gc-stage .gc-el[data-fx-in="wipe"]        { --anim-bar-in: gc-wipe-l-in;          --anim-text-in: gc-slide-l-in; }
+#gc-stage .gc-el[data-fx-in="wipe-right"]  { --anim-bar-in: gc-wipe-r-in;          --anim-text-in: gc-fade-in; }
+#gc-stage .gc-el[data-fx-in="wipe-up"]     { --anim-bar-in: gc-wipe-up-in;         --anim-text-in: gc-rise-in; }
+#gc-stage .gc-el[data-fx-in="wipe-down"]   { --anim-bar-in: gc-wipe-down-in;       --anim-text-in: gc-fade-in; }
+#gc-stage .gc-el[data-fx-in="center"]      { --anim-bar-in: gc-wipe-center-in;     --anim-text-in: gc-fade-in; }
+#gc-stage .gc-el[data-fx-in="diagonal"]    { --anim-bar-in: gc-diag-in;            --anim-text-in: gc-slide-l-in; }
+#gc-stage .gc-el[data-fx-in="slide-up"]    { --anim-bar-in: gc-slide-up-in;        --anim-text-in: gc-none; }
+#gc-stage .gc-el[data-fx-in="slide-down"]  { --anim-bar-in: gc-slide-down-in;      --anim-text-in: gc-none; }
+#gc-stage .gc-el[data-fx-in="slide-left"]  { --anim-bar-in: gc-slide-from-right-in; --anim-text-in: gc-none; }
+#gc-stage .gc-el[data-fx-in="slide-right"] { --anim-bar-in: gc-slide-from-left-in; --anim-text-in: gc-none; }
+#gc-stage .gc-el[data-fx-in="push"]        { --anim-bar-in: gc-slide-from-left-in; --anim-text-in: gc-slide-l-in; }
+#gc-stage .gc-el[data-fx-in="stretch"]     { --anim-bar-in: gc-stretch-in;         --anim-text-in: gc-fade-in; }
+#gc-stage .gc-el[data-fx-in="skew"]        { --anim-bar-in: gc-skew-in;            --anim-text-in: gc-none; }
+#gc-stage .gc-el[data-fx-in="flip"]        { --anim-bar-in: gc-flip-in;            --anim-text-in: gc-none; --bar-ease-in: cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+#gc-stage .gc-el[data-fx-in="fade"]        { --anim-bar-in: gc-fade-in;            --anim-text-in: gc-none; --bar-ease-in: ease-out; }
+#gc-stage .gc-el[data-fx-in="zoom"]        { --anim-bar-in: gc-zoom-in;            --anim-text-in: gc-none; }
+#gc-stage .gc-el[data-fx-in="pop"]         { --anim-bar-in: gc-pop-in;             --anim-text-in: gc-none; --bar-ease-in: ease-out; --bar-dur-in: calc(var(--dur-in) * 1.3); }
+#gc-stage .gc-el[data-fx-in="bounce"]      { --anim-bar-in: gc-bounce-in;          --anim-text-in: gc-none; --bar-ease-in: ease-out; --bar-dur-in: calc(var(--dur-in) * 1.6); }
+#gc-stage .gc-el[data-fx-in="blur"]        { --anim-bar-in: gc-blur-in;            --anim-text-in: gc-none; --bar-ease-in: ease-out; }
+#gc-stage .gc-el[data-fx-in="typewriter"]  { --anim-bar-in: gc-wipe-l-in;          --anim-text-in: gc-type-in; --text-ease-in: steps(28, end); --text-dur-in: 1100ms; --bar-dur-in: 250ms; --text-delay-in: 200ms; }
+#gc-stage .gc-el[data-fx-in="cut"]         { --anim-bar-in: gc-none; --anim-text-in: gc-none; --bar-dur-in: 0ms; --text-dur-in: 0ms; --bar-delay-in: 0ms; --text-delay-in: 0ms; }
+
+/* ------------------------------------------------------------------ SAÍDA */
+#gc-stage .gc-el[data-fx-out="wipe"]        { --anim-bar-out: gc-wipe-l-out;          --anim-text-out: gc-fade-out; }
+#gc-stage .gc-el[data-fx-out="wipe-right"]  { --anim-bar-out: gc-wipe-r-out;          --anim-text-out: gc-fade-out; }
+#gc-stage .gc-el[data-fx-out="wipe-up"]     { --anim-bar-out: gc-wipe-down-out;       --anim-text-out: gc-drop-out; }
+#gc-stage .gc-el[data-fx-out="wipe-down"]   { --anim-bar-out: gc-wipe-up-out;         --anim-text-out: gc-fade-out; }
+#gc-stage .gc-el[data-fx-out="center"]      { --anim-bar-out: gc-wipe-center-out;     --anim-text-out: gc-fade-out; }
+#gc-stage .gc-el[data-fx-out="diagonal"]    { --anim-bar-out: gc-diag-out;            --anim-text-out: gc-fade-out; }
+#gc-stage .gc-el[data-fx-out="slide-up"]    { --anim-bar-out: gc-slide-down-out;      --anim-text-out: gc-none; --bar-delay-out: 0ms; }
+#gc-stage .gc-el[data-fx-out="slide-down"]  { --anim-bar-out: gc-slide-up-out;        --anim-text-out: gc-none; --bar-delay-out: 0ms; }
+#gc-stage .gc-el[data-fx-out="slide-left"]  { --anim-bar-out: gc-slide-to-right-out;  --anim-text-out: gc-none; --bar-delay-out: 0ms; }
+#gc-stage .gc-el[data-fx-out="slide-right"] { --anim-bar-out: gc-slide-to-left-out;   --anim-text-out: gc-none; --bar-delay-out: 0ms; }
+#gc-stage .gc-el[data-fx-out="push"]        { --anim-bar-out: gc-slide-to-right-out;  --anim-text-out: gc-none; --bar-delay-out: 0ms; }
+#gc-stage .gc-el[data-fx-out="stretch"]     { --anim-bar-out: gc-stretch-out;         --anim-text-out: gc-fade-out; }
+#gc-stage .gc-el[data-fx-out="skew"]        { --anim-bar-out: gc-skew-out;            --anim-text-out: gc-none; --bar-delay-out: 0ms; }
+#gc-stage .gc-el[data-fx-out="flip"]        { --anim-bar-out: gc-flip-out;            --anim-text-out: gc-none; --bar-delay-out: 0ms; }
+#gc-stage .gc-el[data-fx-out="fade"]        { --anim-bar-out: gc-fade-out;            --anim-text-out: gc-none; --bar-delay-out: 0ms; --bar-ease-out: ease-in; }
+#gc-stage .gc-el[data-fx-out="zoom"]        { --anim-bar-out: gc-zoom-out;            --anim-text-out: gc-none; --bar-delay-out: 0ms; }
+#gc-stage .gc-el[data-fx-out="pop"]         { --anim-bar-out: gc-pop-out;             --anim-text-out: gc-none; --bar-delay-out: 0ms; --bar-ease-out: ease-in; }
+#gc-stage .gc-el[data-fx-out="bounce"]      { --anim-bar-out: gc-bounce-out;          --anim-text-out: gc-none; --bar-delay-out: 0ms; --bar-ease-out: ease-in; }
+#gc-stage .gc-el[data-fx-out="blur"]        { --anim-bar-out: gc-blur-out;            --anim-text-out: gc-none; --bar-delay-out: 0ms; --bar-ease-out: ease-in; }
+#gc-stage .gc-el[data-fx-out="typewriter"]  { --anim-bar-out: gc-wipe-l-out;          --anim-text-out: gc-type-out; --text-ease-out: steps(20, end); --text-dur-out: 500ms; --bar-delay-out: 450ms; --bar-dur-out: 220ms; }
+#gc-stage .gc-el[data-fx-out="cut"]         { --anim-bar-out: gc-none; --anim-text-out: gc-none; --bar-dur-out: 0ms; --text-dur-out: 0ms; --bar-delay-out: 0ms; --text-delay-out: 0ms; }
+
+/* Efeitos que crescem além da caixa não são mascarados */
+#gc-stage .gc-el[data-fx-in="pop"], #gc-stage .gc-el[data-fx-out="pop"],
+#gc-stage .gc-el[data-fx-in="zoom"], #gc-stage .gc-el[data-fx-out="zoom"],
+#gc-stage .gc-el[data-fx-in="flip"], #gc-stage .gc-el[data-fx-out="flip"],
+#gc-stage .gc-el[data-fx-in="blur"], #gc-stage .gc-el[data-fx-out="blur"] { overflow: visible; }
+
+/* ------------------------------------------------- TROCA DE TEXTO (swap) */
+#gc-stage .gc-el[data-fx-swap="up"]   { --anim-swap-in: gc-swap-up-in;   --anim-swap-out: gc-swap-up-out; }
+#gc-stage .gc-el[data-fx-swap="down"] { --anim-swap-in: gc-swap-down-in; --anim-swap-out: gc-swap-down-out; }
+#gc-stage .gc-el[data-fx-swap="left"] { --anim-swap-in: gc-swap-left-in; --anim-swap-out: gc-swap-left-out; }
+#gc-stage .gc-el[data-fx-swap="fade"] { --anim-swap-in: gc-fade-in;      --anim-swap-out: gc-fade-out; }
+#gc-stage .gc-el[data-fx-swap="cut"]  { --swap-dur: 0ms; --swap-dur-out: 0ms; --swap-delay-in: 0ms; }

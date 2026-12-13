@@ -1,8 +1,8 @@
 /* ==========================================================================
-   RC HEADLINE — Esquema compartilhado
-   Usado pelo servidor (Node) e pelo playout (navegador) para validar e
-   normalizar comandos. Assim, a API REST e a API JavaScript se comportam
-   exatamente da mesma forma.
+   RC HEADLINE — Esquema compartilhado (v2)
+   Fonte única de verdade para elementos, campos, ações, efeitos e variáveis
+   de layout. Usado pelo servidor (Node), pelo playout e pelo painel, e
+   publicado em GET /api/schema para controladores externos (ex.: C++/ImGui).
    ========================================================================== */
 (function (root, factory) {
   const api = factory();
@@ -11,154 +11,397 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  /** Elementos controláveis do GC. */
-  const ELEMENTS = ['tag', 'title', 'name', 'headline', 'ticker', 'clock'];
+  const VERSION = '2.0.0';
 
-  /** Ações aceitas por elemento e por grupo. */
-  const ACTIONS = ['in', 'out', 'toggle', 'update'];
+  /* ------------------------------------------------------------ Elementos */
+  const ELEMENTS = ['tag', 'title', 'name', 'headline', 'ticker', 'clock', 'live', 'credit', 'countdown'];
 
-  /**
-   * Elementos transitórios não entram em disparos de grupo ("in"), apenas
-   * saem com eles ("out"). O entrevistado (name) é transitório por natureza.
-   */
+  const ELEMENT_LABELS = {
+    tag: 'Tag (URGENTE)', title: 'Título', name: 'Entrevistado', headline: 'Headline',
+    ticker: 'Ticker', clock: 'Relógio', live: 'Participação ao vivo', credit: 'Crédito de imagens',
+    countdown: 'Contagem',
+  };
+
+  /** Ações válidas para qualquer elemento. */
+  const BASE_ACTIONS = ['in', 'out', 'toggle', 'update'];
+  /** Ações extras de alguns elementos. */
+  const ELEMENT_ACTIONS = { ticker: ['add', 'remove'], countdown: ['start', 'pause', 'reset'] };
+  /** Mantido por compatibilidade com a v1. */
+  const ACTIONS = BASE_ACTIONS;
+
+  /** Transitórios: não entram em disparos de grupo, apenas saem com eles. */
   const TRANSIENT = ['name'];
 
-  /** Dados padrão de cada elemento (podem ser sobrescritos no config.json). */
-  const DEFAULT_DATA = {
-    tag:      { text: 'URGENTE', variant: '', style: {} },
-    title:    { text: '', sub: '', variant: '', style: {} },
-    name:     { name: '', role: '', duration: 6, duckTitle: true, variant: '', style: {} },
-    headline: { text: '', mode: 'auto', variant: '', style: {} },
-    ticker:   { items: [], separator: '|', speed: 150, apply: 'loop', variant: '', style: {} },
-    clock:    { format: 'HH:mm A', timezone: '', variant: '', style: {} },
+  /* -------------------------------------------------------------- Efeitos */
+  const EFFECTS = [
+    { id: '',            label: 'Padrão do tema' },
+    { id: 'wipe',        label: 'Wipe da esquerda' },
+    { id: 'wipe-right',  label: 'Wipe da direita' },
+    { id: 'wipe-up',     label: 'Wipe de baixo' },
+    { id: 'wipe-down',   label: 'Wipe de cima' },
+    { id: 'center',      label: 'Abre do centro' },
+    { id: 'diagonal',    label: 'Wipe diagonal' },
+    { id: 'slide-up',    label: 'Desliza de baixo' },
+    { id: 'slide-down',  label: 'Desliza de cima' },
+    { id: 'slide-left',  label: 'Desliza da direita' },
+    { id: 'slide-right', label: 'Desliza da esquerda' },
+    { id: 'push',        label: 'Empurra (atravessa)' },
+    { id: 'stretch',     label: 'Estica na horizontal' },
+    { id: 'skew',        label: 'Inclinado' },
+    { id: 'flip',        label: 'Giro 3D' },
+    { id: 'fade',        label: 'Fade' },
+    { id: 'zoom',        label: 'Zoom' },
+    { id: 'pop',         label: 'Pop (com rebote)' },
+    { id: 'bounce',      label: 'Quique' },
+    { id: 'blur',        label: 'Desfoque' },
+    { id: 'typewriter',  label: 'Máquina de escrever' },
+    { id: 'cut',         label: 'Corte seco' },
+  ];
+  const EFFECT_IDS = EFFECTS.map((e) => e.id);
+
+  const SWAPS = [
+    { id: '',     label: 'Padrão do tema' },
+    { id: 'up',   label: 'Sobe' },
+    { id: 'down', label: 'Desce' },
+    { id: 'left', label: 'Lateral' },
+    { id: 'fade', label: 'Fade' },
+    { id: 'cut',  label: 'Corte seco' },
+  ];
+  const SWAP_IDS = SWAPS.map((e) => e.id);
+
+  /** Tipos de participação externa (widget "live"). */
+  const LIVE_KINDS = {
+    aovivo: 'AO VIVO', telefone: 'POR TELEFONE', video: 'VIDEOCHAMADA', satelite: 'VIA SATÉLITE',
+    gravado: 'GRAVADO', reprise: 'REPRISE', arquivo: 'IMAGENS DE ARQUIVO',
   };
+
+  /* --------------------------------------------------------------- Campos */
+  // type: string | text | number | bool | enum | list | tz | object
+  const COMMON_FIELDS = [
+    { key: 'variant',    type: 'string', label: 'Variante (classe CSS do tema)', max: 64 },
+    { key: 'effectIn',   type: 'enum',   label: 'Efeito de entrada', options: EFFECT_IDS },
+    { key: 'effectOut',  type: 'enum',   label: 'Efeito de saída', options: EFFECT_IDS },
+    { key: 'effectSwap', type: 'enum',   label: 'Efeito de troca de texto', options: SWAP_IDS },
+    { key: 'style',      type: 'object', label: 'Variáveis CSS só deste elemento' },
+  ];
+
+  const FIELDS = {
+    tag: [
+      { key: 'text', type: 'string', label: 'Texto', default: 'URGENTE', max: 120 },
+    ],
+    title: [
+      { key: 'text', type: 'string', label: 'Título', max: 300 },
+      { key: 'sub',  type: 'string', label: 'Complemento', max: 300 },
+    ],
+    name: [
+      { key: 'name',      type: 'string', label: 'Nome', max: 200, alias: 'text' },
+      { key: 'role',      type: 'string', label: 'Função / cargo', max: 200 },
+      { key: 'duration',  type: 'number', label: 'Tempo em tela (0 = manual)', unit: 's', min: 0, max: 3600, step: 0.5, default: 6 },
+      { key: 'duckTitle', type: 'bool',   label: 'Ocultar o título enquanto no ar', default: true },
+    ],
+    headline: [
+      { key: 'text', type: 'text', label: 'Texto ("|" força a 2ª linha)', max: 600 },
+      { key: 'mode', type: 'enum', label: 'Linhas', options: ['auto', 'single', 'multi'], default: 'auto' },
+    ],
+    ticker: [
+      { key: 'items',     type: 'list',   label: 'Itens (um por linha)' },
+      { key: 'separator', type: 'string', label: 'Separador', max: 10, default: '|' },
+      { key: 'speed',     type: 'number', label: 'Velocidade', unit: 'px/s', min: 5, max: 2000, step: 5, default: 150 },
+      { key: 'apply',     type: 'enum',   label: 'Aplicar mudanças', options: ['loop', 'now'], default: 'loop' },
+    ],
+    clock: [
+      { key: 'format',   type: 'string', label: 'Formato (HH mm ss A)', max: 40, default: 'HH:mm A' },
+      { key: 'timezone', type: 'tz',     label: 'Fuso horário (IANA)' },
+    ],
+    live: [
+      { key: 'kind',     type: 'enum',   label: 'Tipo', options: Object.keys(LIVE_KINDS), default: 'aovivo' },
+      { key: 'label',    type: 'string', label: 'Rótulo (vazio = pelo tipo)', max: 60 },
+      { key: 'location', type: 'string', label: 'Local', max: 120 },
+      { key: 'detail',   type: 'string', label: 'Detalhe (repórter, link...)', max: 160 },
+      { key: 'showTime', type: 'bool',   label: 'Mostrar hora local', default: false },
+      { key: 'timezone', type: 'tz',     label: 'Fuso do local (IANA)' },
+      { key: 'dot',      type: 'bool',   label: 'Ponto piscante', default: true },
+    ],
+    credit: [
+      { key: 'prefix', type: 'string', label: 'Prefixo', max: 60, default: 'IMAGENS' },
+      { key: 'text',   type: 'string', label: 'Crédito', max: 200 },
+    ],
+    countdown: [
+      { key: 'label',     type: 'string', label: 'Rótulo', max: 80, default: 'AO VIVO EM' },
+      { key: 'mode',      type: 'enum',   label: 'Modo', options: ['down', 'up', 'target'], default: 'down' },
+      { key: 'duration',  type: 'number', label: 'Duração (modo down)', unit: 's', min: 0, max: 86400, step: 1, default: 60 },
+      { key: 'target',    type: 'string', label: 'Horário alvo (modo target, HH:mm)', max: 40 },
+      { key: 'endText',   type: 'string', label: 'Texto ao terminar', max: 80 },
+      { key: 'endAction', type: 'enum',   label: 'Ao terminar', options: ['hold', 'hide'], default: 'hold' },
+      { key: 'autostart', type: 'bool',   label: 'Iniciar ao entrar no ar', default: false },
+    ],
+  };
+
+  /** Campos internos (controlados pelo servidor, não pela API). */
+  const RUNTIME = { countdown: ['running', 'startedAt', 'accumulated'] };
+
+  /* ---------------------------------------------- Variáveis de layout */
+  // Editáveis ao vivo por /api/layout e pelos perfis. scope: global | elemento
+  const v = (name, label, type, extra) => Object.assign({ name, label, type }, extra || {});
+  const PX = (min, max) => ({ unit: 'px', min, max, step: 1 });
+  const FONT_SUGGESTIONS = [
+    '"Inter", "Helvetica Neue", Arial, sans-serif', 'Arial, sans-serif', '"Arial Black", sans-serif',
+    '"Segoe UI", sans-serif', 'Tahoma, sans-serif', 'Verdana, sans-serif', 'Impact, sans-serif',
+    'Georgia, serif', 'var(--font-base)',
+  ];
+  const commonVars = () => [
+    v('--offset-x', 'Deslocamento horizontal', 'px', PX(-1920, 1920)),
+    v('--offset-y', 'Deslocamento vertical', 'px', PX(-1080, 1080)),
+    v('--bg', 'Cor de fundo', 'color'),
+    v('--fg', 'Cor do texto', 'color'),
+    v('--font', 'Fonte', 'font'),
+    v('--size', 'Tamanho do texto', 'px', PX(8, 200)),
+    v('--weight', 'Peso do texto', 'weight'),
+    v('--tracking', 'Espaçamento entre letras', 'number', { unit: 'em', min: -0.1, max: 0.5, step: 0.005 }),
+    v('--transform', 'Caixa do texto', 'enum', { options: ['uppercase', 'none', 'capitalize', 'lowercase'] }),
+  ];
+  const labelVars = () => [
+    v('--pad-x', 'Margem interna', 'px', PX(0, 80)),
+    v('--sub-size', 'Tamanho do complemento', 'px', PX(8, 120)),
+    v('--sub-weight', 'Peso do complemento', 'weight'),
+    v('--sub-color', 'Cor do complemento', 'color'),
+    v('--sub-gap', 'Espaço até o complemento', 'px', PX(0, 80)),
+  ];
+
+  const LAYOUT_VARS = {
+    global: [
+      { group: 'Área segura', vars: [
+        v('--safe-top', 'Margem superior', 'px', PX(0, 400)),
+        v('--safe-bottom', 'Margem inferior', 'px', PX(0, 400)),
+        v('--safe-left', 'Margem esquerda', 'px', PX(0, 600)),
+        v('--safe-right', 'Margem direita', 'px', PX(0, 600)),
+      ] },
+      { group: 'Grade inferior', vars: [
+        v('--ticker-height', 'Altura do ticker', 'px', PX(16, 200)),
+        v('--headline-height', 'Altura do headline', 'px', PX(30, 400)),
+        v('--title-height', 'Altura do título', 'px', PX(14, 150)),
+        v('--stack-gap', 'Espaço entre ticker e headline', 'px', PX(0, 60)),
+      ] },
+      { group: 'Paleta', vars: [
+        v('--c-text', 'Texto', 'color'),
+        v('--c-title', 'Título', 'color'),
+        v('--c-name', 'Entrevistado', 'color'),
+        v('--c-headline', 'Headline', 'color'),
+        v('--c-ticker', 'Ticker', 'color'),
+        v('--c-clock', 'Relógio', 'color'),
+        v('--c-tag', 'Tag', 'color'),
+        v('--c-live', 'Ao vivo (rótulo)', 'color'),
+        v('--c-live-info', 'Ao vivo (local)', 'color'),
+        v('--c-credit', 'Crédito', 'color'),
+        v('--c-countdown', 'Contagem', 'color'),
+      ] },
+      { group: 'Fontes', vars: [
+        v('--font-base', 'Base (todos)', 'font'),
+        v('--font-title', 'Título', 'font'),
+        v('--font-name', 'Entrevistado', 'font'),
+        v('--font-headline', 'Headline', 'font'),
+        v('--font-ticker', 'Ticker', 'font'),
+        v('--font-clock', 'Relógio', 'font'),
+        v('--font-tag', 'Tag', 'font'),
+        v('--font-live', 'Ao vivo', 'font'),
+        v('--font-credit', 'Crédito', 'font'),
+        v('--font-countdown', 'Contagem', 'font'),
+      ] },
+      { group: 'Animação', vars: [
+        v('--dur-in', 'Duração de entrada', 'ms', { unit: 'ms', min: 0, max: 3000, step: 10 }),
+        v('--dur-out', 'Duração de saída', 'ms', { unit: 'ms', min: 0, max: 3000, step: 10 }),
+        v('--swap-dur', 'Duração da troca de texto', 'ms', { unit: 'ms', min: 0, max: 3000, step: 10 }),
+      ] },
+    ],
+    tag: [{ group: 'Tag', vars: [...commonVars(), v('--height', 'Altura', 'px', PX(10, 150)), v('--pad-x', 'Margem interna', 'px', PX(0, 80))] }],
+    title: [{ group: 'Título', vars: [...commonVars(), ...labelVars()] }],
+    name: [{ group: 'Entrevistado', vars: [...commonVars(), ...labelVars()] }],
+    headline: [
+      { group: 'Headline', vars: [...commonVars().filter((x) => !['--size', '--weight'].includes(x.name)), v('--pad-x', 'Margem interna', 'px', PX(0, 120))] },
+      { group: 'Linha única', vars: [
+        v('--single-size', 'Tamanho', 'px', PX(10, 250)),
+        v('--single-weight', 'Peso', 'weight'),
+        v('--single-scale-y', 'Escala vertical', 'number', { min: 0.5, max: 3, step: 0.01 }),
+        v('--single-offset-y', 'Ajuste vertical', 'px', PX(-100, 100)),
+      ] },
+      { group: 'Duas linhas', vars: [
+        v('--l1-size', '1ª linha: tamanho', 'px', PX(10, 200)),
+        v('--l1-weight', '1ª linha: peso', 'weight'),
+        v('--l1-color', '1ª linha: cor', 'color'),
+        v('--l2-size', '2ª linha: tamanho', 'px', PX(10, 200)),
+        v('--l2-weight', '2ª linha: peso', 'weight'),
+        v('--l2-color', '2ª linha: cor', 'color'),
+        v('--auto-l2-weight', '2ª linha automática: peso', 'weight'),
+        v('--line-gap', 'Espaço entre linhas', 'px', PX(-40, 80)),
+        v('--min-scale-x', 'Compressão máxima (largura mínima)', 'number', { min: 0.3, max: 1, step: 0.01 }),
+      ] },
+    ],
+    ticker: [{ group: 'Ticker', vars: [...commonVars(),
+      v('--text-offset-y', 'Ajuste vertical do texto', 'px', PX(-50, 50)),
+      v('--sep-color', 'Cor do separador', 'color'),
+      v('--sep-weight', 'Peso do separador', 'weight'),
+      v('--sep-gap', 'Espaço do separador', 'px', PX(0, 120)),
+    ] }],
+    clock: [{ group: 'Relógio', vars: [...commonVars(), v('--width', 'Largura da caixa', 'px', PX(40, 600))] }],
+    live: [{ group: 'Participação ao vivo', vars: [...commonVars(),
+      v('--height', 'Altura', 'px', PX(14, 150)),
+      v('--pad-x', 'Margem interna', 'px', PX(0, 80)),
+      v('--label-bg', 'Fundo do rótulo', 'color'),
+      v('--label-fg', 'Texto do rótulo', 'color'),
+      v('--dot-color', 'Cor do ponto', 'color'),
+      v('--sub-size', 'Tamanho do detalhe', 'px', PX(8, 120)),
+      v('--sub-weight', 'Peso do detalhe', 'weight'),
+      v('--time-bg', 'Fundo da hora', 'color'),
+    ] }],
+    credit: [{ group: 'Crédito', vars: [...commonVars(),
+      v('--height', 'Altura', 'px', PX(10, 120)),
+      v('--pad-x', 'Margem interna', 'px', PX(0, 80)),
+      v('--prefix-weight', 'Peso do prefixo', 'weight'),
+    ] }],
+    countdown: [{ group: 'Contagem', vars: [...commonVars(),
+      v('--height', 'Altura', 'px', PX(14, 200)),
+      v('--pad-x', 'Margem interna', 'px', PX(0, 80)),
+      v('--label-size', 'Tamanho do rótulo', 'px', PX(8, 120)),
+      v('--label-bg', 'Fundo do rótulo', 'color'),
+      v('--label-fg', 'Texto do rótulo', 'color'),
+    ] }],
+  };
+  const LAYOUT_SCOPES = Object.keys(LAYOUT_VARS);
 
   /** Grupos padrão (podem ser redefinidos no config.json). */
   const DEFAULT_GROUPS = {
     lowerthird: ['headline', 'title', 'name'],
     tickerbar: ['ticker', 'clock'],
-    all: ['ticker', 'clock', 'headline', 'title', 'name', 'tag'],
+    field: ['live', 'credit'],
+    all: ['ticker', 'clock', 'headline', 'title', 'name', 'tag', 'live', 'credit', 'countdown'],
   };
 
+  /* ------------------------------------------------------- Normalização */
   const clone = (o) => JSON.parse(JSON.stringify(o));
+  const has = (o, k) => o && Object.prototype.hasOwnProperty.call(o, k) && o[k] !== undefined;
 
-  function toBool(v) {
-    if (typeof v === 'boolean') return v;
-    if (typeof v === 'number') return v !== 0;
-    return ['1', 'true', 'yes', 'sim', 'on'].includes(String(v).trim().toLowerCase());
+  function toBool(x) {
+    if (typeof x === 'boolean') return x;
+    if (typeof x === 'number') return x !== 0;
+    return ['1', 'true', 'yes', 'sim', 'on'].includes(String(x).trim().toLowerCase());
   }
-
-  function toNum(v, min, max) {
-    const n = Number(v);
-    if (!Number.isFinite(n)) return undefined;
+  function toNum(x, min, max) {
+    const n = Number(x);
+    if (x === '' || x === null || !Number.isFinite(n)) return undefined;
     return Math.min(max, Math.max(min, n));
   }
-
-  function toStr(v, maxLen) {
-    if (v === undefined || v === null) return '';
-    if (Array.isArray(v)) v = v[v.length - 1];
-    return String(v).slice(0, maxLen || 2000);
+  function toStr(x, maxLen) {
+    if (x === undefined || x === null) return '';
+    if (Array.isArray(x)) x = x[x.length - 1];
+    return String(x).slice(0, maxLen || 2000);
   }
-
-  function toVariant(v) {
-    return toStr(v, 64).toLowerCase().replace(/[^a-z0-9_ -]/g, '').trim();
+  function toVariant(x) {
+    return toStr(x, 64).toLowerCase().replace(/[^a-z0-9_ -]/g, '').replace(/\s+/g, ' ').trim();
   }
-
-  /** Aceita objeto ou JSON. Só propriedades CSS customizadas (--nome). */
-  function toStyle(v) {
-    if (typeof v === 'string') {
-      try { v = JSON.parse(v); } catch (e) { return {}; }
-    }
+  function cleanCssValue(val) {
+    if (val === null || val === undefined) return null;
+    const s = String(val).slice(0, 200).trim();
+    if (/[;{}<>]/.test(s) || /url\s*\(\s*['"]?\s*javascript:/i.test(s)) return undefined;
+    return s;
+  }
+  /** Objeto de variáveis CSS (--nome: valor). */
+  function toStyle(x, allowNull) {
+    if (typeof x === 'string') { try { x = JSON.parse(x); } catch (e) { return {}; } }
     const out = {};
-    if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
-    for (const [k, val] of Object.entries(v)) {
+    if (!x || typeof x !== 'object' || Array.isArray(x)) return out;
+    for (const [k, val] of Object.entries(x)) {
       if (!/^--[a-zA-Z0-9_-]{1,64}$/.test(k)) continue;
-      const s = String(val).slice(0, 200);
-      if (/[;{}<>]/.test(s)) continue;
-      out[k] = s;
+      if (val === null || val === '') { if (allowNull) out[k] = null; continue; }
+      const s = cleanCssValue(val);
+      if (s !== undefined && s !== null) out[k] = s;
     }
     return out;
   }
-
-  /** Itens do ticker: array, JSON, ou texto separado por quebra de linha. */
-  function toItems(v) {
-    if (v === undefined || v === null) return [];
-    if (typeof v === 'string') {
-      const t = v.trim();
-      if (t.startsWith('[')) {
-        try { v = JSON.parse(t); } catch (e) { v = t.split(/\r?\n/); }
-      } else {
-        v = t.split(/\r?\n/);
-      }
+  function toItems(x) {
+    if (x === undefined || x === null) return [];
+    if (typeof x === 'string') {
+      const t = x.trim();
+      if (t.startsWith('[')) { try { x = JSON.parse(t); } catch (e) { x = t.split(/\r?\n/); } }
+      else x = t.split(/\r?\n/);
     }
-    if (!Array.isArray(v)) v = [v];
-    return v.map((s) => String(s).trim()).filter(Boolean).slice(0, 200).map((s) => s.slice(0, 1000));
+    if (!Array.isArray(x)) x = [x];
+    return x.map((s) => String(s).trim()).filter(Boolean).slice(0, 300).map((s) => s.slice(0, 1000));
   }
-
   function isValidTimezone(tz) {
     if (!tz) return true;
     try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch (e) { return false; }
   }
 
+  function fieldDefault(f) {
+    if (f.default !== undefined) return clone(f.default);
+    switch (f.type) {
+      case 'number': return 0;
+      case 'bool': return false;
+      case 'enum': return f.options[0];
+      case 'list': return [];
+      case 'object': return {};
+      default: return '';
+    }
+  }
+
+  function buildDefaults() {
+    const out = {};
+    for (const el of ELEMENTS) {
+      const d = {};
+      for (const f of FIELDS[el].concat(COMMON_FIELDS)) d[f.key] = fieldDefault(f);
+      (RUNTIME[el] || []).forEach((k) => { d[k] = k === 'running' ? false : 0; });
+      out[el] = d;
+    }
+    return out;
+  }
+  const DEFAULT_DATA = buildDefaults();
+
+  function normField(f, x) {
+    switch (f.type) {
+      case 'string': case 'text': return toStr(x, f.max || 500);
+      case 'number': return toNum(x, f.min !== undefined ? f.min : -1e12, f.max !== undefined ? f.max : 1e12);
+      case 'bool': return toBool(x);
+      case 'enum': {
+        const s = toStr(x, 40).trim().toLowerCase();
+        return f.options.includes(s) ? s : undefined;
+      }
+      case 'list': return toItems(x);
+      case 'tz': { const s = toStr(x, 64).trim(); return isValidTimezone(s) ? s : undefined; }
+      case 'object': return toStyle(x);
+      default: return undefined;
+    }
+  }
+
   /**
-   * Normaliza dados parciais de um elemento. Retorna apenas as chaves
-   * reconhecidas que estavam presentes na entrada.
+   * Normaliza dados parciais de um elemento. Retorna só as chaves válidas
+   * presentes na entrada. opts.internal = aceita campos de runtime.
    */
-  function normalizeData(element, input) {
+  function normalizeData(element, input, opts) {
     const d = {};
-    if (!input || typeof input !== 'object') return d;
-    const has = (k) => Object.prototype.hasOwnProperty.call(input, k) && input[k] !== undefined;
+    if (!input || typeof input !== 'object' || !FIELDS[element]) return d;
+    const src = Object.assign({}, input);
+    // atalhos
+    if (has(src, 'effect') && !has(src, 'effectIn')) src.effectIn = src.effect;
+    if (has(src, 'effect') && !has(src, 'effectOut')) src.effectOut = src.effect;
+    if (element === 'ticker' && !has(src, 'items') && has(src, 'text')) src.items = toStr(src.text, 20000).split('|').join('\n');
 
-    if (has('variant')) d.variant = toVariant(input.variant);
-    if (has('style')) d.style = toStyle(input.style);
-
-    switch (element) {
-      case 'tag':
-        if (has('text')) d.text = toStr(input.text, 120);
-        break;
-      case 'title':
-        if (has('text')) d.text = toStr(input.text, 300);
-        if (has('sub')) d.sub = toStr(input.sub, 300);
-        break;
-      case 'name':
-        if (has('name')) d.name = toStr(input.name, 200);
-        if (has('text') && !has('name')) d.name = toStr(input.text, 200);
-        if (has('role')) d.role = toStr(input.role, 200);
-        if (has('duration')) { const n = toNum(input.duration, 0, 3600); if (n !== undefined) d.duration = n; }
-        if (has('duckTitle')) d.duckTitle = toBool(input.duckTitle);
-        break;
-      case 'headline':
-        if (has('text')) d.text = toStr(input.text, 600);
-        if (has('mode')) {
-          const m = toStr(input.mode, 10).toLowerCase();
-          if (['auto', 'single', 'multi'].includes(m)) d.mode = m;
-        }
-        break;
-      case 'ticker':
-        if (has('items')) d.items = toItems(input.items);
-        else if (has('text')) d.items = toItems(toStr(input.text, 20000).split('|').join('\n'));
-        if (has('separator')) d.separator = toStr(input.separator, 10);
-        if (has('speed')) { const n = toNum(input.speed, 5, 2000); if (n !== undefined) d.speed = n; }
-        if (has('apply')) {
-          const a = toStr(input.apply, 10).toLowerCase();
-          if (['loop', 'now'].includes(a)) d.apply = a;
-        }
-        break;
-      case 'clock':
-        if (has('format')) d.format = toStr(input.format, 40) || 'HH:mm A';
-        if (has('timezone')) {
-          const tz = toStr(input.timezone, 64);
-          if (isValidTimezone(tz)) d.timezone = tz;
-        }
-        break;
+    for (const f of FIELDS[element].concat(COMMON_FIELDS)) {
+      let key = f.key;
+      if (!has(src, key) && f.alias && has(src, f.alias)) key = f.alias;
+      if (!has(src, key)) continue;
+      const val = f.key === 'variant' ? toVariant(src[key]) : normField(f, src[key]);
+      if (val !== undefined) d[f.key] = val;
+    }
+    if (opts && opts.internal) {
+      (RUNTIME[element] || []).forEach((k) => {
+        if (!has(src, k)) return;
+        d[k] = k === 'running' ? toBool(src[k]) : (Number(src[k]) || 0);
+      });
     }
     return d;
   }
 
-  /** Mescla dados (style e items são substituídos por inteiro). */
-  function mergeData(base, patch) {
-    return Object.assign({}, base, patch);
-  }
+  function mergeData(base, patch) { return Object.assign({}, base, patch); }
 
   function hasContent(element, data) {
     switch (element) {
@@ -167,17 +410,129 @@
       case 'name': return !!(data.name || data.role);
       case 'headline': return !!data.text;
       case 'ticker': return Array.isArray(data.items) && data.items.length > 0;
+      case 'live': return !!(data.location || data.detail || data.label || data.kind);
+      case 'credit': return !!data.text;
       default: return true;
     }
   }
 
-  /** Formata a hora. Tokens: HH H hh h mm ss A a */
+  /* ------------------------------------------------------------- Ações */
+  function actionsFor(element) { return BASE_ACTIONS.concat(ELEMENT_ACTIONS[element] || []); }
+
+  class SchemaError extends Error { constructor(msg) { super(msg); this.status = 400; } }
+
+  /**
+   * Converte qualquer ação em uma ação base (in/out/toggle/update) + patch.
+   * cur = dados atuais; input = parâmetros recebidos; now = hora do servidor (ms).
+   */
+  function resolveAction(element, action, cur, input, now) {
+    action = String(action || '').toLowerCase();
+    if (!actionsFor(element).includes(action)) {
+      throw new SchemaError(`ação inválida para ${element}: "${action}". Use: ${actionsFor(element).join(', ')}`);
+    }
+    input = input || {};
+    const patch = normalizeData(element, input);
+    now = now || Date.now();
+
+    if (element === 'ticker' && (action === 'add' || action === 'remove')) {
+      let items = (cur.items || []).slice();
+      if (action === 'add') {
+        const add = has(input, 'item') ? toItems(String(input.item)) : (patch.items || []);
+        if (!add.length) throw new SchemaError('informe "item" (ou "items") para adicionar');
+        const pos = has(input, 'position') ? String(input.position).toLowerCase() : 'end';
+        if (pos === 'start' || pos === 'first') items = add.concat(items);
+        else if (/^-?\d+$/.test(pos)) { const i = Math.max(0, Math.min(items.length, Number(pos))); items.splice(i, 0, ...add); }
+        else items = items.concat(add);
+      } else {
+        if (has(input, 'all') && toBool(input.all)) items = [];
+        else if (has(input, 'index')) {
+          let i = Number(input.index);
+          if (!Number.isInteger(i)) throw new SchemaError('"index" deve ser um número inteiro');
+          if (i < 0) i = items.length + i;
+          if (i < 0 || i >= items.length) throw new SchemaError(`índice fora da lista (0..${items.length - 1})`);
+          items.splice(i, 1);
+        } else if (has(input, 'item')) {
+          const t = String(input.item).trim().toLowerCase();
+          const before = items.length;
+          items = items.filter((s) => s.toLowerCase() !== t);
+          if (items.length === before) throw new SchemaError('item não encontrado no ticker');
+        } else throw new SchemaError('informe "index", "item" ou "all=true" para remover');
+      }
+      delete patch.items;
+      patch.items = items;
+      return { action: 'update', patch };
+    }
+
+    if (element === 'countdown') {
+      const data = mergeData(cur, patch);
+      const run = {};
+      const elapsedNow = () => (data.accumulated || 0) + (data.running ? now - (data.startedAt || now) : 0);
+      if (action === 'start' || (action === 'in' && data.autostart && !data.running)) {
+        if (!data.running) {
+          let acc = data.accumulated || 0;
+          if (data.mode === 'down' && acc >= data.duration * 1000) acc = 0;
+          Object.assign(run, { running: true, startedAt: now, accumulated: acc });
+        }
+      } else if (action === 'pause') {
+        if (data.running) Object.assign(run, { running: false, accumulated: elapsedNow(), startedAt: 0 });
+      } else if (action === 'reset') {
+        Object.assign(run, { running: false, accumulated: 0, startedAt: 0 });
+        if (has(input, 'start') && toBool(input.start)) Object.assign(run, { running: true, startedAt: now });
+      }
+      Object.assign(patch, run);
+      if (['start', 'pause', 'reset'].includes(action)) return { action: 'update', patch };
+      return { action, patch };
+    }
+
+    return { action, patch };
+  }
+
+  /* ---------------------------------------------------------- Contagem */
+  function parseTarget(target, now) {
+    const t = String(target || '').trim();
+    if (!t) return null;
+    const m = t.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (m) {
+      const d = new Date(now);
+      d.setHours(Number(m[1]), Number(m[2]), Number(m[3] || 0), 0);
+      return d.getTime();
+    }
+    const p = Date.parse(t);
+    return Number.isFinite(p) ? p : null;
+  }
+
+  function formatDuration(ms) {
+    const total = Math.max(0, Math.round(ms / 1000));
+    const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+  }
+
+  /** Valor atual da contagem: { ms, ended, text, endsAt }. */
+  function countdownValue(data, now) {
+    const elapsed = (data.accumulated || 0) + (data.running ? now - (data.startedAt || now) : 0);
+    if (data.mode === 'up') return { ms: elapsed, ended: false, text: formatDuration(elapsed), endsAt: null };
+    let remaining, endsAt = null;
+    if (data.mode === 'target') {
+      const tgt = parseTarget(data.target, now);
+      remaining = tgt === null ? 0 : tgt - now;
+      endsAt = tgt;
+    } else {
+      remaining = (Number(data.duration) || 0) * 1000 - elapsed;
+      endsAt = data.running ? now + remaining : null;
+    }
+    const ended = remaining <= 0 && (data.mode === 'target' ? endsAt !== null : (data.running || elapsed > 0));
+    const shown = Math.ceil(Math.max(0, remaining) / 1000) * 1000;
+    return { ms: Math.max(0, remaining), ended, text: ended && data.endText ? data.endText : formatDuration(shown), endsAt };
+  }
+
+  /* ---------------------------------------------------------- Relógio */
   function formatClock(date, format, timezone) {
     const opts = { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' };
     if (timezone) opts.timeZone = timezone;
     let parts;
     try { parts = new Intl.DateTimeFormat('en-US', opts).formatToParts(date); }
-    catch (e) { parts = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(date); }
+    catch (e) { delete opts.timeZone; parts = new Intl.DateTimeFormat('en-US', opts).formatToParts(date); }
     const get = (t) => Number((parts.find((p) => p.type === t) || {}).value || 0);
     const H = get('hour') % 24, m = get('minute'), s = get('second');
     const h12 = H % 12 === 0 ? 12 : H % 12;
@@ -187,8 +542,55 @@
     return String(format || 'HH:mm A').replace(/\[([^\]]*)\]|HH|H|hh|h|mm|ss|A|a/g, (t, lit) => (lit !== undefined ? lit : map[t]));
   }
 
+  /* ------------------------------------------------------------ Resumo */
+  function liveLabel(d) { return d.label || LIVE_KINDS[d.kind] || 'AO VIVO'; }
+
+  /** Texto legível do conteúdo de um elemento (usado em /api/status). */
+  function summaryText(element, d, now) {
+    const j = (...a) => a.filter(Boolean).join(' — ');
+    switch (element) {
+      case 'tag': return d.text || '';
+      case 'title': return j(d.text, d.sub);
+      case 'name': return j(d.name, d.role);
+      case 'headline': return d.text || '';
+      case 'ticker': return (d.items || []).join(` ${d.separator || '|'} `);
+      case 'clock': return formatClock(new Date(now || Date.now()), d.format, d.timezone);
+      case 'live': return j(liveLabel(d), d.location, d.detail);
+      case 'credit': return [d.prefix, d.text].filter(Boolean).join(': ');
+      case 'countdown': return j(d.label, countdownValue(d, now || Date.now()).text);
+      default: return '';
+    }
+  }
+
+  /** Descrição completa para controladores externos (GET /api/schema). */
+  function describe() {
+    const elements = {};
+    for (const el of ELEMENTS) {
+      elements[el] = {
+        label: ELEMENT_LABELS[el],
+        actions: actionsFor(el),
+        transient: TRANSIENT.includes(el),
+        fields: FIELDS[el],
+        defaults: DEFAULT_DATA[el],
+      };
+    }
+    return {
+      version: VERSION,
+      elements,
+      commonFields: COMMON_FIELDS,
+      effects: EFFECTS,
+      swaps: SWAPS,
+      liveKinds: LIVE_KINDS,
+      layout: { scopes: LAYOUT_SCOPES, vars: LAYOUT_VARS, fontSuggestions: FONT_SUGGESTIONS },
+    };
+  }
+
   return {
-    ELEMENTS, ACTIONS, TRANSIENT, DEFAULT_DATA, DEFAULT_GROUPS,
-    clone, toBool, toNum, normalizeData, mergeData, hasContent, formatClock,
+    VERSION, ELEMENTS, ELEMENT_LABELS, ACTIONS, BASE_ACTIONS, ELEMENT_ACTIONS, TRANSIENT,
+    EFFECTS, EFFECT_IDS, SWAPS, SWAP_IDS, LIVE_KINDS, FIELDS, COMMON_FIELDS, RUNTIME,
+    LAYOUT_VARS, LAYOUT_SCOPES, FONT_SUGGESTIONS, DEFAULT_DATA, DEFAULT_GROUPS,
+    clone, toBool, toNum, toStyle, toVariant, normalizeData, mergeData, hasContent,
+    actionsFor, resolveAction, SchemaError, countdownValue, formatDuration, parseTarget,
+    formatClock, liveLabel, summaryText, describe,
   };
 });

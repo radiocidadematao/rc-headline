@@ -1,252 +1,296 @@
-# RC Headline — Playout de GC para vMix
+# RC Headline — Playout de GC para vMix (v2)
 
-Playout em HTML5 (fundo transparente, 1920×1080) com API de controle própria.
-Todos os elementos têm controle independente, entrada e saída animadas e podem
-ser disparados individualmente ou em grupo.
+Playout em HTML5 (fundo transparente, 1920×1080) com API de controle própria,
+pensada para ser usada por um controlador externo (ex.: programa Windows em
+C++/ImGui). Todos os elementos têm controle independente, entrada e saída
+animadas, e podem ser disparados individualmente, em grupo ou por presets.
 
-| Elemento   | O que é                                                  |
-|------------|----------------------------------------------------------|
-| `tag`      | Selo no canto superior direito ("URGENTE")              |
-| `title`    | Barra azul — título da manchete                          |
-| `name`     | Entrevistado (nome + função), sobreposto ao título, com tempo em tela |
-| `headline` | Faixa rosa — manchete (linha única ou duas linhas)       |
-| `ticker`   | Faixa inferior com texto em loop                         |
-| `clock`    | Relógio à esquerda do ticker (24h + AM/PM, ex.: `18:59 PM`) |
+## Elementos
+
+| ID          | O que é                                                    | Ações extras            |
+|-------------|------------------------------------------------------------|-------------------------|
+| `tag`       | Selo no canto superior direito ("URGENTE", "PLANTÃO"…)     |                         |
+| `title`     | Barra de título da manchete                                |                         |
+| `name`      | Entrevistado (nome + função) sobreposto ao título, com tempo em tela |               |
+| `headline`  | Faixa principal (linha única esticada ou duas linhas)      |                         |
+| `ticker`    | Faixa inferior com texto em loop                           | `add`, `remove`         |
+| `clock`     | Relógio sobre o início do ticker (`18:59 PM`)              |                         |
+| `live`      | Participação externa: AO VIVO / POR TELEFONE / VIDEOCHAMADA… + local, repórter e hora local | |
+| `credit`    | Crédito de imagens ("IMAGENS: CINEGRAFISTA AMADOR")        |                         |
+| `countdown` | Contagem regressiva, progressiva ou até um horário         | `start`, `pause`, `reset` |
+
+Ações válidas para todos: `in`, `out`, `toggle`, `update`.
 
 ---
 
-## 1. Instalação e execução
+## 1. Executar
 
-Requisito: **Node.js 18 ou superior** (não há dependências para instalar).
+Requisito: **Node.js 18+** (sem dependências). `node server.js` — no Windows, `iniciar.bat`.
 
-```bash
-node server.js          # ou: npm start   (no Windows: iniciar.bat)
-```
+| Endereço                               | Uso                                        |
+|----------------------------------------|--------------------------------------------|
+| `http://IP:8088/playout.html`          | Browser Input do vMix (1920×1080)          |
+| `http://IP:8088/control.html`          | Painel de controle e editor de layout      |
+| `http://IP:8088/api/schema`            | Descrição completa da API (para o C++)     |
 
-| Endereço                                   | Uso                                  |
-|--------------------------------------------|--------------------------------------|
-| `http://localhost:8088/playout.html`       | Browser Input do vMix                |
-| `http://localhost:8088/control.html`       | Painel de teste (dispara tudo pela API) |
-| `http://localhost:8088/api`                | API de controle                      |
+`config.json`: porta, token, grupos, perfil inicial e valores padrão.
+`profiles.json` e `presets.json` são editados pela API/painel (ou à mão).
+`state.json` é criado automaticamente e guarda o que está no ar.
 
-Porta, token e grupos ficam em `config.json`. Variáveis de ambiente `PORT` e
-`GC_TOKEN` têm prioridade sobre o arquivo.
+**vMix**: Add Input → Web Browser → URL do playout, 1920×1080. O fundo já é
+transparente. Recarregar o input (Refresh) restaura tudo como estava, inclusive
+perfil e ajustes de layout.
 
-## 2. Configurando no vMix
+Parâmetros de teste do playout (não use no ar): `?bg=checker`, `?bg=000000`,
+`?guides=1` (áreas seguras), `?debug=1`, `?fit=1`, `?noreport=1`,
+`?server=http://host:8088`, `?standalone=1`.
 
-1. **Add Input → Web Browser**
-2. URL: `http://IP_DO_SERVIDOR:8088/playout.html`
-3. Width **1920**, Height **1080**
-4. O fundo da página é transparente, então o input já entra com canal alfa —
-   use-o como overlay ou em uma camada.
+## 2. Área segura
 
-Depois de editar o CSS, clique com o botão direito no input → **Refresh**. O
-estado volta exatamente como estava (o servidor guarda o que está no ar).
+Todos os elementos ficam dentro do **title safe de 90%** (96 px nas laterais,
+54 px em cima e embaixo). A grade inferior é empilhada a partir da margem
+inferior: ticker → headline → título. Para mudar, ajuste `--safe-*`,
+`--ticker-height`, `--headline-height`, `--title-height` e `--stack-gap`
+(no `theme.css`, no painel ou por `POST /api/layout`) — tudo acompanha.
 
-Parâmetros opcionais da URL (para testes, **não use no ar**): `?bg=checker`,
-`?bg=000000`, `?guides=1` (área segura), `?debug=1` (status da conexão),
-`?fit=1` (ajusta à janela), `?server=http://host:8088`, `?standalone=1`.
-
-## 3. Customização (CSS)
+## 3. Customização visual — camadas
 
 ```
-public/css/theme.css       ← cores, fontes, tamanhos, posições e animações (o arquivo a editar)
-public/css/fonts.css       ← @font-face das fontes
-public/css/animations.css  ← biblioteca de animações (@keyframes)
-public/css/playout.css     ← estrutura (normalmente não precisa mexer)
+theme.css            base (cores, fontes, tamanhos, posições, animações padrão)
+  └ perfil ativo     profiles.json        → /api/profiles
+     └ ajustes ao vivo                    → /api/layout (painel "Layout e tema")
+        └ "style" de um disparo           → { "style": { "--bg": "#C00" } }
 ```
 
-O `theme.css` é dividido em blocos, um por elemento (`#gc-tag`, `#gc-title`,
-`#gc-name`, `#gc-headline`, `#gc-ticker`, `#gc-clock`), sempre com as mesmas
-variáveis: `--bg`, `--fg`, `--font`, `--size`, `--weight`, `--transform`,
-`--anim-bar-in`, `--anim-text-in`, `--dur-in` etc.
+Arquivos CSS: `theme.css` (editar), `effects.css` (efeitos prontos),
+`animations.css` (@keyframes), `profiles.css` (regras extras por perfil),
+`fonts.css` (@font-face), `playout.css` (estrutura).
 
-**Trocar a fonte**
+**Fontes próprias**: copie os arquivos para `public/fonts/`, declare o
+`@font-face` em `fonts.css` e use o nome em `--font-base` (ou `--font-headline`
+etc.) — no theme.css, no painel, ou via `/api/layout`.
 
-1. Copie os arquivos da fonte para `public/fonts/`
-2. Declare em `fonts.css`:
-   ```css
-   @font-face { font-family: "MinhaFonte"; font-weight: 700; src: url("../fonts/MinhaFonte-Bold.woff2") format("woff2"); }
-   ```
-3. No `theme.css`: `--font-headline: "MinhaFonte", sans-serif;` (ou `--font-base` para todos)
+## 4. Efeitos de entrada/saída
 
-**Trocar uma animação**: escolha outra da lista no topo do `theme.css`, por
-exemplo `--anim-bar-in: gc-wipe-center-in;`.
+Por elemento, com `effectIn`, `effectOut` (ou `effect` para os dois) e
+`effectSwap` (troca de texto com o elemento no ar). Ficam gravados no elemento
+até serem trocados; perfis também podem defini-los.
 
-**Variantes**: estilos alternativos acionados pela API com `variant`. Exemplo
-no `theme.css`: `#gc-headline.is-variant-plantao { --bg: #D10000; }` →
-`/api/headline/in?text=...&variant=plantao`.
+`wipe` `wipe-right` `wipe-up` `wipe-down` `center` `diagonal` `slide-up`
+`slide-down` `slide-left` `slide-right` `push` `stretch` `skew` `flip` `fade`
+`zoom` `pop` `bounce` `blur` `typewriter` `cut` — vazio = padrão do tema.
 
-## 4. Regras de comportamento
+Troca de texto (`effectSwap`): `up` `down` `left` `fade` `cut`.
 
-**Headline**
-- Se o texto contém `|`, a parte depois do `|` vai para a 2ª linha (forçado).
-- Sem `|`, o sistema mede o texto: se cabe em uma linha, usa **linha única com
-  escala vertical maior** (`--single-scale-y`); se não cabe, quebra em duas
-  linhas automaticamente (a 1ª linha é preenchida e o restante desce).
-- `mode`: `auto` (padrão), `single` (sempre uma linha) ou `multi` (sempre duas,
-  divisão equilibrada).
-- Texto maior que a faixa é comprimido na horizontal até `--min-scale-x`.
-- Com a faixa no ar, `update` troca o texto com animação, sem tirar a faixa.
+## 5. Perfis de exibição
 
-**Entrevistado (`name`)**
-- Entra sobre a barra de título. Se o título estiver no ar, ele é ocultado por
-  baixo (`duckTitle`, padrão `true`) e volta quando o entrevistado sai.
-- Sai sozinho após `duration` segundos (padrão 6; `0` = só sai por comando).
-- Disparar de novo com ele no ar troca o texto e reinicia o tempo.
-- Funciona também sem o título no ar.
+| ID               | Uso                                                        |
+|------------------|------------------------------------------------------------|
+| `normal`         | Notícias normais (visual do theme.css)                     |
+| `extraordinaria` | Plantão / notícia extraordinária: vermelho, tag "PLANTÃO" pulsando, entradas rápidas |
+| `acidente`       | Acidentes e tragédias: tons neutros, tudo em fade, nada pisca |
+| `comercial`      | Temática / informe publicitário: paleta de marca, tag "INFORME PUBLICITÁRIO" |
+| `esporte`        | Exemplo de tema temático                                   |
 
-**Ticker**
-- O texto corre da direita para a esquerda e, assim que sai da tela (passa da
-  borda do relógio, ou da borda da faixa se o relógio estiver fora), recomeça
-  pela direita.
-- `apply=loop` (padrão): novos itens entram no próximo loop, sem cortar o texto
-  que está passando. `apply=now`: troca imediatamente.
+Um perfil tem `vars` (variáveis CSS por escopo: `global` ou um elemento) e
+`data` (padrões por elemento: textos de tag, efeitos, variantes, velocidade do
+ticker…). Aplicar um perfil não tira nada do ar: o que está no ar muda de cor e
+de texto na hora.
 
-**Relógio**
-- Formato padrão `HH:mm A` → `18:59 PM`. Tokens: `HH` `H` `hh` `h` `mm` `ss`
-  `A` `a`; texto entre colchetes é literal (`HH[h]mm` → `18h59`).
-- `timezone` aceita nomes IANA (ex.: `America/Sao_Paulo`).
+## 6. Regras de comportamento
 
-**Grupos**
-- Definidos em `config.json`. Padrão: `lowerthird` (headline, title, name),
-  `tickerbar` (ticker, clock), `all` (todos).
-- `in` entra em sequência (intervalo `stagger`, padrão 150 ms) e ignora
-  elementos sem conteúdo e o entrevistado; `out` sai na ordem inversa e inclui o
-  entrevistado.
+- **Headline**: `|` força a 2ª linha. Sem `|`, mede o texto: cabe em uma linha →
+  linha única com escala vertical maior; não cabe → quebra automática.
+  `mode`: `auto` | `single` | `multi`. Excesso é comprimido até `--min-scale-x`.
+- **Entrevistado**: entra sobre o título (que é ocultado por baixo e volta
+  depois), sai após `duration` s (`0` = manual). Disparar de novo reinicia o tempo.
+- **Ticker**: reinicia pela direita assim que o texto sai da tela (borda do
+  relógio). `apply=loop` aplica mudanças no próximo ciclo; `now` na hora.
+- **Contagem**: `mode=down` (usa `duration`), `up` (cronômetro) ou `target`
+  (`target="21:30"` ou data ISO). `autostart=true` inicia ao entrar no ar;
+  `endAction=hide` tira do ar ao terminar; `endText` substitui o `00:00`.
+- **Ao vivo**: `kind` = `aovivo` `telefone` `video` `satelite` `gravado`
+  `reprise` `arquivo` (define rótulo e cor); `label` personaliza o rótulo;
+  `showTime` + `timezone` mostram a hora local do link.
+- **Grupos** (`config.json`): `lowerthird`, `tickerbar`, `field` (live + credit),
+  `all`. `in` entra em sequência e pula elementos vazios e o entrevistado; `out`
+  sai na ordem inversa.
 
-## 5. API REST
+---
 
-Todas as rotas aceitam **GET com query string** ou **POST com JSON**
-(`Content-Type: application/json`). Respostas em JSON:
-`{ "ok": true, "executed": [...], "state": {...} }`; erros:
-`{ "ok": false, "error": "..." }` com status 400/401/404.
+## 7. API REST — referência
 
-### Rotas
+Todas as rotas aceitam **GET com query string** ou **POST com JSON**. Sucesso:
+`{"ok":true,...}`. Erro: `{"ok":false,"error":"..."}` com 400/401/404.
+CORS liberado.
+
+### 7.1 Leitura (sem token)
+
+| Rota | Retorna |
+|------|---------|
+| `GET /api/status` | **Estado de tudo, com os textos**: elementos no ar, texto legível de cada um, dados completos, tempo restante do entrevistado, valor da contagem, linhas do headline como o playout desenhou, estado real reportado pelo playout (`entering/in/leaving/out`), perfil ativo, playouts conectados |
+| `GET /api/status/{elemento}` | O mesmo para um elemento |
+| `GET /api/state` | Estado bruto (dados + visibilidade + layout efetivo + grupos) |
+| `GET /api/{elemento}` | Dados e visibilidade de um elemento |
+| `GET /api/schema` | **Descrição completa**: elementos, campos (tipo, rótulo, limites, opções, padrão), ações, efeitos, tipos de "ao vivo", variáveis de layout editáveis por escopo, grupos, perfis e presets. Ideal para gerar a interface do controlador |
+| `GET /api/effects` | Lista de efeitos e de trocas de texto |
+| `GET /api/layout` | Layout efetivo (perfil + ajustes) |
+| `GET /api/layout/schema` | Variáveis de layout editáveis (tipo, unidade, faixa) |
+| `GET /api/layout/css` | Layout atual exportado como CSS |
+| `GET /api/profiles` · `/api/profiles/{id}` | Perfis |
+| `GET /api/presets` · `/api/presets/{id}` | Presets |
+| `GET /api/log?limit=50` | Últimos comandos (hora, origem, ação, texto) |
+| `GET /api/config` · `GET /api/health` | Configuração / saúde do servidor |
+| `GET /api/events` | Stream SSE: `sync`, `command`, `state`, `look` |
+
+Exemplo de `GET /api/status` (resumido):
+
+```json
+{
+  "ok": true,
+  "profile": { "id": "normal", "name": "Notícias normais", "hasOverrides": false },
+  "onAir": ["headline", "title", "ticker", "clock"],
+  "elements": {
+    "headline": {
+      "visible": true,
+      "text": "Fogo atinge matagal | Moradores pedem ação",
+      "playout": "in",
+      "layout": { "lines": ["Fogo atinge matagal", "Moradores pedem ação"], "split": "pipe", "scale": [1, 1], "overflow": false },
+      "data": { "text": "...", "mode": "auto", "effectIn": "", "...": "..." }
+    },
+    "name":      { "visible": true, "text": "Ana Lima — Deputada", "remainingMs": 4200, "data": { } },
+    "countdown": { "visible": false, "text": "AO VIVO EM — 01:00", "countdown": { "display": "01:00", "ms": 60000, "running": false, "ended": false } }
+  },
+  "playouts": [ { "id": "po-k3x9a1", "ip": "192.168.0.20", "ageMs": 1200, "states": { "headline": "in" } } ]
+}
+```
+
+### 7.2 Comandos de elemento
 
 | Rota | Descrição |
 |------|-----------|
-| `/api/{elemento}/in` | Define os dados (opcional) e coloca no ar |
+| `/api/{elemento}/in` | Define dados (opcional) e coloca no ar |
 | `/api/{elemento}/out` | Tira do ar |
 | `/api/{elemento}/toggle` | Alterna |
-| `/api/{elemento}/update` | Altera os dados; se estiver no ar, troca com animação |
-| `/api/group/{grupo}/in` · `/out` · `/toggle` | Dispara um grupo |
-| `/api/all/in` · `/api/all/out` | Atalho para o grupo `all` |
-| `/api/in` · `/api/out` · `/api/toggle` | Grupo avulso: `{"elements":["title","headline"]}` |
-| `/api/batch` | Vários comandos em uma chamada |
-| `/api/clear` | Tira tudo do ar instantaneamente (pânico) |
-| `/api/reset` | Tira tudo e volta os dados ao padrão |
-| `GET /api/state` | Estado completo (o que está no ar e com qual conteúdo) |
-| `GET /api/{elemento}` | Estado de um elemento |
-| `GET /api/config` | Elementos, grupos e valores padrão |
-| `GET /api/events` | Stream SSE em tempo real (`sync`, `command`, `state`) |
-| `GET /api/health` | Verificação do servidor |
+| `/api/{elemento}/update` | Muda dados; no ar, troca com animação |
+| `/api/ticker/add` | `item` (texto), `position` = `end` \| `start` \| índice |
+| `/api/ticker/remove` | `index` (aceita negativo), ou `item` (texto), ou `all=true` |
+| `/api/countdown/start` · `/pause` · `/reset` | `reset` aceita `start=true` |
 
-### Parâmetros comuns (qualquer comando)
+Parâmetros comuns: `cut` (sem animação), `delay` (ms), `variant`, `effectIn`,
+`effectOut`, `effect`, `effectSwap`, `style` (objeto de variáveis CSS, só JSON).
 
-| Parâmetro | Tipo | Descrição |
-|-----------|------|-----------|
-| `cut` | bool | `true` = sem animação (corte seco) |
-| `delay` | ms | Atraso antes de executar |
-| `stagger` | ms | Intervalo entre elementos (grupos) |
-| `variant` | texto | Classe de estilo definida no `theme.css` |
-| `style` | objeto | Sobrescreve variáveis CSS só deste disparo, ex.: `{"--bg":"#C00"}` (somente POST/JSON) |
+Campos por elemento (tipos completos em `/api/schema`):
 
-### Parâmetros por elemento
-
-| Elemento | Parâmetros |
-|----------|-----------|
+| Elemento | Campos |
+|----------|--------|
 | `tag` | `text` |
-| `title` | `text`, `sub` (complemento em peso regular) |
-| `name` | `name`, `role`, `duration` (s; 0 = manual), `duckTitle` (bool) |
-| `headline` | `text` (use `\|` para quebrar), `mode` (`auto`\|`single`\|`multi`) |
-| `ticker` | `items` (array, ou texto com uma linha por item), `text` (itens separados por `\|`), `separator`, `speed` (px/s), `apply` (`loop`\|`now`) |
-| `clock` | `format`, `timezone` |
+| `title` | `text`, `sub` |
+| `name` | `name`, `role`, `duration` (s), `duckTitle` |
+| `headline` | `text`, `mode` |
+| `ticker` | `items` (array ou uma linha por item), `text` (itens separados por `\|`), `separator`, `speed` (px/s), `apply` |
+| `clock` | `format` (`HH mm ss A`, `[literal]`), `timezone` |
+| `live` | `kind`, `label`, `location`, `detail`, `showTime`, `timezone`, `dot` |
+| `credit` | `prefix`, `text` |
+| `countdown` | `label`, `mode`, `duration`, `target`, `endText`, `endAction`, `autostart` |
 
-### Exemplos
+### 7.3 Grupos, lote e presets
+
+| Rota | Descrição |
+|------|-----------|
+| `/api/group/{grupo}/in` · `out` · `toggle` | `stagger` (ms); `data` por elemento: `{"data":{"title":{"text":"..."},"headline":{"text":"..."}}}` |
+| `/api/all/in` · `/api/all/out` | Grupo `all` |
+| `/api/in` · `/api/out` · `/api/toggle` | Grupo avulso: `{"elements":["title","headline"]}` |
+| `POST /api/batch` | `{"commands":[ ... ]}` — cada item pode ser um comando de elemento, de grupo, `{"profile":"id"}`, `{"layout":{escopo:{...}}}` ou `{"preset":"id"}`; elementos, grupos e perfis aceitam `delay` (ms) |
+| `/api/presets/{id}/run` | Executa um preset |
+| `POST /api/presets/{id}` | Cria/atualiza: `{"name","description","commands":[...]}` |
+| `/api/presets/{id}/delete` (ou `DELETE /api/presets/{id}`) | Exclui |
+| `/api/clear` | Tira tudo do ar sem animação |
+| `/api/reset` | Tira tudo, volta dados e layout ao padrão |
+
+### 7.4 Perfis e layout
+
+| Rota | Descrição |
+|------|-----------|
+| `/api/profiles/{id}/apply` | Aplica; `keepOverrides=true` mantém os ajustes ao vivo |
+| `POST /api/profiles/{id}` | Cria/atualiza: `{"name","description","vars":{escopo:{...}},"data":{elemento:{...}}}` |
+| `/api/profiles/{id}/capture` | Salva o visual atual como perfil (`name`, `description`, `includeData`, `apply`) |
+| `/api/profiles/{id}/delete` | Exclui (o `normal` não pode ser excluído) |
+| `POST /api/layout` | Ajuste ao vivo: `{"vars":{"global":{"--safe-bottom":"70px"},"headline":{"--bg":"#C00"}}}`; valor `null` remove o ajuste |
+| `GET /api/layout?scope=headline&--bg=%23C00` | Mesmo ajuste via GET |
+| `/api/layout/reset` | Remove ajustes (`scope` opcional) |
+
+Escopos: `global`, `tag`, `title`, `name`, `headline`, `ticker`, `clock`,
+`live`, `credit`, `countdown`.
+
+### 7.5 Token
+
+Com `"token"` no `config.json` (ou `GC_TOKEN`), **comandos** exigem
+`?token=`, `X-API-Key:` ou `Authorization: Bearer`. Leituras continuam abertas.
+
+### 7.6 Tempo real (SSE) para o controlador
+
+`GET /api/events?client=controller` mantém uma conexão aberta:
+- `sync` — estado completo ao conectar;
+- `state` — estado completo após qualquer mudança (inclui saídas automáticas);
+- `command` — cada comando executado;
+- `look` — layout/perfil alterado.
+
+O playout também reporta o estado real a cada mudança e a cada 5 s; um playout
+some de `/api/status` → `playouts` após 15 s sem sinal (input fechado ou travado).
+
+### 7.7 Exemplos
 
 ```bash
-# Headline em duas linhas forçadas
 curl -X POST http://localhost:8088/api/headline/in -H "Content-Type: application/json" \
-     -d '{"text":"Fogo atinge matagal perto da linha do trem | Moradores pedem ação da prefeitura"}'
+     -d '{"text":"Fogo atinge matagal | Moradores pedem ação","effect":"pop"}'
 
-# Mesma coisa via GET (útil para Companion, Stream Deck, scripts do vMix)
-curl "http://localhost:8088/api/headline/in?text=Ladr%C3%A3o%20de%20tocos%20%C3%A9%20preso"
+curl "http://localhost:8088/api/name/in?name=Ana%20Lima&role=Deputada&duration=8"
 
-# Entrevistado por 8 segundos
-curl -X POST http://localhost:8088/api/name/in -H "Content-Type: application/json" \
-     -d '{"name":"Carla Abu Câmbio","role":"Apresentadora","duration":8}'
+curl -X POST http://localhost:8088/api/live/in -H "Content-Type: application/json" \
+     -d '{"kind":"aovivo","location":"Copacabana, Rio de Janeiro","detail":"Repórter Ana Lima","showTime":true}'
 
-# Ticker
-curl -X POST http://localhost:8088/api/ticker/update -H "Content-Type: application/json" \
-     -d '{"items":["Primeira notícia","Segunda notícia"],"speed":160}'
+curl "http://localhost:8088/api/ticker/add?item=Chuva%20forte%20no%20litoral&position=start"
+curl -X POST http://localhost:8088/api/countdown/in -H "Content-Type: application/json" \
+     -d '{"label":"Ao vivo em","duration":30,"autostart":true,"endAction":"hide"}'
 
-# Lower third completo com conteúdo em uma chamada
-curl -X POST http://localhost:8088/api/group/lowerthird/in -H "Content-Type: application/json" \
-     -d '{"data":{"title":{"text":"Eleições 2026"},"headline":{"text":"Apuração chega a 90% das urnas"}}}'
-
-# Lote: troca headline e mostra a tag URGENTE 300 ms depois
-curl -X POST http://localhost:8088/api/batch -H "Content-Type: application/json" -d '{"commands":[
-  {"element":"headline","action":"update","data":{"text":"Nova informação"}},
-  {"element":"tag","action":"in","data":{"text":"URGENTE"},"delay":300}
-]}'
-
-# Tudo fora
-curl http://localhost:8088/api/all/out
+curl -X POST http://localhost:8088/api/profiles/extraordinaria/apply
+curl -X POST http://localhost:8088/api/presets/plantao/run
+curl http://localhost:8088/api/status
 ```
 
-### Token (opcional)
-
-Com `"token": "segredo"` no `config.json`, os comandos exigem o token por
-`?token=segredo`, header `X-API-Key: segredo` ou `Authorization: Bearer segredo`.
-As rotas de leitura (`state`, `events`, `config`) continuam abertas.
-
-### Tempo real (SSE)
-
-`GET /api/events` mantém a conexão aberta e envia:
-- `sync` — estado completo, ao conectar;
-- `command` — cada comando executado (`element`, `action`, `data`, `cut`, `delay`);
-- `state` — estado completo após cada mudança (inclusive a saída automática do entrevistado).
-
-O controlador pode usar esse stream para manter os indicadores "no ar"
-atualizados sem ficar consultando `/api/state`.
-
-### Exemplo em C++ (cpp-httplib)
+C++ (cpp-httplib):
 
 ```cpp
-#include "httplib.h"
 httplib::Client gc("localhost", 8088);
-gc.Post("/api/headline/in",
-        R"({"text":"Fogo atinge matagal | Moradores pedem ação"})",
-        "application/json");
-gc.Post("/api/name/in", R"({"name":"João da Silva","role":"Economista","duration":6})", "application/json");
-auto st = gc.Get("/api/state");   // st->body contém o JSON do estado
+gc.Post("/api/headline/in", R"({"text":"Fogo atinge matagal | Moradores pedem ação"})", "application/json");
+auto schema = gc.Get("/api/schema");   // monta a UI dinamicamente
+auto status = gc.Get("/api/status");   // indicadores "no ar" e textos atuais
 ```
 
-## 6. API JavaScript (dentro da página)
-
-A página também expõe `window.GC`, com a mesma semântica da API REST:
+## 8. API JavaScript (dentro da página)
 
 ```js
-GC.in('headline', { text: 'Texto | Segunda linha' });
-GC.update('ticker', { items: ['Um', 'Dois'] });
-GC.out('tag', { cut: true });
+GC.in('headline', { text: 'Texto | Segunda linha', effectIn: 'wipe-up' });
+GC.exec({ element: 'ticker', action: 'add', data: { item: 'Novo item' } });
+GC.exec({ element: 'countdown', action: 'start' });
 GC.group('lowerthird', 'in', { stagger: 200 });
-GC.exec({ element: 'name', action: 'in', data: { name: 'Fulano', role: 'Cargo', duration: 5 } });
+GC.applyLook({ profile: 'normal', vars: { global: { '--safe-bottom': '70px' } } });
 GC.state();
 ```
 
-## 7. Estrutura
+## 9. Estrutura
 
 ```
-server.js            servidor HTTP + API + SSE (sem dependências)
-config.json          porta, token, grupos e valores padrão
-state.json           estado salvo automaticamente (criado ao rodar)
+server.js          servidor HTTP + API + SSE (sem dependências)
+config.json        porta, token, grupos, perfil inicial, padrões
+profiles.json      perfis de exibição
+presets.json       presets (sequências de comandos)
 public/
-  playout.html       página do Browser Input
-  control.html       painel de teste
-  css/               theme.css · fonts.css · animations.css · playout.css
-  js/gc-schema.js    validação compartilhada (servidor e página)
-  js/gc-playout.js   motor dos elementos
-  fonts/             Inter (padrão, licença OFL)
+  playout.html     página do Browser Input
+  control.html     painel de controle e editor de layout
+  css/             theme · effects · animations · profiles · fonts · playout
+  js/gc-schema.js  esquema compartilhado (servidor, playout, painel, /api/schema)
+  js/gc-playout.js motor dos elementos
+  fonts/           Inter (padrão, licença OFL)
 ```

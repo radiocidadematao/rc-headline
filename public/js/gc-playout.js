@@ -1,10 +1,7 @@
 /* ==========================================================================
-   RC HEADLINE — Motor do Playout
-   Controla os elementos do GC. Recebe comandos do servidor (Server-Sent
-   Events) e também expõe uma API JavaScript em window.GC.
-
-   Elementos: tag, title, name, headline, ticker, clock
-   Ações:     in, out, toggle, update
+   RC HEADLINE — Motor do Playout (v2)
+   Recebe comandos e layout do servidor (Server-Sent Events), reporta o
+   estado real de volta e expõe uma API JavaScript em window.GC.
    ========================================================================== */
 (function () {
   'use strict';
@@ -15,8 +12,6 @@
   const stage = document.getElementById('gc-stage');
 
   /* ============================================================ Utilidades */
-
-  /** Resolve quando as animações (finitas) do elemento e filhos terminam. */
   function animationsDone(el) {
     const list = el.getAnimations({ subtree: true }).filter((a) => {
       const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
@@ -24,10 +19,10 @@
     });
     return Promise.all(list.map((a) => a.finished.catch(() => {})));
   }
-
   const px = (v) => parseFloat(v) || 0;
   const cssVar = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
   const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const serverNow = () => Date.now() + GC.clockOffset;
 
   /* ======================================================= Elemento base */
   class GCElement {
@@ -41,29 +36,38 @@
       this.appliedStyle = [];
       this.el.dataset.state = 'out';
     }
-
     get visible() { return this.state === 'in' || this.state === 'entering'; }
 
     setState(s) {
       this.state = s;
       this.el.dataset.state = s;
       GC._emit('state', { element: this.id, state: s });
+      reportSoon();
     }
 
-    /** Mescla dados e aplica variante / estilos inline. Não redesenha. */
+    /** Mescla dados e aplica variante, efeitos e estilos. Não redesenha. */
     setData(patch) {
       this.data = S.mergeData(this.data, patch || {});
       const cl = this.el.classList;
       [...cl].filter((c) => c.startsWith('is-variant-')).forEach((c) => cl.remove(c));
       String(this.data.variant || '').split(/\s+/).filter(Boolean).forEach((v) => cl.add('is-variant-' + v));
-      this.appliedStyle.forEach((k) => this.el.style.removeProperty(k));
-      const style = this.data.style || {};
-      this.appliedStyle = Object.keys(style);
-      for (const [k, v] of Object.entries(style)) this.el.style.setProperty(k, v);
+      const ds = this.el.dataset;
+      if (this.data.effectIn) ds.fxIn = this.data.effectIn; else delete ds.fxIn;
+      if (this.data.effectOut) ds.fxOut = this.data.effectOut; else delete ds.fxOut;
+      if (this.data.effectSwap) ds.fxSwap = this.data.effectSwap; else delete ds.fxSwap;
+      this.applyStyles();
     }
 
-    /* Ganchos (sobrescritos pelas subclasses) */
+    /** Variáveis do layout (perfil + ajustes) + "style" do disparo. */
+    applyStyles() {
+      this.appliedStyle.forEach((k) => this.el.style.removeProperty(k));
+      const merged = Object.assign({}, (GC.look.vars || {})[this.id] || {}, this.data.style || {});
+      this.appliedStyle = Object.keys(merged);
+      for (const [k, v] of Object.entries(merged)) this.el.style.setProperty(k, v);
+    }
+
     render() {}
+    relayout() { this.render(); }
     beforeIn() {}
     afterIn() {}
     beforeOut() {}
@@ -111,7 +115,7 @@
       await this.swap();
     }
 
-    /** Troca animada do conteúdo (texto antigo sai, novo entra). */
+    /** Troca animada do conteúdo: o texto antigo sai, o novo entra. */
     async swap() {
       const wrap = this.el.querySelector('.gc-swap');
       if (!wrap) { this.render(); return; }
@@ -123,7 +127,7 @@
       ghost.setAttribute('aria-hidden', 'true');
       wrap.appendChild(ghost);
       cur.classList.remove('is-swapping');
-      void cur.offsetWidth; // reinicia a animação
+      void cur.offsetWidth;
       this.render({ swapping: true });
       cur.classList.add('is-swapping');
       const t = ++this.swapToken;
@@ -137,7 +141,7 @@
   class Tag extends GCElement {
     constructor() { super('tag'); this.textEl = this.el.querySelector('.gc-tag__text'); }
     render() { this.textEl.textContent = this.data.text; }
-    async update(patch, opts = {}) { this.setData(patch); this.render(); }
+    async update(patch) { this.setData(patch); this.render(); }
   }
 
   /* ======================================== Barra de texto (título/nome) */
@@ -151,15 +155,12 @@
       this.subEl = this.cur.querySelector('.gc-label__sub');
     }
     texts() { return [this.data.text, this.data.sub]; }
-
     render(info = {}) {
       const [main, sub] = this.texts();
       this.mainEl.textContent = clean(main);
       this.subEl.textContent = clean(sub);
       this.fit(!info.fresh && this.visible);
     }
-
-    /** Ajusta a largura da barra ao texto; comprime se passar do limite. */
     fit(animate) {
       this.fitEl.style.setProperty('--fit-x', '1');
       const cs = getComputedStyle(this.cur);
@@ -176,17 +177,11 @@
       this.bar.style.width = Math.ceil(width) + 'px';
       if (!animate) { void this.bar.offsetWidth; this.bar.classList.remove('no-resize-anim'); }
     }
-
     relayout() { this.fit(false); }
   }
 
   class Title extends Label {
-    constructor() {
-      super('title');
-      this.duckEl = this.el.querySelector('.gc-duck');
-      this.duckToken = 0;
-    }
-    /** mode: 'out' (some por baixo do entrevistado) | 'in' (volta) */
+    constructor() { super('title'); this.duckEl = this.el.querySelector('.gc-duck'); this.duckToken = 0; }
     async duck(mode, cut) {
       const t = ++this.duckToken;
       const d = this.duckEl;
@@ -199,8 +194,7 @@
     }
     beforeIn() {
       const name = GC.elements.name;
-      if (name && name.visible && name.data.duckTitle) this.duckEl.dataset.duck = 'hidden';
-      else this.duckEl.dataset.duck = '';
+      this.duckEl.dataset.duck = name && name.visible && name.data.duckTitle ? 'hidden' : '';
     }
     afterOut() { this.duckEl.dataset.duck = ''; }
   }
@@ -208,7 +202,6 @@
   class Name extends Label {
     constructor() { super('name'); this.timer = null; }
     texts() { return [this.data.name, this.data.role]; }
-
     startTimer(ms) {
       clearTimeout(this.timer);
       const dur = ms !== undefined ? ms : (Number(this.data.duration) || 0) * 1000;
@@ -220,15 +213,11 @@
     }
     afterIn(opts) { this.startTimer(opts.remaining); }
     onRetrigger() { if (this.state === 'in') this.startTimer(); }
-    async update(patch, opts) {
+    async update(patch, opts = {}) {
       await super.update(patch, opts);
       if (this.state === 'in' && !opts.sync) this.startTimer();
     }
-    beforeOut(opts) {
-      clearTimeout(this.timer);
-      const title = GC.elements.title;
-      title.duck('in', opts.cut);
-    }
+    beforeOut(opts) { clearTimeout(this.timer); GC.elements.title.duck('in', opts.cut); }
   }
 
   /* ============================================================ HEADLINE */
@@ -240,13 +229,10 @@
       this.measureEl = this.el.querySelector('.gc-hl--measure');
       this.layout = { lines: [''], split: 'none' };
     }
-
     availWidth() {
       const cs = getComputedStyle(this.cur);
       return this.bar.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight);
     }
-
-    /** Largura natural de um texto num estilo de linha (1 = linha única). */
     measure(text, lines, cls) {
       const m = this.measureEl;
       m.dataset.lines = String(lines);
@@ -261,8 +247,7 @@
       m.appendChild(line);
       return span.offsetWidth;
     }
-
-    /** Decide se o texto é de uma ou duas linhas. */
+    /** Decide entre uma e duas linhas. */
     computeLayout(text, mode) {
       const raw = String(text || '').replace(/\s+/g, ' ').trim();
       const pipe = raw.indexOf('|');
@@ -273,33 +258,24 @@
         return { lines: [l1 || l2], split: 'none' };
       }
       if (mode === 'single') return { lines: [raw], split: 'none' };
-
       const avail = this.availWidth();
       if (mode !== 'multi' && this.measure(raw, 1, 'l1') <= avail) return { lines: [raw], split: 'none' };
-
       const words = raw.split(' ');
       if (words.length < 2) return { lines: [raw], split: 'none' };
-
       if (mode === 'multi') {
-        // forçado em duas linhas: divisão equilibrada
         let best = 1, bestScore = Infinity;
         for (let i = 1; i < words.length; i++) {
-          const w1 = this.measure(words.slice(0, i).join(' '), 2, 'l1');
-          const w2 = this.measure(words.slice(i).join(' '), 2, 'l2');
-          const score = Math.max(w1, w2);
+          const score = Math.max(this.measure(words.slice(0, i).join(' '), 2, 'l1'), this.measure(words.slice(i).join(' '), 2, 'l2'));
           if (score < bestScore) { bestScore = score; best = i; }
         }
         return { lines: [words.slice(0, best).join(' '), words.slice(best).join(' ')], split: 'auto' };
       }
-
-      // automático: preenche a 1ª linha e o restante desce
       let best = 1;
       for (let i = 1; i < words.length; i++) {
         if (this.measure(words.slice(0, i).join(' '), 2, 'l1') <= avail) best = i; else break;
       }
       return { lines: [words.slice(0, best).join(' '), words.slice(best).join(' ')], split: 'auto' };
     }
-
     render() {
       this.layout = this.computeLayout(this.data.text, this.data.mode);
       const { lines, split } = this.layout;
@@ -318,19 +294,24 @@
       });
       this.fitLines();
       this.el.dataset.lines = String(lines.length);
+      reportSoon();
     }
-
     fitLines() {
       const avail = this.availWidth();
       const minScale = px(cssVar(this.el, '--min-scale-x')) || 0.7;
+      this.layout.scale = [];
       this.cur.querySelectorAll('.gc-hl__txt').forEach((span) => {
         span.style.setProperty('--fit-x', '1');
         const w = span.offsetWidth;
-        if (w > avail) span.style.setProperty('--fit-x', String(Math.max(minScale, avail / w)));
+        const sc = w > avail ? Math.max(minScale, avail / w) : 1;
+        if (sc < 1) span.style.setProperty('--fit-x', String(sc));
+        this.layout.scale.push(Math.round(sc * 1000) / 1000);
+      });
+      this.layout.overflow = this.layout.scale.some((sc, i) => {
+        const span = this.cur.querySelectorAll('.gc-hl__txt')[i];
+        return span && span.offsetWidth * sc > avail + 1;
       });
     }
-
-    relayout() { this.render(); }
   }
 
   /* ============================================================== TICKER */
@@ -339,14 +320,10 @@
       super('ticker');
       this.viewport = this.el.querySelector('.gc-ticker__viewport');
       this.strip = this.el.querySelector('.gc-ticker__strip');
-      this.x = 0;
-      this.stripW = 0;
-      this.running = false;
-      this.pending = false;
-      this.last = 0;
+      this.x = 0; this.stripW = 0; this.running = false; this.pending = false; this.last = 0;
+      this.loops = 0;
       this.tick = this.tick.bind(this);
     }
-
     build() {
       const { items, separator } = this.data;
       const frag = document.createDocumentFragment();
@@ -367,28 +344,21 @@
       this.stripW = this.strip.offsetWidth;
       this.pending = false;
     }
-
     startX() { return this.viewport.clientWidth; }
-
-    /** O texto "sai da tela" ao passar da borda esquerda visível. */
+    /** O texto "sai da tela" ao passar da borda esquerda visível (relógio). */
     exitX() {
       const clock = GC.elements.clock;
-      if (clock && clock.visible) {
-        return Math.max(0, clock.el.offsetLeft + clock.el.offsetWidth - this.el.offsetLeft);
-      }
+      if (clock && clock.visible) return Math.max(0, clock.el.offsetLeft + clock.el.offsetWidth - this.el.offsetLeft);
       return 0;
     }
-
     place() { this.strip.style.transform = `translate3d(${this.x.toFixed(2)}px,0,0)`; }
-
     render(info = {}) {
       if (info.fresh || !this.running) { this.build(); this.x = this.startX(); this.place(); }
     }
-
     async update(patch, opts = {}) {
       this.setData(patch);
-      const contentChanged = patch && ('items' in patch || 'separator' in patch || 'style' in patch || 'variant' in patch);
-      if (!contentChanged) return;
+      const changed = patch && ('items' in patch || 'separator' in patch || 'style' in patch || 'variant' in patch);
+      if (!changed) return;
       const apply = (patch && patch.apply) || this.data.apply;
       if (this.running && apply === 'loop' && !opts.cut) { this.pending = true; return; }
       const keepX = this.running && apply !== 'now';
@@ -396,20 +366,11 @@
       if (!keepX) this.x = this.startX();
       this.place();
     }
-
     relayout() { this.stripW = this.strip.offsetWidth; }
-
     beforeIn() { this.start(); }
     afterOut() { this.stop(); }
-
-    start() {
-      if (this.running) return;
-      this.running = true;
-      this.last = 0;
-      requestAnimationFrame(this.tick);
-    }
+    start() { if (this.running) return; this.running = true; this.last = 0; requestAnimationFrame(this.tick); }
     stop() { this.running = false; }
-
     tick(t) {
       if (!this.running) return;
       const dt = this.last ? Math.min(0.1, (t - this.last) / 1000) : 0;
@@ -418,6 +379,7 @@
       if (this.x + this.stripW <= this.exitX()) {
         if (this.pending) this.build();
         this.x = this.startX();
+        this.loops++;
       }
       this.place();
       requestAnimationFrame(this.tick);
@@ -426,17 +388,75 @@
 
   /* ============================================================= RELÓGIO */
   class Clock extends GCElement {
-    constructor() {
-      super('clock');
-      this.textEl = this.el.querySelector('.gc-clock__time');
-      this.loop();
-    }
-    render() { this.textEl.textContent = S.formatClock(new Date(), this.data.format, this.data.timezone); }
+    constructor() { super('clock'); this.textEl = this.el.querySelector('.gc-clock__time'); }
+    render() { this.textEl.textContent = S.formatClock(new Date(serverNow()), this.data.format, this.data.timezone); }
     async update(patch) { this.setData(patch); this.render(); }
-    loop() {
-      this.render();
-      setTimeout(() => this.loop(), 1000 - (Date.now() % 1000) + 5);
+    tickSecond() { this.render(); }
+  }
+
+  /* ============================================================ AO VIVO */
+  class Live extends GCElement {
+    constructor() {
+      super('live');
+      this.cur = this.el.querySelector('.gc-swap__cur');
     }
+    render() {
+      const d = this.data;
+      const q = (s) => this.cur.querySelector(s);
+      q('.gc-live__label-text').textContent = clean(S.liveLabel(d));
+      q('.gc-live__loc').textContent = clean(d.location);
+      q('.gc-live__detail').textContent = clean(d.detail);
+      q('.gc-live__detail').hidden = !clean(d.detail);
+      q('.gc-live__info').hidden = !clean(d.location) && !clean(d.detail);
+      this.renderTime();
+      const cl = this.el.classList;
+      [...cl].filter((c) => c.startsWith('is-kind-')).forEach((c) => cl.remove(c));
+      if (d.kind) cl.add('is-kind-' + d.kind);
+      this.el.dataset.dot = d.dot ? '1' : '0';
+    }
+    renderTime() {
+      const t = this.cur.querySelector('.gc-live__time');
+      if (this.data.showTime) { t.hidden = false; t.textContent = S.formatClock(new Date(serverNow()), 'HH:mm', this.data.timezone); }
+      else { t.hidden = true; t.textContent = ''; }
+    }
+    tickSecond() { if (this.data.showTime) this.renderTime(); }
+  }
+
+  /* ============================================================ CRÉDITO */
+  class Credit extends GCElement {
+    constructor() { super('credit'); this.cur = this.el.querySelector('.gc-swap__cur'); }
+    render() {
+      const pre = clean(this.data.prefix);
+      this.cur.querySelector('.gc-credit__prefix').textContent = pre ? pre + ':' : '';
+      this.cur.querySelector('.gc-credit__text').textContent = clean(this.data.text);
+    }
+  }
+
+  /* =========================================================== CONTAGEM */
+  class Countdown extends GCElement {
+    constructor() {
+      super('countdown');
+      this.labelEl = this.el.querySelector('.gc-countdown__label');
+      this.valueEl = this.el.querySelector('.gc-countdown__value');
+      this.autoHidden = false;
+    }
+    value() { return S.countdownValue(this.data, serverNow()); }
+    render() {
+      this.labelEl.textContent = clean(this.data.label);
+      this.renderValue();
+    }
+    renderValue() {
+      const v = this.value();
+      if (this.valueEl.textContent !== v.text) this.valueEl.textContent = v.text;
+      this.el.dataset.ended = v.ended ? '1' : '0';
+      if (v.ended && this.data.endAction === 'hide' && this.state === 'in' && !this.autoHidden) {
+        this.autoHidden = true;
+        this.hide();
+      }
+      if (!v.ended) this.autoHidden = false;
+    }
+    async update(patch, opts = {}) { this.setData(patch); this.render(); }
+    tickFast() { this.renderValue(); }
   }
 
   /* ========================================================= Controlador */
@@ -444,22 +464,27 @@
   const pendingTimers = {};
   let readyResolve;
   const ready = new Promise((r) => { readyResolve = r; });
+  const appliedRootVars = [];
 
   const GC = {
-    version: '1.0.0',
+    version: S.VERSION,
     elements: {},
     groups: S.clone(S.DEFAULT_GROUPS),
     stagger: 150,
     connected: false,
+    clockOffset: 0,
+    look: { profile: 'normal', vars: {} },
 
-    /** Executa um comando: { element|group|elements, action, data, cut, delay, stagger } */
+    /**
+     * Executa um comando: { element|group|elements, action, data, cut, delay, stagger }
+     * Ações extras: ticker add/remove, countdown start/pause/reset.
+     */
     async exec(cmd) {
       await ready;
       if (!cmd || typeof cmd !== 'object') return;
-      const action = String(cmd.action || '').toLowerCase();
-      if (!S.ACTIONS.includes(action)) { console.warn('[GC] ação inválida', cmd); return; }
-      if (cmd.element && cmd.element !== 'all') return this._execElement({ ...cmd, action });
-      return this._execGroup({ ...cmd, action });
+      if (cmd.serverTime) this.clockOffset = cmd.serverTime - Date.now();
+      if (cmd.element && cmd.element !== 'all') return this._execElement(cmd);
+      return this._execGroup(cmd);
     },
 
     _execElement(cmd) {
@@ -467,14 +492,24 @@
       if (!el) { console.warn('[GC] elemento inexistente', cmd.element); return; }
       (pendingTimers[cmd.element] || []).forEach(clearTimeout);
       pendingTimers[cmd.element] = [];
-      const data = S.normalizeData(cmd.element, cmd.data || {});
+      let action = String(cmd.action || '').toLowerCase();
+      let data;
+      if (cmd.serverTime) {
+        // vindo do servidor: já resolvido, com os dados completos
+        data = S.normalizeData(cmd.element, cmd.data || {}, { internal: true });
+      } else {
+        try {
+          const r = S.resolveAction(cmd.element, action, el.data, cmd.data || {}, serverNow());
+          action = r.action; data = r.patch;
+        } catch (e) { console.warn('[GC]', e.message); return; }
+      }
       const opts = { cut: S.toBool(cmd.cut || false) };
       const runIt = () => {
-        let action = cmd.action;
-        if (action === 'toggle') action = el.visible ? 'out' : 'in';
-        if (action === 'in') return el.show(data, opts);
-        if (action === 'out') { if (Object.keys(data).length) el.setData(data); return el.hide(opts); }
-        if (action === 'update') return el.update(data, opts);
+        let a = action;
+        if (a === 'toggle') a = el.visible ? 'out' : 'in';
+        if (a === 'in') return el.show(data, opts);
+        if (a === 'out') { if (Object.keys(data).length) el.setData(data); return el.hide(opts); }
+        if (a === 'update') return el.update(data, opts);
       };
       const delay = Math.max(0, Number(cmd.delay) || 0);
       if (delay > 0) pendingTimers[cmd.element].push(setTimeout(runIt, delay));
@@ -488,10 +523,10 @@
       else if (cmd.elements) list = (Array.isArray(cmd.elements) ? cmd.elements : String(cmd.elements).split(',')).map((s) => s.trim());
       if (!list) { console.warn('[GC] grupo inexistente', cmd.group); return; }
       list = list.filter((e) => this.elements[e]);
-      if (cmd.action === 'update') return;
       const gdata = cmd.data || {};
       list.forEach((e) => { if (gdata[e]) this.elements[e].setData(S.normalizeData(e, gdata[e])); });
-      let action = cmd.action;
+      let action = String(cmd.action || '').toLowerCase();
+      if (!['in', 'out', 'toggle'].includes(action)) return;
       if (action === 'toggle') action = list.some((e) => !S.TRANSIENT.includes(e) && this.elements[e].visible) ? 'out' : 'in';
       const targets = action === 'in'
         ? list.filter((e) => !S.TRANSIENT.includes(e) && S.hasContent(e, this.elements[e].data))
@@ -501,18 +536,34 @@
       targets.forEach((e, i) => this._execElement({ element: e, action, cut, delay: (Number(cmd.delay) || 0) + (cut ? 0 : i * stagger) }));
     },
 
-    /** Aplica o estado completo do servidor (ao conectar/reconectar). */
+    /** Aplica variáveis de layout (perfil + ajustes ao vivo). */
+    async applyLook(look) {
+      await ready;
+      if (!look) return;
+      this.look = { profile: look.profile || 'normal', vars: look.vars || {} };
+      root.dataset.profile = this.look.profile;
+      appliedRootVars.splice(0).forEach((k) => root.style.removeProperty(k));
+      for (const [k, v] of Object.entries(this.look.vars.global || {})) { root.style.setProperty(k, v); appliedRootVars.push(k); }
+      Object.values(this.elements).forEach((el) => el.applyStyles());
+      this.relayout();
+      document.fonts.ready.then(() => this.relayout());
+      this._emit('look', this.look);
+    },
+
+    /** Estado completo do servidor (ao conectar/reconectar). */
     async sync(snapshot) {
       await ready;
       if (!snapshot || !snapshot.elements) return;
+      if (snapshot.serverTime) this.clockOffset = snapshot.serverTime - Date.now();
       if (snapshot.groups) this.groups = snapshot.groups;
+      if (snapshot.look) await this.applyLook(snapshot.look);
       for (const id of S.ELEMENTS) {
         const s = snapshot.elements[id];
         const el = this.elements[id];
         if (!s || !el) continue;
         (pendingTimers[id] || []).forEach(clearTimeout);
         pendingTimers[id] = [];
-        const data = S.normalizeData(id, s.data || {});
+        const data = S.normalizeData(id, s.data || {}, { internal: true });
         let visible = !!s.visible;
         let remaining;
         if (id === 'name' && visible && s.until) {
@@ -540,24 +591,57 @@
 
     state() {
       const out = {};
-      for (const [id, el] of Object.entries(this.elements)) out[id] = { state: el.state, visible: el.visible, data: el.data };
+      for (const [id, el] of Object.entries(this.elements)) {
+        out[id] = { state: el.state, visible: el.visible, text: S.summaryText(id, el.data, serverNow()), data: el.data };
+      }
+      out.headline.layout = this.elements.headline.layout;
       return out;
     },
 
-    relayout() { Object.values(this.elements).forEach((el) => el.relayout && el.relayout()); },
-
+    relayout() { Object.values(this.elements).forEach((el) => { try { el.relayout(); } catch (e) { console.error(e); } }); },
     on(evt, fn) { (listeners[evt] = listeners[evt] || []).push(fn); },
     _emit(evt, payload) { (listeners[evt] || []).forEach((fn) => { try { fn(payload); } catch (e) { console.error(e); } }); },
   };
   window.GC = GC;
 
+  /* ============================================== Report ao servidor */
+  const reportEnabled = qs.get('noreport') !== '1' && qs.get('standalone') !== '1' && location.protocol !== 'file:';
+  const serverBase = (qs.get('server') || '').replace(/\/$/, '');
+  let playoutId;
+  try { playoutId = sessionStorage.getItem('gc-playout-id'); } catch (e) { /* sem storage */ }
+  if (!playoutId) {
+    playoutId = 'po-' + Math.random().toString(36).slice(2, 8);
+    try { sessionStorage.setItem('gc-playout-id', playoutId); } catch (e) { /* sem storage */ }
+  }
+  let reportTimer = null;
+  function report() {
+    if (!reportEnabled || !GC.elements.headline) return;
+    const states = {};
+    for (const [id, el] of Object.entries(GC.elements)) states[id] = el.state;
+    const hl = GC.elements.headline.layout || {};
+    const body = { id: playoutId, states, details: { headline: { lines: hl.lines, split: hl.split, scale: hl.scale, overflow: !!hl.overflow }, profile: GC.look.profile } };
+    fetch(serverBase + '/api/playout/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
+  }
+  function reportSoon() { clearTimeout(reportTimer); reportTimer = setTimeout(report, 120); }
+  if (reportEnabled) setInterval(report, 5000);
+
   /* ============================================================ Início */
   GC.elements.ticker = new Ticker();
   GC.elements.clock = new Clock();
   GC.elements.headline = new Headline();
+  GC.elements.credit = new Credit();
   GC.elements.title = new Title();
   GC.elements.name = new Name();
+  GC.elements.live = new Live();
+  GC.elements.countdown = new Countdown();
   GC.elements.tag = new Tag();
+
+  // relógios internos
+  (function secondLoop() {
+    Object.values(GC.elements).forEach((el) => el.tickSecond && el.tickSecond());
+    setTimeout(secondLoop, 1000 - (Date.now() % 1000) + 5);
+  })();
+  setInterval(() => GC.elements.countdown.tickFast(), 100);
 
   // Opções de pré-visualização pela URL
   if (qs.get('bg')) {
@@ -586,31 +670,31 @@
   }
   const setOnline = (on) => {
     GC.connected = on;
-    if (statusEl) { statusEl.classList.toggle('is-online', on); statusEl.textContent = on ? 'conectado' : 'reconectando…'; }
+    if (statusEl) { statusEl.classList.toggle('is-online', on); statusEl.textContent = on ? `conectado · ${playoutId}` : 'reconectando…'; }
   };
 
-  // Carrega todas as fontes declaradas antes do primeiro desenho, para que
-  // a medição de largura (multiline/compressão) seja exata.
+  // Carrega as fontes declaradas antes do primeiro desenho (medição exata)
   const fontLoads = [];
   document.fonts.forEach((f) => fontLoads.push(f.load().catch(() => {})));
   Promise.race([
     Promise.all(fontLoads).then(() => document.fonts.ready),
     new Promise((r) => setTimeout(r, 3000)),
   ]).then(() => {
-    Object.values(GC.elements).forEach((el) => el.render({ fresh: true }));
+    Object.values(GC.elements).forEach((el) => { el.setData({}); el.render({ fresh: true }); });
     readyResolve();
+    reportSoon();
   });
   document.fonts.addEventListener('loadingdone', () => GC.relayout());
 
   // Conexão com o servidor (Server-Sent Events)
   function connect() {
     if (qs.get('standalone') === '1' || location.protocol === 'file:' || !window.EventSource) return;
-    const base = (qs.get('server') || '').replace(/\/$/, '');
-    const es = new EventSource(base + '/api/events?client=playout');
+    const es = new EventSource(serverBase + '/api/events?client=playout');
     es.addEventListener('open', () => setOnline(true));
     es.addEventListener('error', () => setOnline(false));
-    es.addEventListener('sync', (e) => { setOnline(true); GC.sync(JSON.parse(e.data)); });
+    es.addEventListener('sync', (e) => { setOnline(true); GC.sync(JSON.parse(e.data)); reportSoon(); });
     es.addEventListener('command', (e) => GC.exec(JSON.parse(e.data)));
+    es.addEventListener('look', (e) => GC.applyLook(JSON.parse(e.data)));
   }
   connect();
 })();

@@ -6,49 +6,55 @@
   <meta name="viewport" content="width=1920, height=1080">
   <!--
     Browser Input do vMix: 1920×1080, fundo transparente.
-    Parâmetros opcionais na URL:
-      ?bg=checker | ?bg=00ff00   fundo de pré-visualização (não use no ar)
-      ?guides=1                  mostra a área segura
+    Parâmetros opcionais na URL (somente para testes):
+      ?bg=checker | ?bg=000000   fundo de pré-visualização
+      ?guides=1                  mostra as áreas seguras
       ?debug=1                   mostra o status da conexão
       ?fit=1                     ajusta o palco ao tamanho da janela
       ?server=http://host:8088   servidor da API (padrão: o mesmo da página)
       ?standalone=1              não conecta ao servidor (só API JavaScript)
+      ?noreport=1                não reporta o estado ao servidor (pré-visualizações)
   -->
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/animations.css">
   <link rel="stylesheet" href="css/playout.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/effects.css">
+  <link rel="stylesheet" href="css/profiles.css">
 </head>
 <body>
   <div id="gc-stage">
 
-    <!-- TICKER (faixa inferior) -->
+    <!-- TICKER -->
     <div id="gc-ticker" class="gc-el" data-state="out">
       <div class="gc-bar">
-        <div class="gc-text gc-ticker__viewport">
-          <div class="gc-ticker__strip"></div>
-        </div>
+        <div class="gc-text gc-ticker__viewport"><div class="gc-ticker__strip"></div></div>
       </div>
     </div>
 
-    <!-- RELÓGIO (sobre o início do ticker) -->
+    <!-- RELÓGIO -->
     <div id="gc-clock" class="gc-el" data-state="out">
-      <div class="gc-bar">
-        <div class="gc-text"><span class="gc-clock__time"></span></div>
-      </div>
+      <div class="gc-bar"><div class="gc-text"><span class="gc-clock__time"></span></div></div>
     </div>
 
-    <!-- HEADLINE (faixa rosa) -->
+    <!-- HEADLINE -->
     <div id="gc-headline" class="gc-el" data-state="out">
       <div class="gc-bar">
-        <div class="gc-text gc-swap">
-          <div class="gc-swap__cur gc-hl" data-lines="1"></div>
-        </div>
+        <div class="gc-text gc-swap"><div class="gc-swap__cur gc-hl" data-lines="1"></div></div>
       </div>
       <div class="gc-hl gc-hl--measure" aria-hidden="true"></div>
     </div>
 
-    <!-- TÍTULO (barra azul) -->
+    <!-- CRÉDITO DE IMAGENS -->
+    <div id="gc-credit" class="gc-el" data-state="out">
+      <div class="gc-bar">
+        <div class="gc-text gc-swap">
+          <div class="gc-swap__cur gc-credit__content"><span class="gc-credit__prefix"></span><span class="gc-credit__text"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TÍTULO -->
     <div id="gc-title" class="gc-el gc-label" data-state="out">
       <div class="gc-duck">
         <div class="gc-bar">
@@ -61,7 +67,7 @@
       </div>
     </div>
 
-    <!-- ENTREVISTADO (sobreposto ao título) -->
+    <!-- ENTREVISTADO -->
     <div id="gc-name" class="gc-el gc-label" data-state="out">
       <div class="gc-bar">
         <div class="gc-text gc-swap">
@@ -72,11 +78,29 @@
       </div>
     </div>
 
-    <!-- TAG (URGENTE) -->
-    <div id="gc-tag" class="gc-el" data-state="out">
+    <!-- AO VIVO (participação externa) -->
+    <div id="gc-live" class="gc-el" data-state="out">
       <div class="gc-bar">
-        <div class="gc-text"><span class="gc-tag__text"></span></div>
+        <div class="gc-text gc-swap">
+          <div class="gc-swap__cur gc-live__content">
+            <span class="gc-live__label"><i class="gc-live__dot"></i><span class="gc-live__label-text"></span></span>
+            <span class="gc-live__info"><span class="gc-live__loc"></span><span class="gc-live__detail"></span></span>
+            <span class="gc-live__time"></span>
+          </div>
+        </div>
       </div>
+    </div>
+
+    <!-- CONTAGEM -->
+    <div id="gc-countdown" class="gc-el" data-state="out">
+      <div class="gc-bar">
+        <div class="gc-text gc-countdown__content"><span class="gc-countdown__label"></span><span class="gc-countdown__value"></span></div>
+      </div>
+    </div>
+
+    <!-- TAG -->
+    <div id="gc-tag" class="gc-el" data-state="out">
+      <div class="gc-bar"><div class="gc-text"><span class="gc-tag__text"></span></div></div>
     </div>
 
   </div>

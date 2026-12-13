@@ -1,43 +1,74 @@
 /* ==========================================================================
-   RC HEADLINE — BIBLIOTECA DE ANIMAÇÕES
-   Escolha qual usar em cada elemento pelo theme.css (--anim-bar-in etc.).
-   Para criar uma nova, adicione um @keyframes aqui e use o nome no tema.
+   RC HEADLINE — BIBLIOTECA DE ANIMAÇÕES (@keyframes)
+   Usadas pelo theme.css (--anim-bar-in etc.) e pelos efeitos prontos do
+   effects.css. Para criar uma nova, adicione o @keyframes aqui.
    ========================================================================== */
 
-/* Wipes (recorte) — não deformam o conteúdo */
-@keyframes gc-wipe-l-in      { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes gc-wipe-l-out     { from { clip-path: inset(0 0 0 0); }    to { clip-path: inset(0 100% 0 0); } }
-@keyframes gc-wipe-r-in      { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
-@keyframes gc-wipe-r-out     { from { clip-path: inset(0 0 0 0); }    to { clip-path: inset(0 0 0 100%); } }
-@keyframes gc-wipe-up-in     { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes gc-wipe-down-out  { from { clip-path: inset(0 0 0 0); }    to { clip-path: inset(100% 0 0 0); } }
-@keyframes gc-wipe-center-in { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
-@keyframes gc-wipe-center-out{ from { clip-path: inset(0 0 0 0); }    to { clip-path: inset(0 50% 0 50%); } }
+/* ---- Wipes (recorte; não deformam o conteúdo) ---- */
+@keyframes gc-wipe-l-in       { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gc-wipe-l-out      { from { clip-path: inset(0 0 0 0); }    to { clip-path: inset(0 100% 0 0); } }
+@keyframes gc-wipe-r-in       { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gc-wipe-r-out      { from { clip-path: inset(0 0 0 0); }    to { clip-path: inset(0 0 0 100%); } }
+@keyframes gc-wipe-up-in      { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gc-wipe-down-out   { from { clip-path: inset(0 0 0 0); }    to { clip-path: inset(100% 0 0 0); } }
+@keyframes gc-wipe-down-in    { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gc-wipe-up-out     { from { clip-path: inset(0 0 0 0); }    to { clip-path: inset(0 0 100% 0); } }
+@keyframes gc-wipe-center-in  { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gc-wipe-center-out { from { clip-path: inset(0 0 0 0); }    to { clip-path: inset(0 50% 0 50%); } }
+@keyframes gc-diag-in  { from { clip-path: polygon(0 0, 0 0, -12% 100%, -12% 100%); } to { clip-path: polygon(0 0, 112% 0, 100% 100%, -12% 100%); } }
+@keyframes gc-diag-out { from { clip-path: polygon(0 0, 112% 0, 100% 100%, -12% 100%); } to { clip-path: polygon(0 0, 0 0, -12% 100%, -12% 100%); } }
 
-/* Deslocamentos */
-@keyframes gc-slide-up-in    { from { transform: translateY(110%); } to { transform: none; } }
-@keyframes gc-slide-down-out { from { transform: none; } to { transform: translateY(110%); } }
-@keyframes gc-slide-l-in     { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes gc-slide-l-out    { from { transform: none; opacity: 1; } to { transform: translateX(-40px); opacity: 0; } }
+/* ---- Deslocamentos (mascarados pela caixa do elemento) ---- */
+@keyframes gc-slide-up-in         { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes gc-slide-down-out      { from { transform: none; } to { transform: translateY(105%); } }
+@keyframes gc-slide-down-in       { from { transform: translateY(-105%); } to { transform: none; } }
+@keyframes gc-slide-up-out        { from { transform: none; } to { transform: translateY(-105%); } }
+@keyframes gc-slide-from-left-in  { from { transform: translateX(-101%); } to { transform: none; } }
+@keyframes gc-slide-to-left-out   { from { transform: none; } to { transform: translateX(-101%); } }
+@keyframes gc-slide-from-right-in { from { transform: translateX(101%); } to { transform: none; } }
+@keyframes gc-slide-to-right-out  { from { transform: none; } to { transform: translateX(101%); } }
+@keyframes gc-skew-in  { from { transform: translateX(-105%) skewX(-22deg); } to { transform: none; } }
+@keyframes gc-skew-out { from { transform: none; } to { transform: translateX(105%) skewX(-22deg); } }
 
-/* Texto */
-@keyframes gc-rise-in        { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes gc-drop-out       { from { transform: none; opacity: 1; } to { transform: translateY(70%); opacity: 0; } }
+/* ---- Escala / 3D ---- */
+@keyframes gc-stretch-in  { from { transform: scaleX(0); transform-origin: 0 50%; } to { transform: none; transform-origin: 0 50%; } }
+@keyframes gc-stretch-out { from { transform: none; transform-origin: 100% 50%; } to { transform: scaleX(0); transform-origin: 100% 50%; } }
+@keyframes gc-scale-y-in  { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes gc-scale-y-out { from { transform: none; } to { transform: scaleY(0); } }
+@keyframes gc-flip-in  { from { transform: perspective(900px) rotateX(-95deg); transform-origin: 50% 100%; opacity: 0; } 40% { opacity: 1; } to { transform: perspective(900px) rotateX(0); transform-origin: 50% 100%; opacity: 1; } }
+@keyframes gc-flip-out { from { transform: perspective(900px) rotateX(0); transform-origin: 50% 0; opacity: 1; } 60% { opacity: 1; } to { transform: perspective(900px) rotateX(95deg); transform-origin: 50% 0; opacity: 0; } }
+@keyframes gc-zoom-in  { from { transform: scale(1.35); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gc-zoom-out { from { transform: none; opacity: 1; } to { transform: scale(0.8); opacity: 0; } }
+@keyframes gc-pop-in   { 0% { transform: scale(0.4); opacity: 0; } 55% { transform: scale(1.07); opacity: 1; } 78% { transform: scale(0.97); } 100% { transform: none; opacity: 1; } }
+@keyframes gc-pop-out  { 0% { transform: none; opacity: 1; } 30% { transform: scale(1.05); opacity: 1; } 100% { transform: scale(0.3); opacity: 0; } }
+@keyframes gc-bounce-in  { 0% { transform: translateY(-110%); } 55% { transform: translateY(6%); } 75% { transform: translateY(-3%); } 90% { transform: translateY(1%); } 100% { transform: none; } }
+@keyframes gc-bounce-out { 0% { transform: none; } 30% { transform: translateY(-8%); } 100% { transform: translateY(110%); } }
 
-/* Escala */
-@keyframes gc-scale-y-in     { from { transform: scaleY(0); } to { transform: none; } }
-@keyframes gc-scale-y-out    { from { transform: none; } to { transform: scaleY(0); } }
+/* ---- Opacidade / filtros ---- */
+@keyframes gc-fade-in   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gc-fade-out  { from { opacity: 1; } to { opacity: 0; } }
+@keyframes gc-blur-in   { from { filter: blur(16px); opacity: 0; transform: scale(1.04); } to { filter: blur(0); opacity: 1; transform: none; } }
+@keyframes gc-blur-out  { from { filter: blur(0); opacity: 1; } to { filter: blur(16px); opacity: 0; } }
 
-/* Opacidade */
-@keyframes gc-fade-in        { from { opacity: 0; } to { opacity: 1; } }
-@keyframes gc-fade-out       { from { opacity: 1; } to { opacity: 0; } }
+/* ---- Texto ---- */
+@keyframes gc-slide-l-in  { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gc-slide-l-out { from { transform: none; opacity: 1; } to { transform: translateX(-40px); opacity: 0; } }
+@keyframes gc-rise-in     { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gc-drop-out    { from { transform: none; opacity: 1; } to { transform: translateY(70%); opacity: 0; } }
+@keyframes gc-type-in     { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gc-type-out    { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 100% 0 0); } }
 
-/* Troca de conteúdo com o elemento no ar */
-@keyframes gc-swap-up-in     { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes gc-swap-up-out    { from { transform: none; opacity: 1; } to { transform: translateY(-100%); opacity: 0; } }
+/* ---- Troca de texto com o elemento no ar ---- */
+@keyframes gc-swap-up-in    { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gc-swap-up-out   { from { transform: none; opacity: 1; } to { transform: translateY(-100%); opacity: 0; } }
+@keyframes gc-swap-down-in  { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gc-swap-down-out { from { transform: none; opacity: 1; } to { transform: translateY(100%); opacity: 0; } }
+@keyframes gc-swap-left-in  { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gc-swap-left-out { from { transform: none; opacity: 1; } to { transform: translateX(-60px); opacity: 0; } }
 
-/* Ênfase contínua (variante "pulse" da tag) */
-@keyframes gc-pulse          { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+/* ---- Contínuas ---- */
+@keyframes gc-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes gc-blink { 0% { opacity: 1; } 100% { opacity: 0.15; } }
 
-/* Sem animação */
-@keyframes gc-none           { from { } to { } }
+/* ---- Sem animação ---- */
+@keyframes gc-none { from { } to { } }

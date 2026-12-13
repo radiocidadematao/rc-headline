@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /* ==========================================================================
-   RC HEADLINE — Servidor do Playout + API de Controle
+   RC HEADLINE — Servidor do Playout + API de Controle (v2)
    Node.js >= 18, sem dependências externas.
 
-   • Serve a pasta /public (playout.html para o vMix e control.html).
-   • API REST em /api/... (GET com query string ou POST com JSON).
-   • Envia os comandos aos playouts em tempo real por Server-Sent Events
-     (/api/events) e mantém o estado (o que está no ar e com qual conteúdo),
-     para que um Browser Input recarregado volte exatamente como estava.
+   • Serve /public (playout.html para o vMix e control.html).
+   • API REST em /api/... — GET com query string ou POST com JSON.
+   • Envia comandos e mudanças de layout aos playouts por Server-Sent Events
+     (/api/events) e guarda o estado completo (state.json).
+   • Perfis de exibição (profiles.json), presets (presets.json), log de
+     comandos e confirmação de que cada playout está vivo.
    ========================================================================== */
 'use strict';
 
@@ -18,23 +19,40 @@ const S = require('./public/js/gc-schema.js');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
-const CONFIG_FILE = path.join(ROOT, 'config.json');
-const STATE_FILE = path.join(ROOT, 'state.json');
-const NAME_ANIM_MARGIN_MS = 800; // folga para a animação de entrada do entrevistado
+const FILES = {
+  config: path.join(ROOT, 'config.json'),
+  state: path.join(ROOT, 'state.json'),
+  profiles: path.join(ROOT, 'profiles.json'),
+  presets: path.join(ROOT, 'presets.json'),
+};
+const NAME_ANIM_MARGIN_MS = 800;
+const PLAYOUT_STALE_MS = 15000;
+const LOG_SIZE = 300;
+const ID_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
 
-/* ---------------------------------------------------------------- Config */
+class ApiError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+
+function readJson(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
+  catch (e) {
+    if (e.code !== 'ENOENT') console.error(`[arquivo] erro ao ler ${path.basename(file)}:`, e.message);
+    return fallback;
+  }
+}
+const writeTimers = {};
+function writeJson(file, data) {
+  clearTimeout(writeTimers[file]);
+  writeTimers[file] = setTimeout(() => {
+    fs.writeFile(file, JSON.stringify(data, null, 2), (err) => err && console.error('[arquivo]', err.message));
+  }, 200);
+}
+
+/* ================================================================ Config */
 function loadConfig() {
-  let user = {};
-  try { user = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')); }
-  catch (e) { if (e.code !== 'ENOENT') console.error('[config] erro ao ler config.json:', e.message); }
-  const cfg = {
-    port: 8088,
-    host: '0.0.0.0',
-    token: '',
-    persistState: true,
-    stagger: 150,
-    ...user,
-  };
+  const user = readJson(FILES.config, {});
+  const cfg = { port: 8088, host: '0.0.0.0', token: '', persistState: true, stagger: 150, defaultProfile: 'normal', ...user };
   cfg.port = Number(process.env.PORT || cfg.port);
   if (process.env.GC_TOKEN) cfg.token = process.env.GC_TOKEN;
   cfg.groups = { ...S.DEFAULT_GROUPS, ...(user.groups || {}) };
@@ -49,173 +67,370 @@ function loadConfig() {
 }
 const config = loadConfig();
 
-/* ----------------------------------------------------------------- State */
-function freshState() {
-  const elements = {};
-  for (const el of S.ELEMENTS) elements[el] = { visible: false, data: S.clone(config.defaults[el]) };
-  return { elements, updatedAt: Date.now() };
+/* ============================================================== Perfis */
+function sanitizeProfile(id, p) {
+  if (!ID_RE.test(id)) throw new ApiError(400, 'id inválido: use letras minúsculas, números, "-" ou "_" (até 40)');
+  p = p && typeof p === 'object' ? p : {};
+  const out = {
+    id,
+    name: String(p.name || id).slice(0, 80),
+    description: String(p.description || '').slice(0, 300),
+    vars: {},
+    data: {},
+  };
+  for (const scope of S.LAYOUT_SCOPES) {
+    const st = S.toStyle((p.vars || {})[scope]);
+    if (Object.keys(st).length) out.vars[scope] = st;
+  }
+  for (const el of S.ELEMENTS) {
+    const d = S.normalizeData(el, (p.data || {})[el]);
+    if (Object.keys(d).length) out.data[el] = d;
+  }
+  return out;
 }
 
-let state = freshState();
+let profiles = {};
+(function loadProfiles() {
+  const raw = readJson(FILES.profiles, {});
+  for (const [id, p] of Object.entries(raw)) {
+    try { profiles[id] = sanitizeProfile(id, p); } catch (e) { console.error('[perfis]', id, e.message); }
+  }
+  if (!profiles.normal) profiles.normal = sanitizeProfile('normal', { name: 'Normal', description: 'Tema padrão do theme.css' });
+})();
+const saveProfiles = () => writeJson(FILES.profiles, profiles);
+
+/* ============================================================= Presets */
+function sanitizePreset(id, p) {
+  if (!ID_RE.test(id)) throw new ApiError(400, 'id inválido: use letras minúsculas, números, "-" ou "_" (até 40)');
+  p = p && typeof p === 'object' ? p : {};
+  const commands = Array.isArray(p.commands) ? p.commands : [];
+  if (!commands.length) throw new ApiError(400, 'o preset precisa de "commands": [ ... ]');
+  if (commands.length > 50) throw new ApiError(400, 'máximo de 50 comandos por preset');
+  commands.forEach((c, i) => {
+    if (!c || typeof c !== 'object') throw new ApiError(400, `comando ${i} inválido`);
+    if (c.preset) throw new ApiError(400, 'um preset não pode chamar outro preset');
+  });
+  return { id, name: String(p.name || id).slice(0, 80), description: String(p.description || '').slice(0, 300), commands };
+}
+let presets = {};
+(function loadPresets() {
+  const raw = readJson(FILES.presets, {});
+  for (const [id, p] of Object.entries(raw)) {
+    try { presets[id] = sanitizePreset(id, p); } catch (e) { console.error('[presets]', id, e.message); }
+  }
+})();
+const savePresets = () => writeJson(FILES.presets, presets);
+
+/* =============================================================== State */
+function freshElements() {
+  const elements = {};
+  for (const el of S.ELEMENTS) elements[el] = { visible: false, data: S.clone(config.defaults[el]), until: 0 };
+  return elements;
+}
+let state = {
+  elements: freshElements(),
+  look: { profile: profiles[config.defaultProfile] ? config.defaultProfile : 'normal', overrides: {} },
+  updatedAt: Date.now(),
+};
+
 if (config.persistState) {
-  try {
-    const saved = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+  const saved = readJson(FILES.state, null);
+  if (saved && saved.elements) {
     for (const el of S.ELEMENTS) {
-      if (!saved.elements || !saved.elements[el]) continue;
-      state.elements[el].data = S.mergeData(state.elements[el].data, S.normalizeData(el, saved.elements[el].data));
-      state.elements[el].visible = el === 'name' ? false : !!saved.elements[el].visible;
+      const s = saved.elements[el];
+      if (!s) continue;
+      state.elements[el].data = S.mergeData(state.elements[el].data, S.normalizeData(el, s.data, { internal: true }));
+      state.elements[el].visible = el === 'name' ? false : !!s.visible;
+    }
+    if (saved.look) {
+      if (profiles[saved.look.profile]) state.look.profile = saved.look.profile;
+      for (const scope of S.LAYOUT_SCOPES) {
+        const st = S.toStyle((saved.look.overrides || {})[scope]);
+        if (Object.keys(st).length) state.look.overrides[scope] = st;
+      }
     }
     console.log('[state] estado anterior restaurado de state.json');
-  } catch (e) { /* primeira execução */ }
+  }
 }
-
-let saveTimer = null;
 function persist() {
   state.updatedAt = Date.now();
-  if (!config.persistState) return;
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    fs.writeFile(STATE_FILE, JSON.stringify(state, null, 2), (err) => err && console.error('[state]', err.message));
-  }, 250);
+  if (config.persistState) writeJson(FILES.state, state);
+}
+
+/** Layout efetivo: variáveis do perfil + ajustes ao vivo. */
+function effectiveLook() {
+  const p = profiles[state.look.profile] || profiles.normal;
+  const vars = {};
+  for (const scope of S.LAYOUT_SCOPES) {
+    const merged = { ...((p && p.vars[scope]) || {}), ...(state.look.overrides[scope] || {}) };
+    if (Object.keys(merged).length) vars[scope] = merged;
+  }
+  return { profile: p.id, profileName: p.name, overrides: state.look.overrides, vars };
 }
 
 function publicState() {
   return {
     elements: state.elements,
-    updatedAt: state.updatedAt,
+    look: effectiveLook(),
     groups: config.groups,
+    updatedAt: state.updatedAt,
     serverTime: Date.now(),
   };
 }
 
-/* ------------------------------------------------------------------- SSE */
+/* ================================================================= SSE */
 const clients = new Set();
 let msgId = 0;
-
-function send(res, event, payload) {
-  res.write(`id: ${++msgId}\nevent: ${event}\ndata: ${JSON.stringify(payload)}\n\n`);
-}
-function broadcast(event, payload) {
-  for (const c of clients) send(c.res, event, payload);
-}
+function send(res, event, payload) { res.write(`id: ${++msgId}\nevent: ${event}\ndata: ${JSON.stringify(payload)}\n\n`); }
+function broadcast(event, payload) { for (const c of clients) send(c.res, event, payload); }
 setInterval(() => { for (const c of clients) c.res.write(': ping\n\n'); }, 15000).unref();
+const broadcastState = () => broadcast('state', publicState());
 
-/* -------------------------------------------------------------- Comandos */
-let nameTimer = null;
-
-class ApiError extends Error {
-  constructor(status, message) { super(message); this.status = status; }
+/* ================================================================= Log */
+const log = [];
+function addLog(source, entry) {
+  log.push({ t: new Date().toISOString(), source, ...entry });
+  if (log.length > LOG_SIZE) log.splice(0, log.length - LOG_SIZE);
 }
 
-/** Aplica um comando de elemento ao estado e devolve o comando resolvido. */
-function applyElementCommand(element, action, patch, opts) {
-  const st = state.elements[element];
-  if (action === 'toggle') action = st.visible ? 'out' : 'in';
+/* ============================================================ Playouts */
+const playouts = new Map();
+function livePlayouts() {
+  const now = Date.now();
+  const list = [];
+  for (const [id, p] of playouts) {
+    if (now - p.lastSeen > PLAYOUT_STALE_MS) { playouts.delete(id); continue; }
+    list.push({ id, ...p, ageMs: now - p.lastSeen });
+  }
+  return list;
+}
 
-  const norm = S.normalizeData(element, patch);
-  if (Object.keys(norm).length) st.data = S.mergeData(st.data, norm);
+/* ============================================================== Timers */
+const timers = {};
+function scheduleAutoHide(element, ms) {
+  clearTimeout(timers[element]);
+  if (!(ms > 0)) return;
+  timers[element] = setTimeout(() => {
+    const st = state.elements[element];
+    st.visible = false; st.until = 0;
+    addLog('timer', { element, action: 'out', note: 'saída automática' });
+    persist(); broadcastState();
+  }, ms);
+}
+
+function updateTimers(element, action, delay, cut) {
+  const st = state.elements[element];
+  const now = Date.now();
+  if (element === 'name') {
+    if (!st.visible) { clearTimeout(timers.name); st.until = 0; return; }
+    if ((action === 'in' || action === 'update') && st.data.duration > 0) {
+      const ms = delay + st.data.duration * 1000 + (cut ? 0 : NAME_ANIM_MARGIN_MS);
+      st.until = now + ms;
+      scheduleAutoHide('name', ms);
+    } else if (!(st.data.duration > 0)) { clearTimeout(timers.name); st.until = 0; }
+  }
+  if (element === 'countdown') {
+    clearTimeout(timers.countdown);
+    st.until = 0;
+    if (!st.visible || st.data.endAction !== 'hide') return;
+    const val = S.countdownValue(st.data, now);
+    if (val.endsAt && !val.ended) {
+      st.until = val.endsAt + delay;
+      scheduleAutoHide('countdown', val.endsAt - now + delay + 300);
+    }
+  }
+}
+
+/* ============================================================ Comandos */
+function applyElementCommand(element, action, input, opts) {
+  const st = state.elements[element];
+  const now = Date.now();
+  let resolved;
+  try { resolved = S.resolveAction(element, action, st.data, input || {}, now); }
+  catch (e) { throw new ApiError(e.status || 400, e.message); }
+
+  let act = resolved.action;
+  if (act === 'toggle') act = st.visible ? 'out' : 'in';
+  if (Object.keys(resolved.patch).length) st.data = S.mergeData(st.data, resolved.patch);
 
   const delay = Math.max(0, Number(opts.delay) || 0);
   const cut = !!opts.cut;
+  if (act === 'in') st.visible = true;
+  if (act === 'out') st.visible = false;
+  updateTimers(element, act, delay, cut);
 
-  if (action === 'in') st.visible = true;
-  if (action === 'out') st.visible = false;
+  return { element, action: act, requested: action, data: st.data, cut, delay, until: st.until || 0, serverTime: now };
+}
 
-  if (element === 'name') {
-    clearTimeout(nameTimer);
-    st.until = 0;
-    if (action === 'in' && st.data.duration > 0) {
-      const ms = delay + st.data.duration * 1000 + (cut ? 0 : NAME_ANIM_MARGIN_MS);
-      st.until = Date.now() + ms;
-      nameTimer = setTimeout(() => {
-        st.visible = false; st.until = 0;
-        persist();
-        broadcast('state', publicState());
-      }, ms);
-    } else if (action === 'update' && st.visible && st.data.duration > 0) {
-      // atualizar o entrevistado no ar reinicia o tempo em tela
-      const ms = st.data.duration * 1000 + NAME_ANIM_MARGIN_MS;
-      st.until = Date.now() + ms;
-      nameTimer = setTimeout(() => { st.visible = false; st.until = 0; persist(); broadcast('state', publicState()); }, ms);
-    }
+function resolveGroupList(cmd) {
+  if (cmd.element === 'all') cmd.group = 'all';
+  if (cmd.group) {
+    const list = config.groups[cmd.group];
+    if (!list) throw new ApiError(404, `grupo inexistente: "${cmd.group}". Grupos: ${Object.keys(config.groups).join(', ')}`);
+    return list;
   }
-
-  return { element, action, data: st.data, cut, delay, until: st.until || 0 };
+  const list = (Array.isArray(cmd.elements) ? cmd.elements : String(cmd.elements).split(','))
+    .map((s) => String(s).trim()).filter(Boolean);
+  const bad = list.find((e) => !S.ELEMENTS.includes(e));
+  if (bad) throw new ApiError(404, `elemento inexistente: "${bad}"`);
+  return list;
 }
 
 /**
- * Executa um comando genérico.
- *  { element, action, data, cut, delay }                -> elemento
- *  { group, action, data:{title:{...}}, stagger, cut }  -> grupo
- *  { elements:[...], action, ... }                      -> grupo ad-hoc
+ * Executa um comando e devolve a lista de eventos gerados.
+ * Formatos aceitos:
+ *   { element, action, data, cut, delay }
+ *   { group | elements, action, data:{elemento:{...}}, stagger, cut, delay }
+ *   { profile: "id", keepOverrides }
+ *   { layout: { escopo: { "--var": "valor" } } }
+ *   { preset: "id" }
  */
-function execute(cmd) {
+function execute(cmd, depth = 0) {
+  if (!cmd || typeof cmd !== 'object') throw new ApiError(400, 'comando inválido');
+
+  if (cmd.preset) {
+    if (depth > 0) throw new ApiError(400, 'um preset não pode chamar outro preset');
+    const p = presets[cmd.preset];
+    if (!p) throw new ApiError(404, `preset inexistente: "${cmd.preset}"`);
+    const out = [];
+    for (const c of p.commands) out.push(...execute(c, depth + 1));
+    return out;
+  }
+  if (cmd.profile) {
+    const pid = String(cmd.profile);
+    if (!profiles[pid]) throw new ApiError(404, `perfil inexistente: "${pid}"`);
+    const keep = S.toBool(cmd.keepOverrides || false);
+    const d = Math.max(0, Number(cmd.delay) || 0);
+    if (d > 0) { setTimeout(() => { try { run([{ profile: pid, keepOverrides: keep }], 'agendado'); } catch (e) { console.error(e.message); } }, d); return []; }
+    return applyProfile(pid, { keepOverrides: keep });
+  }
+  if (cmd.layout) return applyLayout(cmd.layout);
+
   const action = String(cmd.action || '').toLowerCase();
-  if (!S.ACTIONS.includes(action)) throw new ApiError(400, `ação inválida: "${cmd.action}". Use: ${S.ACTIONS.join(', ')}`);
   const baseDelay = Math.max(0, Number(cmd.delay) || 0);
   const cut = S.toBool(cmd.cut || false);
 
-  // ---- Elemento individual
   if (cmd.element && cmd.element !== 'all') {
     if (!S.ELEMENTS.includes(cmd.element)) throw new ApiError(404, `elemento inexistente: "${cmd.element}". Use: ${S.ELEMENTS.join(', ')}`);
-    return [applyElementCommand(cmd.element, action, cmd.data || {}, { delay: baseDelay, cut })];
+    return [{ type: 'command', ...applyElementCommand(cmd.element, action, cmd.data || {}, { delay: baseDelay, cut }) }];
   }
+  if (!cmd.group && !cmd.elements && cmd.element !== 'all') throw new ApiError(400, 'informe element, group, elements, profile, layout ou preset');
+  if (!['in', 'out', 'toggle'].includes(action)) throw new ApiError(400, `ação de grupo inválida: "${cmd.action}". Use: in, out, toggle`);
 
-  // ---- Grupo
-  let list;
-  if (cmd.element === 'all') cmd.group = 'all';
-  if (cmd.group) {
-    list = config.groups[cmd.group];
-    if (!list) throw new ApiError(404, `grupo inexistente: "${cmd.group}". Grupos: ${Object.keys(config.groups).join(', ')}`);
-  } else if (cmd.elements) {
-    list = (Array.isArray(cmd.elements) ? cmd.elements : String(cmd.elements).split(','))
-      .map((s) => String(s).trim()).filter(Boolean);
-    const bad = list.find((e) => !S.ELEMENTS.includes(e));
-    if (bad) throw new ApiError(404, `elemento inexistente: "${bad}"`);
-  } else {
-    throw new ApiError(400, 'informe element, group ou elements');
-  }
-  if (action === 'update') throw new ApiError(400, 'update não se aplica a grupos; use /api/batch ou o elemento');
-
+  const list = resolveGroupList(cmd);
   const groupData = (cmd.data && typeof cmd.data === 'object') ? cmd.data : {};
-  // Dados por elemento dentro do grupo: { title:{text:..}, headline:{text:..} }
   for (const el of list) {
     if (groupData[el] && typeof groupData[el] === 'object') {
-      const norm = S.normalizeData(el, groupData[el]);
-      state.elements[el].data = S.mergeData(state.elements[el].data, norm);
+      state.elements[el].data = S.mergeData(state.elements[el].data, S.normalizeData(el, groupData[el]));
     }
   }
-
   let resolved = action;
-  if (action === 'toggle') {
-    const anyVisible = list.some((el) => !S.TRANSIENT.includes(el) && state.elements[el].visible);
-    resolved = anyVisible ? 'out' : 'in';
-  }
-
-  let targets;
-  if (resolved === 'in') {
-    targets = list.filter((el) => !S.TRANSIENT.includes(el) && S.hasContent(el, state.elements[el].data));
-  } else {
-    targets = list.filter((el) => state.elements[el].visible).reverse();
-  }
-
+  if (action === 'toggle') resolved = list.some((el) => !S.TRANSIENT.includes(el) && state.elements[el].visible) ? 'out' : 'in';
+  const targets = resolved === 'in'
+    ? list.filter((el) => !S.TRANSIENT.includes(el) && S.hasContent(el, state.elements[el].data))
+    : list.filter((el) => state.elements[el].visible).reverse();
   const stagger = cmd.stagger !== undefined ? Math.max(0, Number(cmd.stagger) || 0) : config.stagger;
-  return targets.map((el, i) => applyElementCommand(el, resolved, {}, { delay: baseDelay + (cut ? 0 : i * stagger), cut }));
+  return targets.map((el, i) => ({ type: 'command', ...applyElementCommand(el, resolved, {}, { delay: baseDelay + (cut ? 0 : i * stagger), cut }) }));
 }
 
-function run(cmds) {
-  const done = [];
-  for (const c of cmds) done.push(...execute(c));
-  for (const d of done) {
-    broadcast('command', d);
-    console.log(`[cmd] ${d.element.padEnd(8)} ${d.action.padEnd(6)}${d.delay ? ' +' + d.delay + 'ms' : ''}${d.cut ? ' (cut)' : ''}`);
+function applyProfile(id, opts = {}) {
+  const p = profiles[id];
+  if (!p) throw new ApiError(404, `perfil inexistente: "${id}". Perfis: ${Object.keys(profiles).join(', ')}`);
+  state.look.profile = id;
+  if (!opts.keepOverrides) state.look.overrides = {};
+  const events = [{ type: 'look', profile: id }];
+  // dados padrão do perfil (textos, efeitos, variantes) — sem tirar nada do ar
+  for (const [el, d] of Object.entries(p.data || {})) {
+    const st = state.elements[el];
+    st.data = S.mergeData(st.data, S.normalizeData(el, d));
+    events.push({ type: 'command', element: el, action: 'update', requested: 'profile', data: st.data, cut: false, delay: 0, until: st.until || 0, serverTime: Date.now() });
+  }
+  return events;
+}
+
+function applyLayout(vars) {
+  if (!vars || typeof vars !== 'object') throw new ApiError(400, 'envie { "vars": { "global": { "--safe-bottom": "54px" } } }');
+  for (const [scope, obj] of Object.entries(vars)) {
+    if (!S.LAYOUT_SCOPES.includes(scope)) throw new ApiError(400, `escopo inválido: "${scope}". Use: ${S.LAYOUT_SCOPES.join(', ')}`);
+    const clean = S.toStyle(obj, true);
+    const cur = { ...(state.look.overrides[scope] || {}) };
+    for (const [k, val] of Object.entries(clean)) { if (val === null) delete cur[k]; else cur[k] = val; }
+    if (Object.keys(cur).length) state.look.overrides[scope] = cur; else delete state.look.overrides[scope];
+  }
+  return [{ type: 'look' }];
+}
+
+/** Executa comandos, transmite e registra. */
+function run(cmds, source) {
+  const events = [];
+  for (const c of cmds) events.push(...execute(c));
+  let lookChanged = false;
+  for (const ev of events) {
+    if (ev.type === 'look') { lookChanged = true; continue; }
+    const { type, ...cmd } = ev;
+    broadcast('command', cmd);
+    addLog(source, { element: cmd.element, action: cmd.action, requested: cmd.requested, delay: cmd.delay, cut: cmd.cut, text: S.summaryText(cmd.element, cmd.data) });
+    console.log(`[cmd] ${cmd.element.padEnd(9)} ${cmd.action.padEnd(6)}${cmd.requested !== cmd.action ? ' (' + cmd.requested + ')' : ''}${cmd.delay ? ' +' + cmd.delay + 'ms' : ''}${cmd.cut ? ' cut' : ''}`);
+  }
+  if (lookChanged) {
+    broadcast('look', effectiveLook());
+    addLog(source, { look: effectiveLook().profile, note: 'layout/perfil alterado' });
   }
   persist();
-  broadcast('state', publicState());
-  return done.map(({ element, action, delay, cut }) => ({ element, action, delay, cut }));
+  broadcastState();
+  return events.filter((e) => e.type === 'command').map(({ element, action, requested, delay, cut }) => ({ element, action, requested, delay, cut }));
 }
 
-/* ------------------------------------------------------------------ HTTP */
+/* ============================================================== Status */
+function elementStatus(el, now) {
+  const st = state.elements[el];
+  const out = { visible: st.visible, text: S.summaryText(el, st.data, now), data: st.data };
+  if (el === 'name' && st.visible && st.until) out.remainingMs = Math.max(0, st.until - now);
+  if (el === 'countdown') {
+    const v = S.countdownValue(st.data, now);
+    out.countdown = { display: v.text, ms: v.ms, running: !!st.data.running, ended: v.ended };
+  }
+  if (el === 'headline') {
+    const p = livePlayouts().find((x) => x.details && x.details.headline);
+    if (p) out.layout = p.details.headline;
+  }
+  // estado real reportado pelos playouts (entering/in/leaving/out)
+  const reported = livePlayouts().map((p) => p.states && p.states[el]).filter(Boolean);
+  if (reported.length) out.playout = reported.length === 1 ? reported[0] : reported;
+  return out;
+}
+
+function status() {
+  const now = Date.now();
+  const elements = {};
+  for (const el of S.ELEMENTS) elements[el] = elementStatus(el, now);
+  const kinds = {};
+  for (const c of clients) kinds[c.kind] = (kinds[c.kind] || 0) + 1;
+  const look = effectiveLook();
+  return {
+    version: S.VERSION,
+    time: new Date(now).toISOString(),
+    serverTime: now,
+    profile: { id: look.profile, name: look.profileName, hasOverrides: Object.keys(look.overrides).length > 0 },
+    onAir: S.ELEMENTS.filter((el) => state.elements[el].visible),
+    elements,
+    playouts: livePlayouts().map(({ id, ua, ip, lastSeen, ageMs, states }) => ({ id, ua, ip, lastSeen: new Date(lastSeen).toISOString(), ageMs, states })),
+    clients: kinds,
+  };
+}
+
+function lookCss() {
+  const look = effectiveLook();
+  const lines = [`/* RC Headline — layout exportado (perfil: ${look.profile}) em ${new Date().toISOString()} */`];
+  for (const [scope, vars] of Object.entries(look.vars)) {
+    lines.push(`${scope === 'global' ? ':root' : '#gc-' + scope} {`);
+    for (const [k, val] of Object.entries(vars)) lines.push(`  ${k}: ${val};`);
+    lines.push('}', '');
+  }
+  return lines.join('\n');
+}
+
+/* ================================================================ HTTP */
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
@@ -225,15 +440,13 @@ const MIME = {
 
 function setCors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-API-Key');
 }
-
 function json(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(body));
 }
-
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
@@ -246,32 +459,27 @@ function readBody(req) {
     req.on('error', reject);
   });
 }
-
 async function readParams(req, url) {
   const params = {};
-  for (const [k, v] of url.searchParams) {
-    if (k in params) params[k] = [].concat(params[k], v); else params[k] = v;
-  }
-  if (req.method === 'POST') {
+  const add = (k, v) => { if (k in params) params[k] = [].concat(params[k], v); else params[k] = v; };
+  for (const [k, v] of url.searchParams) add(k, v);
+  if (req.method === 'POST' || req.method === 'PUT' || req.method === 'DELETE') {
     const raw = await readBody(req);
     if (raw.trim()) {
       const type = String(req.headers['content-type'] || '');
       if (type.includes('application/x-www-form-urlencoded')) {
-        for (const [k, v] of new URLSearchParams(raw)) {
-          if (k in params) params[k] = [].concat(params[k], v); else params[k] = v;
-        }
+        for (const [k, v] of new URLSearchParams(raw)) add(k, v);
       } else {
         let body;
         try { body = JSON.parse(raw); } catch (e) { throw new ApiError(400, 'JSON inválido no corpo da requisição'); }
-        if (Array.isArray(body)) params.commands = body;
-        else Object.assign(params, body);
+        if (Array.isArray(body)) params.commands = body; else Object.assign(params, body);
       }
     }
   }
   return params;
 }
 
-const RESERVED = ['cut', 'delay', 'stagger', 'token', 'elements', 'data', 'commands'];
+const RESERVED = ['cut', 'delay', 'stagger', 'token', 'elements', 'data', 'commands', 'keepOverrides'];
 function splitParams(params) {
   const data = {};
   for (const [k, v] of Object.entries(params)) if (!RESERVED.includes(k)) data[k] = v;
@@ -279,74 +487,207 @@ function splitParams(params) {
   if (typeof params.data === 'string') { try { Object.assign(data, JSON.parse(params.data)); } catch (e) { /* ignora */ } }
   return data;
 }
-
 function authorized(req, url, params) {
   if (!config.token) return true;
   const h = req.headers;
   const bearer = String(h.authorization || '').replace(/^Bearer\s+/i, '');
   return [params.token, url.searchParams.get('token'), h['x-api-key'], bearer].includes(config.token);
 }
+function clientIp(req) { return (req.socket.remoteAddress || '').replace(/^::ffff:/, ''); }
+function parseVarsParam(params) {
+  if (params.vars) return typeof params.vars === 'string' ? JSON.parse(params.vars) : params.vars;
+  // atalho via GET: /api/layout?scope=headline&--bg=%23f00
+  const scope = params.scope || 'global';
+  const vars = {};
+  for (const [k, val] of Object.entries(params)) if (k.startsWith('--')) vars[k] = val === '' ? null : val;
+  return Object.keys(vars).length ? { [scope]: vars } : null;
+}
 
 async function handleApi(req, res, url) {
   const parts = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  const p0 = parts[0];
 
-  // ----- Leitura
-  if (parts[0] === 'events') {
-    res.writeHead(200, {
-      'Content-Type': 'text/event-stream; charset=utf-8',
-      'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no',
-    });
+  /* ---------------------------------------------------- Leitura (aberta) */
+  if (p0 === 'events') {
+    res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     res.write('retry: 1000\n\n');
-    const client = { res, kind: url.searchParams.get('client') || 'unknown' };
+    const client = { res, kind: url.searchParams.get('client') || 'outro' };
     clients.add(client);
     send(res, 'sync', publicState());
     req.on('close', () => clients.delete(client));
     return;
   }
-  if (parts.length === 0 || parts[0] === 'health') {
-    return json(res, 200, { ok: true, name: 'RC Headline Playout', clients: clients.size, uptime: process.uptime() });
+  if (!p0 || p0 === 'health') return json(res, 200, { ok: true, name: 'RC Headline Playout', version: S.VERSION, clients: clients.size, playouts: livePlayouts().length, uptime: process.uptime() });
+  if (p0 === 'schema') return json(res, 200, { ok: true, ...S.describe(), groups: config.groups, profiles: Object.keys(profiles), presets: Object.keys(presets) });
+  if (p0 === 'state' && req.method === 'GET') return json(res, 200, { ok: true, state: publicState() });
+  if (p0 === 'status' && req.method === 'GET') {
+    if (parts[1]) {
+      if (!S.ELEMENTS.includes(parts[1])) throw new ApiError(404, `elemento inexistente: "${parts[1]}"`);
+      return json(res, 200, { ok: true, element: parts[1], ...elementStatus(parts[1], Date.now()) });
+    }
+    return json(res, 200, { ok: true, ...status() });
   }
-  if (parts[0] === 'state') return json(res, 200, { ok: true, state: publicState() });
-  if (parts[0] === 'config') {
-    return json(res, 200, { ok: true, elements: S.ELEMENTS, actions: S.ACTIONS, groups: config.groups, defaults: config.defaults, stagger: config.stagger });
+  if (p0 === 'config' && req.method === 'GET') return json(res, 200, { ok: true, groups: config.groups, defaults: config.defaults, stagger: config.stagger, defaultProfile: config.defaultProfile });
+  if (p0 === 'effects' && req.method === 'GET') return json(res, 200, { ok: true, effects: S.EFFECTS, swaps: S.SWAPS });
+  if (p0 === 'log' && req.method === 'GET') {
+    const limit = Math.min(LOG_SIZE, Math.max(1, Number(url.searchParams.get('limit')) || 50));
+    return json(res, 200, { ok: true, log: log.slice(-limit).reverse() });
   }
-  if (parts.length === 1 && S.ELEMENTS.includes(parts[0]) && req.method === 'GET' && !url.search) {
-    return json(res, 200, { ok: true, element: parts[0], ...state.elements[parts[0]] });
+  if (p0 === 'layout' && req.method === 'GET' && (!parts[1] || parts[1] === 'schema' || parts[1] === 'css') && !url.searchParams.toString().includes('--')) {
+    if (parts[1] === 'schema') return json(res, 200, { ok: true, scopes: S.LAYOUT_SCOPES, vars: S.LAYOUT_VARS, fontSuggestions: S.FONT_SUGGESTIONS });
+    if (parts[1] === 'css') { res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(lookCss()); }
+    return json(res, 200, { ok: true, ...effectiveLook() });
+  }
+  if (p0 === 'profiles' && req.method === 'GET' && parts.length <= 2) {
+    if (!parts[1]) return json(res, 200, { ok: true, active: state.look.profile, profiles: Object.values(profiles).map(({ id, name, description }) => ({ id, name, description, active: id === state.look.profile })) });
+    if (parts.length === 2) {
+      const p = profiles[parts[1]];
+      if (!p) throw new ApiError(404, `perfil inexistente: "${parts[1]}"`);
+      return json(res, 200, { ok: true, profile: p });
+    }
+  }
+  if (p0 === 'presets' && req.method === 'GET' && parts.length <= 2) {
+    if (!parts[1]) return json(res, 200, { ok: true, presets: Object.values(presets).map(({ id, name, description, commands }) => ({ id, name, description, commands: commands.length })) });
+    if (parts.length === 2) {
+      const p = presets[parts[1]];
+      if (!p) throw new ApiError(404, `preset inexistente: "${parts[1]}"`);
+      return json(res, 200, { ok: true, preset: p });
+    }
+  }
+  if (parts.length === 1 && S.ELEMENTS.includes(p0) && req.method === 'GET') {
+    return json(res, 200, { ok: true, element: p0, ...state.elements[p0] });
   }
 
-  // ----- Comandos
+  /* ------------------------------------------------- Report do playout */
   const params = await readParams(req, url);
-  if (!authorized(req, url, params)) return json(res, 401, { ok: false, error: 'token inválido ou ausente' });
+  if (p0 === 'playout' && parts[1] === 'report') {
+    const id = String(params.id || '').slice(0, 40);
+    if (!id) throw new ApiError(400, 'id ausente');
+    const prev = playouts.get(id) || {};
+    playouts.set(id, {
+      ua: String(req.headers['user-agent'] || '').slice(0, 160), ip: clientIp(req),
+      lastSeen: Date.now(), states: params.states || prev.states || {}, details: params.details || prev.details || {},
+    });
+    return json(res, 200, { ok: true });
+  }
 
+  /* ------------------------------------------------- Comandos (token) */
+  if (!authorized(req, url, params)) return json(res, 401, { ok: false, error: 'token inválido ou ausente' });
+  const source = clientIp(req);
   const common = { cut: params.cut, delay: params.delay, stagger: params.stagger };
   let cmds;
 
-  if (parts[0] === 'batch') {
-    const list = params.commands;
-    if (!Array.isArray(list)) throw new ApiError(400, 'envie { "commands": [ ... ] }');
-    cmds = list.map((c) => ({ ...c, data: c.data || splitParams(c) }));
-  } else if (parts[0] === 'clear') {
-    cmds = [{ group: 'all', action: 'out', cut: true }];
-  } else if (parts[0] === 'reset') {
-    run([{ group: 'all', action: 'out', cut: true }]);
-    state = freshState(); persist();
-    broadcast('sync', publicState());
-    return json(res, 200, { ok: true, state: publicState() });
-  } else if (parts[0] === 'group' && parts.length === 3) {
-    cmds = [{ ...common, group: parts[1], action: parts[2], data: splitParams(params) }];
-  } else if (parts[0] === 'all' && parts.length === 2) {
-    cmds = [{ ...common, group: 'all', action: parts[1], data: splitParams(params) }];
-  } else if (parts.length === 1 && S.ACTIONS.includes(parts[0])) {
-    if (!params.elements) throw new ApiError(400, 'informe "elements" (ex.: elements=title,headline)');
-    cmds = [{ ...common, elements: params.elements, action: parts[0], data: params.data || {} }];
-  } else if (parts.length === 2) {
-    cmds = [{ ...common, element: parts[0], action: parts[1], data: splitParams(params) }];
-  } else {
-    throw new ApiError(404, 'rota não encontrada. Veja o README para a lista de rotas.');
+  // ----- Layout ao vivo
+  if (p0 === 'layout') {
+    if (parts[1] === 'reset') {
+      const scope = params.scope;
+      if (scope) { if (!S.LAYOUT_SCOPES.includes(scope)) throw new ApiError(400, `escopo inválido: "${scope}"`); delete state.look.overrides[scope]; }
+      else state.look.overrides = {};
+      run([], source); broadcast('look', effectiveLook());
+      return json(res, 200, { ok: true, ...effectiveLook() });
+    }
+    let vars;
+    try { vars = parseVarsParam(params); } catch (e) { throw new ApiError(400, '"vars" deve ser um objeto JSON'); }
+    if (!vars) throw new ApiError(400, 'envie { "vars": { "global": { "--safe-bottom": "54px" } } }');
+    run([{ layout: vars }], source);
+    return json(res, 200, { ok: true, ...effectiveLook() });
   }
 
-  const executed = run(cmds);
-  return json(res, 200, { ok: true, executed, state: publicState() });
+  // ----- Perfis
+  if (p0 === 'profiles' && parts[1]) {
+    const id = parts[1];
+    const op = parts[2] || (req.method === 'DELETE' ? 'delete' : 'save');
+    if (op === 'apply') {
+      const executed = run([{ profile: id, keepOverrides: params.keepOverrides }], source);
+      return json(res, 200, { ok: true, profile: id, executed, look: effectiveLook() });
+    }
+    if (op === 'delete') {
+      if (id === 'normal') throw new ApiError(400, 'o perfil "normal" não pode ser excluído');
+      if (!profiles[id]) throw new ApiError(404, `perfil inexistente: "${id}"`);
+      delete profiles[id]; saveProfiles();
+      if (state.look.profile === id) run([{ profile: 'normal' }], source);
+      return json(res, 200, { ok: true, deleted: id });
+    }
+    if (op === 'capture') {
+      // salva o visual atual (perfil + ajustes ao vivo) como perfil
+      const look = effectiveLook();
+      const base = profiles[look.profile] || {};
+      const data = {};
+      if (S.toBool(params.includeData || false)) {
+        for (const el of S.ELEMENTS) {
+          const d = state.elements[el].data;
+          data[el] = { variant: d.variant, effectIn: d.effectIn, effectOut: d.effectOut, effectSwap: d.effectSwap };
+        }
+      }
+      profiles[id] = sanitizeProfile(id, { name: params.name || id, description: params.description || '', vars: look.vars, data: Object.keys(data).length ? data : base.data });
+      saveProfiles();
+      if (S.toBool(params.apply || false)) run([{ profile: id }], source);
+      return json(res, 200, { ok: true, profile: profiles[id] });
+    }
+    if (op === 'save') {
+      profiles[id] = sanitizeProfile(id, params);
+      saveProfiles();
+      if (state.look.profile === id) run([{ profile: id, keepOverrides: true }], source);
+      return json(res, 200, { ok: true, profile: profiles[id] });
+    }
+    throw new ApiError(404, 'operação de perfil inválida (apply, delete, capture)');
+  }
+
+  // ----- Presets
+  if (p0 === 'presets' && parts[1]) {
+    const id = parts[1];
+    const op = parts[2] || (req.method === 'DELETE' ? 'delete' : 'save');
+    if (op === 'run') {
+      if (!presets[id]) throw new ApiError(404, `preset inexistente: "${id}"`);
+      const executed = run([{ preset: id }], source);
+      return json(res, 200, { ok: true, preset: id, executed });
+    }
+    if (op === 'delete') {
+      if (!presets[id]) throw new ApiError(404, `preset inexistente: "${id}"`);
+      delete presets[id]; savePresets();
+      return json(res, 200, { ok: true, deleted: id });
+    }
+    if (op === 'save') {
+      presets[id] = sanitizePreset(id, params);
+      savePresets();
+      return json(res, 200, { ok: true, preset: presets[id] });
+    }
+    throw new ApiError(404, 'operação de preset inválida (run, delete)');
+  }
+
+  // ----- Elementos e grupos
+  if (p0 === 'batch') {
+    const list = params.commands;
+    if (!Array.isArray(list)) throw new ApiError(400, 'envie { "commands": [ ... ] }');
+    cmds = list.map((c) => (c && (c.element || c.group || c.elements) ? { ...c, data: c.data || splitParams(c) } : c));
+  } else if (p0 === 'clear') {
+    cmds = [{ group: 'all', action: 'out', cut: true }];
+  } else if (p0 === 'reset') {
+    run([{ group: 'all', action: 'out', cut: true }], source);
+    state.elements = freshElements();
+    state.look = { profile: profiles[config.defaultProfile] ? config.defaultProfile : 'normal', overrides: {} };
+    for (const t of Object.values(timers)) clearTimeout(t);
+    persist();
+    broadcast('sync', publicState());
+    addLog(source, { note: 'reset geral' });
+    return json(res, 200, { ok: true, state: publicState() });
+  } else if (p0 === 'group' && parts.length === 3) {
+    cmds = [{ ...common, group: parts[1], action: parts[2], data: splitParams(params) }];
+  } else if (p0 === 'all' && parts.length === 2) {
+    cmds = [{ ...common, group: 'all', action: parts[1], data: splitParams(params) }];
+  } else if (parts.length === 1 && ['in', 'out', 'toggle'].includes(p0)) {
+    if (!params.elements) throw new ApiError(400, 'informe "elements" (ex.: elements=title,headline)');
+    cmds = [{ ...common, elements: params.elements, action: p0, data: params.data || {} }];
+  } else if (parts.length === 2 && S.ELEMENTS.includes(p0)) {
+    cmds = [{ ...common, element: p0, action: parts[1], data: splitParams(params) }];
+  } else if (parts.length === 2 && !S.ELEMENTS.includes(p0) && !['group', 'all', 'profiles', 'presets', 'layout', 'status'].includes(p0)) {
+    throw new ApiError(404, `elemento inexistente: "${p0}". Use: ${S.ELEMENTS.join(', ')}`);
+  } else {
+    throw new ApiError(404, 'rota não encontrada. Veja GET /api/schema e o README.');
+  }
+
+  const executed = run(cmds, source);
+  return json(res, 200, { ok: true, executed, status: status() });
 }
 
 function serveStatic(req, res, url) {
@@ -358,10 +699,8 @@ function serveStatic(req, res, url) {
   if (!file.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end('forbidden'); }
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('não encontrado'); }
-    res.writeHead(200, {
-      'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
-      'Cache-Control': 'no-store', // edições no CSS aparecem ao recarregar o input no vMix
-    });
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file).pipe(res);
   });
 }
@@ -375,20 +714,20 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { ok: false, error: 'método não permitido' });
     return serveStatic(req, res, url);
   } catch (e) {
-    const status = e.status || 500;
-    if (status === 500) console.error(e);
-    if (!res.headersSent) json(res, status, { ok: false, error: e.message });
+    const code = e.status || 500;
+    if (code === 500) console.error(e);
+    if (!res.headersSent) json(res, code, { ok: false, error: e.message });
   }
 });
 
 server.listen(config.port, config.host, () => {
   const base = `http://localhost:${config.port}`;
   console.log('');
-  console.log('  RC HEADLINE — Playout GC');
+  console.log(`  RC HEADLINE — Playout GC v${S.VERSION}`);
   console.log('  ─────────────────────────────────────────────');
   console.log(`  Playout (vMix Browser Input): ${base}/playout.html`);
   console.log(`  Painel de controle:           ${base}/control.html`);
-  console.log(`  API:                          ${base}/api`);
-  console.log(`  Token: ${config.token ? 'ativado' : 'desativado'}`);
+  console.log(`  API:                          ${base}/api   (esquema: ${base}/api/schema)`);
+  console.log(`  Perfil ativo: ${state.look.profile} · Token: ${config.token ? 'ativado' : 'desativado'}`);
   console.log('');
 });

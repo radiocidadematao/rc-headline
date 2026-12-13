@@ -1,7 +1,7 @@
 /* ==========================================================================
-   RC HEADLINE — ESTRUTURA DO PLAYOUT
+   RC HEADLINE — ESTRUTURA DO PLAYOUT (v2)
    Layout e mecânica de animação. Para personalizar a aparência use o
-   theme.css; este arquivo normalmente não precisa ser alterado.
+   theme.css (ou a API /api/layout); este arquivo normalmente não muda.
    ========================================================================== */
 
 html, body {
@@ -27,6 +27,8 @@ html, body {
 .gc-el {
   position: absolute;
   visibility: hidden;
+  overflow: hidden;                   /* mascara slides/pushes na própria caixa */
+  transform: translate(var(--offset-x, 0px), var(--offset-y, 0px));
   color: var(--fg);
   font-family: var(--font);
   font-size: var(--size);
@@ -44,21 +46,21 @@ html, body {
   transform-origin: var(--origin, 50% 100%);
 }
 
-/* Mecânica de entrada/saída — os nomes das animações vêm do theme.css */
+/* Entrada / saída — os nomes das animações vêm do tema ou de effects.css */
 .gc-el[data-state="entering"] .gc-bar {
-  animation: var(--anim-bar-in) var(--bar-dur-in, var(--dur-in)) var(--ease-in) var(--bar-delay-in, 0ms) both;
+  animation: var(--anim-bar-in) var(--bar-dur-in, var(--dur-in)) var(--bar-ease-in, var(--ease-in)) var(--bar-delay-in, 0ms) both;
 }
 .gc-el[data-state="entering"] .gc-text {
-  animation: var(--anim-text-in) var(--text-dur-in, var(--dur-in)) var(--ease-in) var(--text-delay-in, 0ms) both;
+  animation: var(--anim-text-in) var(--text-dur-in, var(--dur-in)) var(--text-ease-in, var(--ease-in)) var(--text-delay-in, 0ms) both;
 }
 .gc-el[data-state="leaving"] .gc-text {
-  animation: var(--anim-text-out) var(--text-dur-out, var(--dur-out)) var(--ease-out) var(--text-delay-out, 0ms) both;
+  animation: var(--anim-text-out) var(--text-dur-out, var(--dur-out)) var(--text-ease-out, var(--ease-out)) var(--text-delay-out, 0ms) both;
 }
 .gc-el[data-state="leaving"] .gc-bar {
-  animation: var(--anim-bar-out) var(--bar-dur-out, var(--dur-out)) var(--ease-out) var(--bar-delay-out, 0ms) both;
+  animation: var(--anim-bar-out) var(--bar-dur-out, var(--dur-out)) var(--bar-ease-out, var(--ease-out)) var(--bar-delay-out, 0ms) both;
 }
 
-/* Troca de conteúdo com o elemento no ar (update) */
+/* Troca de conteúdo no ar (update) */
 .gc-swap { position: relative; }
 .gc-swap__ghost {
   position: absolute !important;
@@ -71,28 +73,13 @@ html, body {
 }
 
 /* ------------------------------------------------------------------- TAG */
-#gc-tag {
-  top: var(--top);
-  right: var(--right);
-  height: var(--height);
-  z-index: 40;
-}
-#gc-tag .gc-bar {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  padding: 0 var(--pad-x);
-}
+#gc-tag { top: var(--top); right: var(--right); height: var(--height); z-index: 40; }
+#gc-tag .gc-bar { height: 100%; display: flex; align-items: center; padding: 0 var(--pad-x); }
 
 /* ---------------------------------------------- TÍTULO e ENTREVISTADO */
-.gc-label {
-  left: var(--left);
-  bottom: var(--bottom);
-  height: var(--height);
-}
+.gc-label { left: var(--left); bottom: var(--bottom); height: var(--height); }
 #gc-title { z-index: 30; }
 #gc-name  { z-index: 31; }
-
 .gc-label .gc-duck { height: 100%; }
 .gc-label .gc-bar {
   position: relative;
@@ -101,123 +88,91 @@ html, body {
   transition: width var(--resize-dur) var(--ease-in);
 }
 .gc-label .gc-bar.no-resize-anim { transition: none; }
-.gc-label .gc-text,
-.gc-label__content { height: 100%; }
-.gc-label__content {
-  display: flex;
-  align-items: center;
-  padding: 0 var(--pad-x);
-  box-sizing: border-box;
-}
-.gc-fit {
-  display: inline-flex;
-  align-items: baseline;
-  transform-origin: 0 50%;
-  transform: scaleX(var(--fit-x, 1));
-}
-.gc-label__sub {
-  font-size: var(--sub-size);
-  font-weight: var(--sub-weight);
-  color: var(--sub-color);
-  margin-left: var(--sub-gap);
-}
-.gc-label__sub:empty,
-.gc-label__main:empty + .gc-label__sub { margin-left: 0; }
+.gc-label .gc-text, .gc-label__content { height: 100%; }
+.gc-label__content { display: flex; align-items: center; padding: 0 var(--pad-x); box-sizing: border-box; }
+.gc-fit { display: inline-flex; align-items: baseline; transform-origin: 0 50%; transform: scaleX(var(--fit-x, 1)); }
+.gc-label__sub { font-size: var(--sub-size); font-weight: var(--sub-weight); color: var(--sub-color); margin-left: var(--sub-gap); }
+.gc-label__sub:empty, .gc-label__main:empty + .gc-label__sub { margin-left: 0; }
 
-/* O título "abaixa" enquanto o entrevistado está no ar */
 #gc-title .gc-duck[data-duck="out"]    { animation: var(--anim-duck-out) var(--duck-dur) var(--ease-out) var(--duck-delay-out, 0ms) both; }
 #gc-title .gc-duck[data-duck="in"]     { animation: var(--anim-duck-in) var(--duck-dur) var(--ease-in) var(--duck-delay-in, 0ms) both; }
 #gc-title .gc-duck[data-duck="hidden"] { visibility: hidden; }
 
 /* -------------------------------------------------------------- HEADLINE */
-#gc-headline {
-  left: var(--left);
-  right: var(--right);
-  bottom: var(--bottom);
-  height: var(--height);
-  z-index: 20;
-}
+#gc-headline { left: var(--left); right: var(--right); bottom: var(--bottom); height: var(--height); z-index: 20; }
 #gc-headline .gc-bar,
 #gc-headline .gc-text,
 #gc-headline .gc-hl:not(.gc-hl--measure) { position: absolute; inset: 0; }
-
-.gc-hl {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--line-gap);
-  padding: 0 var(--pad-x);
-  box-sizing: border-box;
-}
+.gc-hl { display: flex; flex-direction: column; justify-content: center; gap: var(--line-gap); padding: 0 var(--pad-x); box-sizing: border-box; }
 .gc-hl__line { white-space: nowrap; line-height: 1; }
-.gc-hl__txt {
-  display: inline-block;
-  transform-origin: 0 50%;
-  transform: scale(var(--fit-x, 1), var(--scale-y, 1));
-}
+.gc-hl__txt { display: inline-block; transform-origin: 0 50%; transform: scale(var(--fit-x, 1), var(--scale-y, 1)); }
 .gc-hl[data-lines="1"] .gc-hl__line {
   font-size: var(--single-size);
   font-weight: var(--single-weight);
   --scale-y: var(--single-scale-y);
-  translate: 0 var(--single-offset-y);
+  transform: translateY(var(--single-offset-y));
 }
 .gc-hl[data-lines="2"] .l1 { font-size: var(--l1-size); font-weight: var(--l1-weight); color: var(--l1-color); }
 .gc-hl[data-lines="2"] .l2 { font-size: var(--l2-size); font-weight: var(--l2-weight); color: var(--l2-color); }
 .gc-hl[data-lines="2"][data-split="auto"] .l2 { font-weight: var(--auto-l2-weight); }
-
-.gc-hl--measure {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: max-content;
-  visibility: hidden;
-  pointer-events: none;
-}
+.gc-hl--measure { position: absolute; left: 0; top: 0; width: max-content; visibility: hidden; pointer-events: none; }
 
 /* ---------------------------------------------------------------- TICKER */
-#gc-ticker {
-  left: var(--left);
-  right: var(--right);
-  bottom: var(--bottom);
-  height: var(--height);
-  z-index: 10;
-}
-#gc-ticker .gc-bar,
-#gc-ticker .gc-ticker__viewport { position: absolute; inset: 0; }
+#gc-ticker { left: var(--left); right: var(--right); bottom: var(--bottom); height: var(--height); z-index: 10; }
+#gc-ticker .gc-bar, #gc-ticker .gc-ticker__viewport { position: absolute; inset: 0; }
 #gc-ticker .gc-ticker__viewport { overflow: hidden; }
 .gc-ticker__strip {
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
+  position: absolute; left: 0; top: 0; height: 100%;
+  display: flex; align-items: center; white-space: nowrap;
   will-change: transform;
-  translate: 0 var(--offset-y);
+  top: var(--text-offset-y, 0px);
 }
-.gc-ticker__sep {
-  color: var(--sep-color);
-  font-weight: var(--sep-weight);
-  margin: 0 var(--sep-gap);
-}
+.gc-ticker__sep { color: var(--sep-color); font-weight: var(--sep-weight); margin: 0 var(--sep-gap); }
 
 /* --------------------------------------------------------------- RELÓGIO */
-#gc-clock {
-  left: var(--left);
-  bottom: var(--bottom);
-  height: var(--height);
-  width: var(--width);
-  z-index: 11;
-}
-#gc-clock .gc-bar {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+#gc-clock { left: var(--left); bottom: var(--bottom); height: var(--height); width: var(--width); z-index: 11; }
+#gc-clock .gc-bar { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .gc-clock__time { font-variant-numeric: tabular-nums; }
+
+/* --------------------------------------------------------------- AO VIVO */
+#gc-live { top: var(--top); left: var(--left); height: var(--height); z-index: 35; }
+#gc-live .gc-bar { height: 100%; }
+#gc-live .gc-text, .gc-live__content { height: 100%; }
+.gc-live__content { display: flex; align-items: stretch; }
+.gc-live__content > span { display: flex; align-items: center; padding: 0 var(--pad-x); }
+.gc-live__label { background: var(--label-bg); color: var(--label-fg); gap: 10px; }
+.gc-live__dot {
+  width: 0.42em; height: 0.42em; border-radius: 50%;
+  background: var(--dot-color);
+  animation: gc-blink 1s steps(2, jump-none) infinite;
+}
+.gc-live__info { gap: 12px; }
+.gc-live__detail { font-size: var(--sub-size); font-weight: var(--sub-weight); }
+.gc-live__time { background: var(--time-bg); font-variant-numeric: tabular-nums; font-weight: 600; }
+#gc-live[data-dot="0"] .gc-live__dot,
+#gc-live.is-kind-gravado .gc-live__dot,
+#gc-live.is-kind-reprise .gc-live__dot,
+#gc-live.is-kind-arquivo .gc-live__dot { display: none; }
+#gc-live [hidden] { display: none !important; }
+
+/* --------------------------------------------------------------- CRÉDITO */
+#gc-credit { right: var(--right); bottom: var(--bottom); height: var(--height); z-index: 25; }
+#gc-credit .gc-bar { height: 100%; }
+#gc-credit .gc-text, .gc-credit__content { height: 100%; }
+.gc-credit__content { display: flex; align-items: center; padding: 0 var(--pad-x); gap: 0.35em; }
+.gc-credit__prefix { font-weight: var(--prefix-weight); }
+.gc-credit__prefix:empty { display: none; }
+
+/* -------------------------------------------------------------- CONTAGEM */
+#gc-countdown { top: var(--top); right: var(--right); height: var(--height); z-index: 39; }
+#gc-countdown .gc-bar { height: 100%; }
+#gc-countdown .gc-text, .gc-countdown__content { height: 100%; }
+.gc-countdown__content { display: flex; align-items: stretch; }
+.gc-countdown__content > span { display: flex; align-items: center; padding: 0 var(--pad-x); }
+.gc-countdown__label { background: var(--label-bg); color: var(--label-fg); font-size: var(--label-size); }
+.gc-countdown__label:empty { display: none; }
+.gc-countdown__value { font-variant-numeric: tabular-nums; min-width: 3.4em; justify-content: center; }
+#gc-countdown[data-ended="1"] .gc-countdown__value { animation: gc-pulse 0.8s ease-in-out infinite; }
 
 /* -------------------------------------------- Pré-visualização / ajuda */
 body[data-bg="checker"] {
@@ -231,15 +186,18 @@ body[data-bg="checker"] {
 html.is-fit, html.is-fit body { width: 100vw; height: 100vh; }
 
 .gc-guides { position: absolute; inset: 0; pointer-events: none; z-index: 100; }
-.gc-guides > div { position: absolute; border: 1px solid rgba(255, 255, 255, 0.35); }
-.gc-guides .g-action { inset: 27px 48px; }
-.gc-guides .g-title  { top: var(--safe-top); bottom: 61px; left: var(--safe-left); right: var(--safe-right); border-color: rgba(255,255,255,0.25); }
-.gc-guides .g-cross  { left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 0;
-  background: linear-gradient(rgba(255,255,255,.4), rgba(255,255,255,.4)) center/1px 100% no-repeat,
-              linear-gradient(rgba(255,255,255,.4), rgba(255,255,255,.4)) center/100% 1px no-repeat; }
+.gc-guides > div { position: absolute; border: 1px solid rgba(255, 255, 255, 0.4); }
+.gc-guides .g-action { inset: 3.5% 3.5%; border-style: dashed; border-color: rgba(255,255,255,0.25); }
+.gc-guides .g-title  { top: var(--safe-top); bottom: var(--safe-bottom); left: var(--safe-left); right: var(--safe-right); }
+.gc-guides .g-cross  {
+  left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 0;
+  background: linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,.45)) center/1px 100% no-repeat,
+              linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,.45)) center/100% 1px no-repeat;
+}
+.gc-guides .g-label { border: 0; font: 600 12px/1 system-ui, sans-serif; color: rgba(255,255,255,.6); }
 
 .gc-status {
-  position: absolute; left: 12px; top: 12px; z-index: 101;
+  position: absolute; left: 12px; bottom: 12px; z-index: 101;
   font: 600 14px/1 system-ui, sans-serif; color: #fff; padding: 6px 10px; border-radius: 4px;
   background: rgba(0, 0, 0, 0.6);
 }

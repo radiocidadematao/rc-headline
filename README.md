@@ -1,4 +1,4 @@
-# RC Headline — Playout de GC para vMix (v2)
+# RC Headline — Playout de GC para vMix (v2.1)
 
 Playout em HTML5 (fundo transparente, 1920×1080) com API de controle própria,
 pensada para ser usada por um controlador externo (ex.: programa Windows em
@@ -18,6 +18,7 @@ animadas, e podem ser disparados individualmente, em grupo ou por presets.
 | `live`      | Participação externa: AO VIVO / POR TELEFONE / VIDEOCHAMADA… + local, repórter e hora local | |
 | `credit`    | Crédito de imagens ("IMAGENS: CINEGRAFISTA AMADOR")        |                         |
 | `countdown` | Contagem regressiva, progressiva ou até um horário         | `start`, `pause`, `reset` |
+| `logo`      | Logo do programa ("bug" apoiado sobre a faixa); campo `src` = `img/arquivo.png` ou URL |  |
 
 Ações válidas para todos: `in`, `out`, `toggle`, `update`.
 
@@ -31,6 +32,7 @@ Requisito: **Node.js 18+** (sem dependências). `node server.js` — no Windows,
 |----------------------------------------|--------------------------------------------|
 | `http://IP:8088/playout.html`          | Browser Input do vMix (1920×1080)          |
 | `http://IP:8088/control.html`          | Painel de controle e editor de layout      |
+| `http://IP:8088/producao.html`         | **Produção**: espelho de manchetes e GCs de convidados para operação ao vivo |
 | `http://IP:8088/api/schema`            | Descrição completa da API (para o C++)     |
 
 `config.json`: porta, token, grupos, perfil inicial e valores padrão.
@@ -91,13 +93,44 @@ Troca de texto (`effectSwap`): `up` `down` `left` `fade` `cut`.
 | `acidente`       | Acidentes e tragédias: tons neutros, tudo em fade, nada pisca |
 | `comercial`      | Temática / informe publicitário: paleta de marca, tag "INFORME PUBLICITÁRIO" |
 | `esporte`        | Exemplo de tema temático                                   |
+| `avozdacidade`   | **A Voz da Cidade**: azul profundo, moldura dourada, títulos vermelhos, fonte itálica pesada, pontas inclinadas e logo sobre a faixa |
+| `avozdacidade-urgente` | A Voz da Cidade — urgente: faixa vermelha com moldura dourada, tag URGENTE pulsando, entradas rápidas |
+| `avozdacidade-dark` | A Voz da Cidade — dark, para notícias fatais/policiais: grafite, moldura cinza, logo em preto e branco, sem pulsos, transições lentas |
+
+Os três perfis d'A Voz da Cidade compartilham as regras visuais de
+`profiles.css` (seletor `html[data-profile^="avozdacidade"]`); as cores ficam
+nas variáveis dos perfis. A logo está em `public/img/a-voz-da-cidade.png`.
+Presets prontos: `avc-abertura`, `avc-urgente`, `avc-dark`.
 
 Um perfil tem `vars` (variáveis CSS por escopo: `global` ou um elemento) e
 `data` (padrões por elemento: textos de tag, efeitos, variantes, velocidade do
 ticker…). Aplicar um perfil não tira nada do ar: o que está no ar muda de cor e
 de texto na hora.
 
-## 6. Regras de comportamento
+## 6. Produção (producao.html)
+
+Interface compacta para operar o programa ao vivo. Tudo fica salvo no servidor
+(`productions.json`) e sincronizado entre todas as telas abertas.
+
+- **Produções**: um espelho por programa/dia. Crie, renomeie, defina o perfil
+  padrão (vira atalhos PADRÃO / URGENTE / DARK no topo), duplique para o dia
+  seguinte e exclua.
+- **Espelho**: manchetes (título + manchete, com opção de tag URGENTE), ao vivo,
+  crédito, título, tag, ticker e contagem. Rótulo interno e notas da produção
+  (não vão ao ar). Arraste para reordenar. O próximo item fica marcado
+  **PRÓXIMO**; `Espaço` ou "▶▶ PRÓXIMO" o coloca no ar.
+- **Convidados (GCs)**: cadastro rápido (nome, função, tempo em tela + Enter).
+  Os 9 primeiros disparam pelas teclas `1`–`9` (aperte de novo para tirar).
+- **ON AIR**: o selo vermelho aparece ao lado de cada item que está no ar,
+  calculado a partir do estado real — vale também para disparos feitos pelo
+  painel, pela API ou pelo controlador C++.
+- **Fixos**: logo, ticker + relógio, relógio, tag; e botões para tirar
+  rapidamente manchete, GC, ao vivo, crédito e contagem. "LIMPAR TUDO"
+  (`Shift+Esc`) tira tudo instantaneamente.
+- Teclado: `↑↓` seleciona, `←→` troca entre espelho e convidados, `Enter` põe
+  no ar, `Esc` tira, `E` edita, `Del` exclui, `N` novo convidado, `Ctrl+S` salva.
+
+## 6.1 Regras de comportamento
 
 - **Headline**: `|` força a 2ª linha. Sem `|`, mede o texto: cabe em uma linha →
   linha única com escala vertical maior; não cabe → quebra automática.
@@ -223,6 +256,28 @@ Campos por elemento (tipos completos em `/api/schema`):
 Escopos: `global`, `tag`, `title`, `name`, `headline`, `ticker`, `clock`,
 `live`, `credit`, `countdown`.
 
+### 7.4b Produções
+
+| Rota | Descrição |
+|------|-----------|
+| `GET /api/productions` | Lista de produções |
+| `GET /api/productions/{id}` | Produção completa; cada item e convidado vem com `onAir` e `summary` |
+| `POST /api/productions/{id}` | Cria/atualiza: `name`, `notes`, `profile`; com `items`/`guests` importa listas completas |
+| `/api/productions/{id}/duplicate` | `{"newId":"...","name":"..."}` |
+| `/api/productions/{id}/delete` | Exclui a produção |
+| `/api/productions/{id}/next` | Coloca no ar o item seguinte ao último disparado |
+| `POST /api/productions/{id}/items` | Adiciona: `{"kind":"manchete","label":"VT 1","data":{"title":"...","headline":"...","urgent":false},"position":3}` |
+| `POST /api/productions/{id}/items/{itemId}` | Atualiza (campos parciais; `data` é mesclado) |
+| `/api/productions/{id}/items/{itemId}/take` · `out` · `toggle` | Dispara / tira / alterna |
+| `/api/productions/{id}/items/{itemId}/move` | `{"to":0}` |
+| `/api/productions/{id}/items/{itemId}/delete` | Exclui |
+| `POST /api/productions/{id}/items/order` | `{"order":["it-...","it-..."]}` |
+| `/api/productions/{id}/guests...` | Mesmas rotas para convidados: `{"name","role","duration"}` |
+
+Tipos de item (`kind`): `manchete`, `live`, `credit`, `title`, `tag`, `ticker`,
+`countdown` — campos completos em `GET /api/schema` → `production.kinds`.
+O SSE envia o evento `production` (`{"id"}`) a cada mudança.
+
 ### 7.5 Token
 
 Com `"token"` no `config.json` (ou `GC_TOKEN`), **comandos** exigem
@@ -285,12 +340,16 @@ GC.state();
 server.js          servidor HTTP + API + SSE (sem dependências)
 config.json        porta, token, grupos, perfil inicial, padrões
 profiles.json      perfis de exibição
+productions.json   produções (espelhos e convidados)
 presets.json       presets (sequências de comandos)
 public/
   playout.html     página do Browser Input
   control.html     painel de controle e editor de layout
+  producao.html    produção: espelho, convidados e ON AIR
+  img/             logos (a-voz-da-cidade.png)
   css/             theme · effects · animations · profiles · fonts · playout
   js/gc-schema.js  esquema compartilhado (servidor, playout, painel, /api/schema)
   js/gc-playout.js motor dos elementos
+  js/gc-production.js tipos de item, disparo e ON AIR (servidor e página)
   fonts/           Inter (padrão, licença OFL)
 ```

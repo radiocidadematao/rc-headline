@@ -11,15 +11,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '2.0.0';
+  const VERSION = '2.1.0';
 
   /* ------------------------------------------------------------ Elementos */
-  const ELEMENTS = ['tag', 'title', 'name', 'headline', 'ticker', 'clock', 'live', 'credit', 'countdown'];
+  const ELEMENTS = ['tag', 'title', 'name', 'headline', 'ticker', 'clock', 'live', 'credit', 'countdown', 'logo'];
 
   const ELEMENT_LABELS = {
     tag: 'Tag (URGENTE)', title: 'Título', name: 'Entrevistado', headline: 'Headline',
     ticker: 'Ticker', clock: 'Relógio', live: 'Participação ao vivo', credit: 'Crédito de imagens',
-    countdown: 'Contagem',
+    countdown: 'Contagem', logo: 'Logo do programa',
   };
 
   /** Ações válidas para qualquer elemento. */
@@ -126,6 +126,10 @@
       { key: 'prefix', type: 'string', label: 'Prefixo', max: 60, default: 'IMAGENS' },
       { key: 'text',   type: 'string', label: 'Crédito', max: 200 },
     ],
+    logo: [
+      { key: 'src', type: 'path', label: 'Imagem (img/arquivo.png ou URL)', max: 300 },
+      { key: 'alt', type: 'string', label: 'Descrição', max: 120 },
+    ],
     countdown: [
       { key: 'label',     type: 'string', label: 'Rótulo', max: 80, default: 'AO VIVO EM' },
       { key: 'mode',      type: 'enum',   label: 'Modo', options: ['down', 'up', 'target'], default: 'down' },
@@ -159,6 +163,7 @@
     v('--weight', 'Peso do texto', 'weight'),
     v('--tracking', 'Espaçamento entre letras', 'number', { unit: 'em', min: -0.1, max: 0.5, step: 0.005 }),
     v('--transform', 'Caixa do texto', 'enum', { options: ['uppercase', 'none', 'capitalize', 'lowercase'] }),
+    v('--font-style', 'Estilo da fonte', 'enum', { options: ['normal', 'italic'] }),
   ];
   const labelVars = () => [
     v('--pad-x', 'Margem interna', 'px', PX(0, 80)),
@@ -258,6 +263,13 @@
       v('--pad-x', 'Margem interna', 'px', PX(0, 80)),
       v('--prefix-weight', 'Peso do prefixo', 'weight'),
     ] }],
+    logo: [{ group: 'Logo do programa', vars: [
+      v('--offset-x', 'Deslocamento horizontal', 'px', PX(-1920, 1920)),
+      v('--offset-y', 'Deslocamento vertical', 'px', PX(-1080, 1080)),
+      v('--height', 'Altura', 'px', PX(10, 600)),
+      v('--opacity', 'Opacidade', 'number', { min: 0, max: 1, step: 0.01 }),
+      v('--logo-filter', 'Filtro (CSS)', 'text'),
+    ] }],
     countdown: [{ group: 'Contagem', vars: [...commonVars(),
       v('--height', 'Altura', 'px', PX(14, 200)),
       v('--pad-x', 'Margem interna', 'px', PX(0, 80)),
@@ -273,7 +285,7 @@
     lowerthird: ['headline', 'title', 'name'],
     tickerbar: ['ticker', 'clock'],
     field: ['live', 'credit'],
-    all: ['ticker', 'clock', 'headline', 'title', 'name', 'tag', 'live', 'credit', 'countdown'],
+    all: ['ticker', 'clock', 'headline', 'title', 'name', 'tag', 'live', 'credit', 'countdown', 'logo'],
   };
 
   /* ------------------------------------------------------- Normalização */
@@ -327,6 +339,15 @@
     if (!Array.isArray(x)) x = [x];
     return x.map((s) => String(s).trim()).filter(Boolean).slice(0, 300).map((s) => s.slice(0, 1000));
   }
+  /** Caminho de imagem: relativo a /public (sem "..") ou URL http(s). */
+  function toPath(x) {
+    const s = toStr(x, 300).trim();
+    if (!s) return '';
+    if (/^https?:\/\/[^\s"'<>()]+$/i.test(s)) return s;
+    if (/^\/?[a-z0-9_][a-z0-9_\-./ ]*\.(png|jpe?g|webp|svg|gif)$/i.test(s) && !s.includes('..')) return s.replace(/^\//, '');
+    return undefined;
+  }
+
   function isValidTimezone(tz) {
     if (!tz) return true;
     try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch (e) { return false; }
@@ -368,6 +389,7 @@
       case 'list': return toItems(x);
       case 'tz': { const s = toStr(x, 64).trim(); return isValidTimezone(s) ? s : undefined; }
       case 'object': return toStyle(x);
+      case 'path': return toPath(x);
       default: return undefined;
     }
   }
@@ -412,6 +434,7 @@
       case 'ticker': return Array.isArray(data.items) && data.items.length > 0;
       case 'live': return !!(data.location || data.detail || data.label || data.kind);
       case 'credit': return !!data.text;
+      case 'logo': return !!data.src;
       default: return true;
     }
   }
@@ -558,6 +581,7 @@
       case 'live': return j(liveLabel(d), d.location, d.detail);
       case 'credit': return [d.prefix, d.text].filter(Boolean).join(': ');
       case 'countdown': return j(d.label, countdownValue(d, now || Date.now()).text);
+      case 'logo': return d.src || '';
       default: return '';
     }
   }

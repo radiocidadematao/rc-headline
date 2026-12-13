@@ -1,0 +1,285 @@
+{
+  "a-voz-da-cidade": {
+    "id": "a-voz-da-cidade",
+    "name": "A Voz da Cidade — Exemplo",
+    "notes": "Espelho de exemplo. Duplique para o programa do dia.",
+    "profile": "avozdacidade",
+    "items": [
+      {
+        "id": "it-pums4wf",
+        "kind": "manchete",
+        "label": "Abertura",
+        "notes": "",
+        "data": {
+          "title": "Cidade",
+          "sub": "",
+          "headline": "Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março",
+          "mode": "auto",
+          "urgent": false
+        }
+      },
+      {
+        "id": "it-ryaamx7",
+        "kind": "manchete",
+        "label": "VT 1 — Incêndio",
+        "notes": "",
+        "data": {
+          "title": "Urgente",
+          "sub": "",
+          "headline": "Incêndio atinge depósito no bairro Industrial | Bombeiros controlam as chamas",
+          "mode": "auto",
+          "urgent": true
+        }
+      },
+      {
+        "id": "it-rtsgoqm",
+        "kind": "live",
+        "label": "Link — Ana Lima",
+        "notes": "",
+        "data": {
+          "kind": "aovivo",
+          "label": "",
+          "location": "Praça da Matriz",
+          "detail": "Repórter Ana Lima",
+          "showTime": true,
+          "timezone": ""
+        }
+      },
+      {
+        "id": "it-na6r4s6",
+        "kind": "manchete",
+        "label": "VT 2 — Saúde",
+        "notes": "",
+        "data": {
+          "title": "Saúde",
+          "sub": "",
+          "headline": "Campanha de vacinação é ampliada para todas as idades",
+          "mode": "auto",
+          "urgent": false
+        }
+      },
+      {
+        "id": "it-xkjjvfu",
+        "kind": "credit",
+        "label": "Imagens do incêndio",
+        "notes": "",
+        "data": {
+          "prefix": "Imagens",
+          "text": "Cinegrafista amador"
+        }
+      },
+      {
+        "id": "it-9c2jg8o",
+        "kind": "manchete",
+        "label": "Entrevista — trânsito",
+        "notes": "",
+        "data": {
+          "title": "Trânsito",
+          "sub": "Ao vivo",
+          "headline": "Moradores cobram semáforo no cruzamento da Rua 7 | Prefeitura promete estudo",
+          "mode": "auto",
+          "urgent": false
+        }
+      },
+      {
+        "id": "it-2gc79xb",
+        "kind": "countdown",
+        "label": "Volta do intervalo",
+        "notes": "",
+        "data": {
+          "label": "Voltamos em",
+          "mode": "down",
+          "duration": 120,
+          "target": "",
+          "endText": "",
+          "endAction": "hide"
+        }
+      },
+      {
+        "id": "it-msglvoc",
+        "kind": "ticker",
+        "label": "Ticker do dia",
+        "notes": "",
+        "data": {
+          "items": [
+            "Feira do produtor neste sábado na Praça da Matriz",
+            "Inscrições abertas para cursos gratuitos no Centro Cultural",
+            "Previsão: calor de 33 graus e chuva no fim da tarde"
+          ],
+          "speed": 150
+        }
+      }
+    ],
+    "guests": [
+      {
+        "id": "gc-pfbrd50",
+        "kind": "gc",
+        "notes": "",
+        "name": "Carla Abu Câmbio",
+        "role": "Apresentadora",
+        "duration": 8
+      },
+      {
+        "id": "gc-uohz8ks",
+        "kind": "gc",
+        "notes": "",
+        "name": "João Mendes",
+        "role": "Secretário de Obras",
+        "duration": 8
+      },
+      {
+        "id": "gc-a40i4dm",
+        "kind": "gc",
+        "notes": "",
+        "name": "Dra. Marta Silva",
+        "role": "Secretária de Saúde",
+        "duration": 8
+      },
+      {
+        "id": "gc-xi7hfsf",
+        "kind": "gc",
+        "notes": "",
+        "name": "Cap. Ricardo Alves",
+        "role": "Corpo de Bombeiros",
+        "duration": 8
+      },
+      {
+        "id": "gc-tdk6czp",
+        "kind": "gc",
+        "notes": "",
+        "name": "Seu Antônio",
+        "role": "Morador do bairro Industrial",
+        "duration": 6
+      }
+    ],
+    "lastTaken": "it-msglvoc",
+    "updatedAt": 1796919336638
+  },
+  "a-voz-da-cidade-teste1": {
+    "id": "a-voz-da-cidade-teste1",
+    "name": "A Voz da Cidade - Teste1",
+    "notes": "",
+    "profile": "avozdacidade",
+    "items": [
+      {
+        "id": "it-gy51exc",
+        "kind": "ticker",
+        "label": "Ticker Geral",
+        "notes": "",
+        "data": {
+          "items": [
+            "Nos siga nas redes sociais: @tvcidadematao",
+            "Participe da promoção: MINHA CASA ILUMINADA - Envie a foto da sua casa para nosso WhatsApp (16) 99767-1065 e concorra a prêmios"
+          ],
+          "speed": 150
+        }
+      },
+      {
+        "id": "it-06jje6d",
+        "kind": "manchete",
+        "label": "POLICIA 1",
+        "notes": "Operação da policia de hoje",
+        "data": {
+          "title": "OPERAÇÃO DA POLÍCIA CIVIL",
+          "sub": "EM MATÃO",
+          "headline": "POLÍCIA CIVIL REALIZA OPERAÇÃO CONTRA TRÁFICO DE DROGAS|5 PESSOAS FORAM DETIDAS",
+          "mode": "auto",
+          "urgent": false
+        }
+      },
+      {
+        "id": "it-tc87ld6",
+        "kind": "manchete",
+        "label": "DOBRADA",
+        "notes": "",
+        "data": {
+          "title": "TENSÃO",
+          "sub": "Em Dobrada",
+          "headline": "MORADORES DE DOBRADA RECEBEM ORDEM",
+          "mode": "auto",
+          "urgent": false
+        }
+      },
+      {
+        "id": "it-7sbkbyv",
+        "kind": "credit",
+        "label": "VT 3 - Incêndio",
+        "notes": "imagens que o maury mandou",
+        "data": {
+          "prefix": "IMAGENS",
+          "text": "Matão Urgente"
+        }
+      },
+      {
+        "id": "it-g0w8in6",
+        "kind": "live",
+        "label": "Externo - Ao vivo",
+        "notes": "",
+        "data": {
+          "kind": "aovivo",
+          "label": "",
+          "location": "",
+          "detail": "Deyvi Souza",
+          "showTime": false,
+          "timezone": ""
+        }
+      },
+      {
+        "id": "it-ihqbver",
+        "kind": "tag",
+        "label": "Exclusivo",
+        "notes": "",
+        "data": {
+          "text": "EXCLUSIVO",
+          "variant": "exclusivo"
+        }
+      },
+      {
+        "id": "it-e3zx9sv",
+        "kind": "manchete",
+        "label": "torre mortos",
+        "notes": "",
+        "data": {
+          "title": "6 TRABALHADORES MORRERAM APÓS TORRE CAIR",
+          "sub": "",
+          "headline": "Eles estavam a uma altura entre 30 e 35 metros quando a estrutura da torre caiu.",
+          "mode": "auto",
+          "urgent": false
+        }
+      },
+      {
+        "id": "it-0ezc10k",
+        "kind": "manchete",
+        "label": "GCM",
+        "notes": "",
+        "data": {
+          "title": "GCM",
+          "sub": "Em Acão",
+          "headline": "GCM encontra veículo furtado em Araraquara",
+          "mode": "auto",
+          "urgent": false
+        }
+      }
+    ],
+    "guests": [
+      {
+        "id": "gc-yyfjzj4",
+        "kind": "gc",
+        "notes": "",
+        "name": "Deyvi Souza",
+        "role": "Repórter",
+        "duration": 2
+      },
+      {
+        "id": "gc-guu3tn5",
+        "kind": "gc",
+        "notes": "",
+        "name": "CARLA KAMEL",
+        "role": "Apresentadora",
+        "duration": 2
+      }
+    ],
+    "lastTaken": "it-06jje6d",
+    "updatedAt": 1796922893165
+  }
+}

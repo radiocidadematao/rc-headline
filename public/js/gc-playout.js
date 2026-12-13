@@ -459,6 +459,18 @@
     tickFast() { this.renderValue(); }
   }
 
+  /* =============================================================== LOGO */
+  class Logo extends GCElement {
+    constructor() { super('logo'); this.img = this.el.querySelector('.gc-logo__img'); }
+    render() {
+      const src = this.data.src || '';
+      if (src) { if (this.img.getAttribute('src') !== src) this.img.setAttribute('src', src); this.img.hidden = false; }
+      else { this.img.removeAttribute('src'); this.img.hidden = true; }
+      this.img.alt = this.data.alt || '';
+    }
+    async update(patch) { this.setData(patch); this.render(); }
+  }
+
   /* ========================================================= Controlador */
   const listeners = {};
   const pendingTimers = {};
@@ -634,6 +646,7 @@
   GC.elements.name = new Name();
   GC.elements.live = new Live();
   GC.elements.countdown = new Countdown();
+  GC.elements.logo = new Logo();
   GC.elements.tag = new Tag();
 
   // relógios internos

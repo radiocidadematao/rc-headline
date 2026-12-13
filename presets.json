@@ -69,5 +69,55 @@
         "delay": 1500
       }
     ]
+  },
+  "avc-abertura": {
+    "name": "A Voz da Cidade — abertura",
+    "description": "Aplica o perfil do programa e coloca logo, ticker e lower third no ar.",
+    "commands": [
+      {
+        "profile": "avozdacidade"
+      },
+      {
+        "group": "tickerbar",
+        "action": "in"
+      },
+      {
+        "element": "logo",
+        "action": "in",
+        "delay": 300
+      },
+      {
+        "group": "lowerthird",
+        "action": "in",
+        "delay": 500
+      }
+    ]
+  },
+  "avc-urgente": {
+    "name": "A Voz da Cidade — urgente",
+    "description": "Muda para a variação urgente e mostra a tag.",
+    "commands": [
+      {
+        "profile": "avozdacidade-urgente"
+      },
+      {
+        "element": "tag",
+        "action": "in"
+      }
+    ]
+  },
+  "avc-dark": {
+    "name": "A Voz da Cidade — dark",
+    "description": "Muda para a versão sóbria (fatais/policiais) e tira a tag.",
+    "commands": [
+      {
+        "element": "tag",
+        "action": "out"
+      },
+      {
+        "profile": "avozdacidade-dark",
+        "delay": 300
+      }
+    ]
   }
 }

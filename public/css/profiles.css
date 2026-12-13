@@ -16,3 +16,40 @@ html[data-profile="acidente"] .gc-live__dot { animation: none !important; }
 html[data-profile="comercial"] #gc-headline .gc-bar,
 html[data-profile="comercial"] .gc-label .gc-bar,
 html[data-profile="comercial"] #gc-tag .gc-bar { border-radius: 4px; }
+
+/* ==========================================================================
+   A VOZ DA CIDADE — avozdacidade, avozdacidade-urgente, avozdacidade-dark
+   Moldura dourada (--avc-frame), pontas inclinadas como a logo e sombra
+   de texto. As cores ficam nas variáveis dos perfis (profiles.json).
+   ========================================================================== */
+html[data-profile^="avozdacidade"] #gc-headline .gc-bar {
+  background:
+    var(--avc-frame) top / 100% var(--avc-frame-w, 5px) no-repeat,
+    var(--avc-frame) bottom / 100% var(--avc-frame-w, 5px) no-repeat,
+    var(--bg);
+}
+html[data-profile^="avozdacidade"] #gc-headline { clip-path: polygon(0 0, 100% 0, calc(100% - 44px) 100%, 0 100%); }
+
+html[data-profile^="avozdacidade"] .gc-label { clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%); }
+html[data-profile^="avozdacidade"] .gc-label__content { padding-right: calc(var(--pad-x) + 12px); }
+
+html[data-profile^="avozdacidade"] #gc-ticker .gc-bar {
+  background: var(--avc-frame) top / 100% 3px no-repeat, var(--bg);
+}
+html[data-profile^="avozdacidade"] #gc-clock { clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
+
+html[data-profile^="avozdacidade"] #gc-tag { clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+html[data-profile^="avozdacidade"] .gc-live__label { clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding-right: calc(var(--pad-x) + 8px) !important; }
+
+html[data-profile^="avozdacidade"] #gc-headline,
+html[data-profile^="avozdacidade"] #gc-title,
+html[data-profile^="avozdacidade"] #gc-clock,
+html[data-profile^="avozdacidade"] #gc-live { text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+html[data-profile^="avozdacidade"] #gc-logo .gc-logo__img { filter: var(--logo-filter, none) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
+
+/* Dark (fatais/policiais): sem sombras, sem pulsos */
+html[data-profile="avozdacidade-dark"] .gc-el { text-shadow: none !important; }
+html[data-profile="avozdacidade-dark"] #gc-tag[data-state="in"] .gc-bar,
+html[data-profile="avozdacidade-dark"] .gc-live__dot { animation: none !important; }
+/* texto não entra na ponta inclinada da faixa */
+html[data-profile^="avozdacidade"] #gc-headline .gc-hl { padding-right: calc(var(--pad-x) + 34px); }

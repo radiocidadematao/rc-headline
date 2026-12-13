@@ -15,6 +15,9 @@
       "headline": {
         "effectIn": "",
         "effectOut": ""
+      },
+      "logo": {
+        "src": ""
       }
     }
   },
@@ -56,6 +59,9 @@
       "headline": {
         "effectIn": "stretch",
         "effectOut": "wipe"
+      },
+      "logo": {
+        "src": ""
       }
     }
   },
@@ -104,6 +110,9 @@
         "speed": 120,
         "effectIn": "fade",
         "effectOut": "fade"
+      },
+      "logo": {
+        "src": ""
       }
     }
   },
@@ -150,6 +159,9 @@
       "headline": {
         "effectIn": "push",
         "effectOut": "push"
+      },
+      "logo": {
+        "src": ""
       }
     }
   },
@@ -192,6 +204,305 @@
       "headline": {
         "effectIn": "skew",
         "effectOut": "skew"
+      },
+      "logo": {
+        "src": ""
+      }
+    }
+  },
+  "avozdacidade": {
+    "name": "A Voz da Cidade",
+    "description": "Identidade do programa: azul profundo, moldura dourada, títulos em vermelho, fonte itálica pesada e logo sobre a faixa.",
+    "vars": {
+      "global": {
+        "--c-text": "#FFFFFF",
+        "--c-title": "#D5041A",
+        "--c-name": "linear-gradient(90deg, #F5A800 0%, #FFE14D 45%, #F5B400 100%)",
+        "--c-headline": "#0A0B7F",
+        "--c-ticker": "#06065A",
+        "--c-clock": "#D5041A",
+        "--c-tag": "linear-gradient(90deg, #F5A800 0%, #FFE14D 45%, #F5B400 100%)",
+        "--c-live": "#D5041A",
+        "--c-live-info": "#0A0B7F",
+        "--c-credit": "rgba(6, 6, 60, 0.85)",
+        "--c-countdown": "#06065A",
+        "--avc-frame": "linear-gradient(90deg, #F2A100 0%, #FFE34D 22%, #F5B400 40%, #FFF07A 58%, #F2A100 80%, #F7C81E 100%)",
+        "--avc-frame-w": "5px"
+      },
+      "headline": {
+        "--font-style": "italic",
+        "--single-weight": "900",
+        "--l1-weight": "900",
+        "--single-scale-y": "1.22",
+        "--pad-x": "26px",
+        "--l2-weight": "500"
+      },
+      "title": {
+        "--font-style": "italic",
+        "--weight": "900",
+        "--sub-weight": "600",
+        "--max-width": "calc(1920px - var(--safe-left) - var(--safe-right) - 440px)"
+      },
+      "name": {
+        "--font-style": "italic",
+        "--weight": "900",
+        "--sub-weight": "600",
+        "--fg": "#0A0B7F",
+        "--max-width": "calc(1920px - var(--safe-left) - var(--safe-right) - 440px)"
+      },
+      "tag": {
+        "--font-style": "italic",
+        "--weight": "900",
+        "--fg": "#0A0B7F",
+        "--pad-x": "16px"
+      },
+      "clock": {
+        "--font-style": "italic",
+        "--weight": "800"
+      },
+      "live": {
+        "--font-style": "italic"
+      },
+      "credit": {
+        "--bottom": "calc(var(--row-title) + 100px)"
+      },
+      "countdown": {
+        "--label-bg": "#D5041A"
+      }
+    },
+    "data": {
+      "logo": {
+        "src": "img/a-voz-da-cidade.png",
+        "alt": "A Voz da Cidade",
+        "effectIn": "pop",
+        "effectOut": "fade"
+      },
+      "tag": {
+        "text": "URGENTE",
+        "variant": "",
+        "effectIn": "skew",
+        "effectOut": "skew"
+      },
+      "headline": {
+        "effectIn": "diagonal",
+        "effectOut": "diagonal"
+      },
+      "title": {
+        "effectIn": "skew",
+        "effectOut": "skew"
+      },
+      "name": {
+        "effectIn": "skew",
+        "effectOut": "skew"
+      },
+      "live": {
+        "effectIn": "skew",
+        "effectOut": "skew"
+      },
+      "ticker": {
+        "effectIn": "",
+        "effectOut": ""
+      }
+    }
+  },
+  "avozdacidade-urgente": {
+    "name": "A Voz da Cidade — Urgente",
+    "description": "Variação para notícias urgentes: faixa vermelha com moldura dourada, tag URGENTE pulsando e entradas rápidas.",
+    "vars": {
+      "global": {
+        "--c-text": "#FFFFFF",
+        "--c-title": "#0A0B7F",
+        "--c-name": "linear-gradient(90deg, #F5A800 0%, #FFE14D 45%, #F5B400 100%)",
+        "--c-headline": "#C4001A",
+        "--c-ticker": "#4A0012",
+        "--c-clock": "#0A0B7F",
+        "--c-tag": "linear-gradient(90deg, #F5A800 0%, #FFE14D 45%, #F5B400 100%)",
+        "--c-live": "linear-gradient(90deg, #F5A800 0%, #FFE14D 45%, #F5B400 100%)",
+        "--c-live-info": "#0A0B7F",
+        "--c-credit": "rgba(6, 6, 60, 0.85)",
+        "--c-countdown": "#4A0012",
+        "--avc-frame": "linear-gradient(90deg, #F2A100 0%, #FFE34D 22%, #F5B400 40%, #FFF07A 58%, #F2A100 80%, #F7C81E 100%)",
+        "--avc-frame-w": "5px",
+        "--dur-in": "320ms",
+        "--dur-out": "260ms"
+      },
+      "headline": {
+        "--font-style": "italic",
+        "--single-weight": "900",
+        "--l1-weight": "900",
+        "--single-scale-y": "1.22",
+        "--pad-x": "26px",
+        "--l2-weight": "500"
+      },
+      "title": {
+        "--font-style": "italic",
+        "--weight": "900",
+        "--sub-weight": "600",
+        "--max-width": "calc(1920px - var(--safe-left) - var(--safe-right) - 440px)",
+        "--fg": "#FFFFFF"
+      },
+      "name": {
+        "--font-style": "italic",
+        "--weight": "900",
+        "--sub-weight": "600",
+        "--fg": "#0A0B7F",
+        "--max-width": "calc(1920px - var(--safe-left) - var(--safe-right) - 440px)"
+      },
+      "tag": {
+        "--font-style": "italic",
+        "--weight": "900",
+        "--fg": "#0A0B7F",
+        "--pad-x": "16px"
+      },
+      "clock": {
+        "--font-style": "italic",
+        "--weight": "800"
+      },
+      "live": {
+        "--font-style": "italic",
+        "--label-fg": "#0A0B7F"
+      },
+      "credit": {
+        "--bottom": "calc(var(--row-title) + 100px)"
+      },
+      "countdown": {
+        "--label-bg": "#D5041A"
+      }
+    },
+    "data": {
+      "logo": {
+        "src": "img/a-voz-da-cidade.png",
+        "alt": "A Voz da Cidade",
+        "effectIn": "pop",
+        "effectOut": "fade"
+      },
+      "tag": {
+        "text": "URGENTE",
+        "variant": "pulse",
+        "effectIn": "pop",
+        "effectOut": "fade"
+      },
+      "headline": {
+        "effectIn": "stretch",
+        "effectOut": "wipe"
+      },
+      "title": {
+        "effectIn": "skew",
+        "effectOut": "skew"
+      },
+      "name": {
+        "effectIn": "skew",
+        "effectOut": "skew"
+      },
+      "live": {
+        "effectIn": "pop",
+        "effectOut": "fade"
+      },
+      "ticker": {
+        "effectIn": "",
+        "effectOut": ""
+      }
+    }
+  },
+  "avozdacidade-dark": {
+    "name": "A Voz da Cidade — Dark (fatais/policiais)",
+    "description": "Versão sóbria para notícias fatais e policiais: tons de grafite, moldura cinza, logo em preto e branco, sem pulsos e com transições lentas.",
+    "vars": {
+      "global": {
+        "--c-text": "#F0F0F0",
+        "--c-title": "#2A2A33",
+        "--c-name": "#3A3A44",
+        "--c-headline": "#111116",
+        "--c-ticker": "#08080B",
+        "--c-clock": "#2A2A33",
+        "--c-tag": "#F2F2F2",
+        "--c-live": "#3A3A44",
+        "--c-live-info": "#111116",
+        "--c-credit": "rgba(0, 0, 0, 0.8)",
+        "--c-countdown": "#111116",
+        "--avc-frame": "linear-gradient(90deg, #4A4A4A 0%, #9A9A9A 50%, #4A4A4A 100%)",
+        "--avc-frame-w": "3px",
+        "--dur-in": "650ms",
+        "--dur-out": "500ms"
+      },
+      "headline": {
+        "--font-style": "italic",
+        "--single-weight": "900",
+        "--l1-weight": "900",
+        "--single-scale-y": "1.22",
+        "--pad-x": "26px",
+        "--l2-weight": "500",
+        "--l2-color": "#C8C8C8"
+      },
+      "title": {
+        "--font-style": "italic",
+        "--weight": "900",
+        "--sub-weight": "600",
+        "--max-width": "calc(1920px - var(--safe-left) - var(--safe-right) - 440px)"
+      },
+      "name": {
+        "--font-style": "italic",
+        "--weight": "900",
+        "--sub-weight": "600",
+        "--fg": "#F0F0F0",
+        "--max-width": "calc(1920px - var(--safe-left) - var(--safe-right) - 440px)"
+      },
+      "tag": {
+        "--font-style": "italic",
+        "--weight": "900",
+        "--fg": "#111111",
+        "--pad-x": "16px"
+      },
+      "clock": {
+        "--font-style": "italic",
+        "--weight": "800"
+      },
+      "live": {
+        "--font-style": "italic"
+      },
+      "credit": {
+        "--bottom": "calc(var(--row-title) + 100px)"
+      },
+      "countdown": {
+        "--label-bg": "#3A3A44"
+      },
+      "logo": {
+        "--logo-filter": "grayscale(1) brightness(1.05)",
+        "--opacity": "0.92"
+      }
+    },
+    "data": {
+      "logo": {
+        "src": "img/a-voz-da-cidade.png",
+        "alt": "A Voz da Cidade",
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "tag": {
+        "text": "ATENÇÃO",
+        "variant": "",
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "headline": {
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "title": {
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "name": {
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "live": {
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "ticker": {
+        "effectIn": "fade",
+        "effectOut": "fade"
       }
     }
   }

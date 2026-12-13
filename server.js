@@ -16,6 +16,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const S = require('./public/js/gc-schema.js');
+const P = require('./public/js/gc-production.js');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
@@ -24,6 +25,7 @@ const FILES = {
   state: path.join(ROOT, 'state.json'),
   profiles: path.join(ROOT, 'profiles.json'),
   presets: path.join(ROOT, 'presets.json'),
+  productions: path.join(ROOT, 'productions.json'),
 };
 const NAME_ANIM_MARGIN_MS = 800;
 const PLAYOUT_STALE_MS = 15000;
@@ -120,6 +122,55 @@ let presets = {};
   }
 })();
 const savePresets = () => writeJson(FILES.presets, presets);
+
+/* ============================================================ Produções */
+// Espelhos de programa: manchetes e widgets pré-programados + GCs de convidados.
+function sanitizeProduction(id, p, keepIds) {
+  if (!ID_RE.test(id)) throw new ApiError(400, 'id inválido: use letras minúsculas, números, "-" ou "_" (até 40)');
+  p = p && typeof p === 'object' ? p : {};
+  const items = [], guests = [];
+  for (const it of (Array.isArray(p.items) ? p.items : []).slice(0, 500)) {
+    try { items.push(P.normalizeItem(it, keepIds)); } catch (e) { if (!keepIds) throw new ApiError(400, e.message); }
+  }
+  for (const g of (Array.isArray(p.guests) ? p.guests : []).slice(0, 500)) {
+    try { guests.push(P.normalizeGuest(g, keepIds)); } catch (e) { if (!keepIds) throw new ApiError(400, e.message); }
+  }
+  return {
+    id,
+    name: String(p.name || id).slice(0, 80),
+    notes: String(p.notes || '').slice(0, 1000),
+    profile: p.profile && ID_RE.test(String(p.profile)) ? String(p.profile) : '',
+    items, guests,
+    lastTaken: String(p.lastTaken || ''),
+    updatedAt: Number(p.updatedAt) || Date.now(),
+  };
+}
+let productions = {};
+(function loadProductions() {
+  const raw = readJson(FILES.productions, {});
+  for (const [id, p] of Object.entries(raw)) {
+    try { productions[id] = sanitizeProduction(id, p, true); } catch (e) { console.error('[produções]', id, e.message); }
+  }
+})();
+// grava já com ids fixos (itens importados sem id recebem um agora)
+if (Object.keys(productions).length) writeJson(FILES.productions, productions);
+const saveProductions = () => writeJson(FILES.productions, productions);
+function productionChanged(p) {
+  p.updatedAt = Date.now();
+  saveProductions();
+  broadcast('production', { id: p.id, updatedAt: p.updatedAt });
+}
+function productionView(p) {
+  const els = state.elements;
+  const deco = (it) => ({ ...it, onAir: P.isOnAir(it, els), summary: P.summary(it) });
+  const items = p.items.map(deco), guests = p.guests.map(deco);
+  return { ...p, items, guests, onAir: items.filter((i) => i.onAir).map((i) => i.id).concat(guests.filter((g) => g.onAir).map((g) => g.id)) };
+}
+function findProduction(id) {
+  const p = productions[id];
+  if (!p) throw new ApiError(404, `produção inexistente: "${id}"`);
+  return p;
+}
 
 /* =============================================================== State */
 function freshElements() {
@@ -518,7 +569,7 @@ async function handleApi(req, res, url) {
     return;
   }
   if (!p0 || p0 === 'health') return json(res, 200, { ok: true, name: 'RC Headline Playout', version: S.VERSION, clients: clients.size, playouts: livePlayouts().length, uptime: process.uptime() });
-  if (p0 === 'schema') return json(res, 200, { ok: true, ...S.describe(), groups: config.groups, profiles: Object.keys(profiles), presets: Object.keys(presets) });
+  if (p0 === 'schema') return json(res, 200, { ok: true, ...S.describe(), production: { kinds: P.KINDS, guestFields: P.GUEST_FIELDS }, groups: config.groups, profiles: Object.keys(profiles), presets: Object.keys(presets), productions: Object.keys(productions) });
   if (p0 === 'state' && req.method === 'GET') return json(res, 200, { ok: true, state: publicState() });
   if (p0 === 'status' && req.method === 'GET') {
     if (parts[1]) {
@@ -545,6 +596,15 @@ async function handleApi(req, res, url) {
       if (!p) throw new ApiError(404, `perfil inexistente: "${parts[1]}"`);
       return json(res, 200, { ok: true, profile: p });
     }
+  }
+  if (p0 === 'productions' && req.method === 'GET') {
+    if (!parts[1]) {
+      return json(res, 200, { ok: true, productions: Object.values(productions).map((p) => ({ id: p.id, name: p.name, notes: p.notes, profile: p.profile, items: p.items.length, guests: p.guests.length, updatedAt: p.updatedAt })) });
+    }
+    const p = findProduction(parts[1]);
+    const view = productionView(p);
+    if (parts[2] === 'items' || parts[2] === 'guests') return json(res, 200, { ok: true, [parts[2]]: view[parts[2]] });
+    return json(res, 200, { ok: true, production: view });
   }
   if (p0 === 'presets' && req.method === 'GET' && parts.length <= 2) {
     if (!parts[1]) return json(res, 200, { ok: true, presets: Object.values(presets).map(({ id, name, description, commands }) => ({ id, name, description, commands: commands.length })) });
@@ -633,6 +693,95 @@ async function handleApi(req, res, url) {
     throw new ApiError(404, 'operação de perfil inválida (apply, delete, capture)');
   }
 
+  // ----- Produções
+  if (p0 === 'productions' && parts[1]) {
+    const id = parts[1];
+    const a = parts[2], b = parts[3], c = parts[4];
+    // meta: criar / atualizar / importar
+    if (!a) {
+      const base = productions[id] ? { ...productions[id] } : {};
+      for (const k of ['name', 'notes', 'profile']) if (params[k] !== undefined) base[k] = params[k];
+      if (Array.isArray(params.items)) base.items = params.items;     // importação
+      if (Array.isArray(params.guests)) base.guests = params.guests;
+      productions[id] = sanitizeProduction(id, base, true);
+      productionChanged(productions[id]);
+      return json(res, 200, { ok: true, production: productionView(productions[id]) });
+    }
+    const p = findProduction(id);
+    if (a === 'delete' && !b) {
+      delete productions[id]; saveProductions(); broadcast('production', { id, deleted: true });
+      return json(res, 200, { ok: true, deleted: id });
+    }
+    if (a === 'duplicate' && !b) {
+      const nid = String(params.newId || '').trim();
+      if (!nid) throw new ApiError(400, 'informe "newId"');
+      if (productions[nid]) throw new ApiError(400, `já existe a produção "${nid}"`);
+      const copy = JSON.parse(JSON.stringify(p));
+      copy.name = params.name || p.name + ' (cópia)';
+      copy.lastTaken = '';
+      productions[nid] = sanitizeProduction(nid, copy, false);
+      productionChanged(productions[nid]);
+      return json(res, 200, { ok: true, production: productionView(productions[nid]) });
+    }
+    if (a === 'next' && !b) {
+      if (!p.items.length) throw new ApiError(400, 'o espelho está vazio');
+      const idx = p.items.findIndex((i) => i.id === p.lastTaken);
+      const item = p.items[(idx + 1) % p.items.length];
+      const executed = run(P.takeCommands(item), source);
+      p.lastTaken = item.id; productionChanged(p);
+      return json(res, 200, { ok: true, taken: item.id, executed });
+    }
+    if (a !== 'items' && a !== 'guests') throw new ApiError(404, 'rota de produção inválida');
+    const list = p[a];
+    const isGuest = a === 'guests';
+    const norm = (x, keep) => (isGuest ? P.normalizeGuest(x, keep) : P.normalizeItem(x, keep));
+    const wrapErr = (fn) => { try { return fn(); } catch (e) { throw new ApiError(e.status || 400, e.message); } };
+
+    if (!b) { // adicionar
+      const item = wrapErr(() => norm(params.item || params));
+      const pos = params.position === undefined ? list.length : Math.max(0, Math.min(list.length, Number(params.position) || 0));
+      list.splice(pos, 0, item);
+      productionChanged(p);
+      return json(res, 200, { ok: true, item });
+    }
+    if (b === 'order') {
+      const order = Array.isArray(params.order) ? params.order.map(String) : [];
+      const byId = new Map(list.map((i) => [i.id, i]));
+      const sorted = order.map((x) => byId.get(x)).filter(Boolean);
+      list.forEach((i) => { if (!order.includes(i.id)) sorted.push(i); });
+      p[a] = sorted;
+      productionChanged(p);
+      return json(res, 200, { ok: true, order: sorted.map((i) => i.id) });
+    }
+    const idx = list.findIndex((i) => i.id === b);
+    if (idx < 0) throw new ApiError(404, `item inexistente: "${b}"`);
+    const item = list[idx];
+    if (!c) { // atualizar
+      const patch = params.item || params;
+      const merged = isGuest ? { ...item, ...patch, id: item.id } : { ...item, ...patch, data: { ...item.data, ...(patch.data || {}) }, id: item.id, kind: patch.kind || item.kind };
+      list[idx] = wrapErr(() => norm(merged, true));
+      productionChanged(p);
+      return json(res, 200, { ok: true, item: list[idx] });
+    }
+    if (c === 'delete') { list.splice(idx, 1); productionChanged(p); return json(res, 200, { ok: true, deleted: b }); }
+    if (c === 'move') {
+      const to = Math.max(0, Math.min(list.length - 1, Number(params.to)));
+      if (!Number.isFinite(to)) throw new ApiError(400, 'informe "to" (posição)');
+      list.splice(idx, 1); list.splice(to, 0, item);
+      productionChanged(p);
+      return json(res, 200, { ok: true, order: list.map((i) => i.id) });
+    }
+    if (c === 'take' || c === 'out' || c === 'toggle') {
+      let op = c;
+      if (op === 'toggle') op = P.isOnAir(item, state.elements) ? 'out' : 'take';
+      const executed = run(op === 'take' ? P.takeCommands(item) : P.outCommands(item), source);
+      if (op === 'take' && !isGuest) { p.lastTaken = item.id; productionChanged(p); }
+      else broadcast('production', { id: p.id, updatedAt: p.updatedAt });
+      return json(res, 200, { ok: true, action: op, executed });
+    }
+    throw new ApiError(404, `operação inválida: "${c}" (use take, out, toggle, move, delete)`);
+  }
+
   // ----- Presets
   if (p0 === 'presets' && parts[1]) {
     const id = parts[1];
@@ -680,7 +829,7 @@ async function handleApi(req, res, url) {
     cmds = [{ ...common, elements: params.elements, action: p0, data: params.data || {} }];
   } else if (parts.length === 2 && S.ELEMENTS.includes(p0)) {
     cmds = [{ ...common, element: p0, action: parts[1], data: splitParams(params) }];
-  } else if (parts.length === 2 && !S.ELEMENTS.includes(p0) && !['group', 'all', 'profiles', 'presets', 'layout', 'status'].includes(p0)) {
+  } else if (parts.length === 2 && !S.ELEMENTS.includes(p0) && !['group', 'all', 'profiles', 'presets', 'layout', 'status', 'productions'].includes(p0)) {
     throw new ApiError(404, `elemento inexistente: "${p0}". Use: ${S.ELEMENTS.join(', ')}`);
   } else {
     throw new ApiError(404, 'rota não encontrada. Veja GET /api/schema e o README.');
@@ -695,6 +844,7 @@ function serveStatic(req, res, url) {
   if (p === '/') { res.writeHead(302, { Location: '/control.html' }); return res.end(); }
   if (p === '/playout') p = '/playout.html';
   if (p === '/control') p = '/control.html';
+  if (p === '/producao') p = '/producao.html';
   const file = path.normalize(path.join(PUBLIC_DIR, p));
   if (!file.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end('forbidden'); }
   fs.stat(file, (err, st) => {
@@ -727,6 +877,7 @@ server.listen(config.port, config.host, () => {
   console.log('  ─────────────────────────────────────────────');
   console.log(`  Playout (vMix Browser Input): ${base}/playout.html`);
   console.log(`  Painel de controle:           ${base}/control.html`);
+  console.log(`  Produção (operação rápida):   ${base}/producao.html`);
   console.log(`  API:                          ${base}/api   (esquema: ${base}/api/schema)`);
   console.log(`  Perfil ativo: ${state.look.profile} · Token: ${config.token ? 'ativado' : 'desativado'}`);
   console.log('');

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>RC Headline — Produção</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg:#0c0d10; --p1:#14161b; --p2:#1a1d23; --p3:#22262e; --line:#272b33; --line2:#323743;
+    --fg:#e6e8ec; --mut:#868c99; --dim:#5b616d;
+    --sel:#f2a900; --air:#e3122b; --air2:#ff3348; --ok:#22c55e; --cue:#3b82f6;
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; }
+  body { background:var(--bg); color:var(--fg); font:12px/1.35 "Segoe UI", system-ui, -apple-system, sans-serif; display:flex; flex-direction:column; overflow:hidden; user-select:none; }
+  input, textarea, select { user-select:text; }
+  button { font:600 11px "Segoe UI", system-ui, sans-serif; color:var(--fg); background:var(--p3); border:1px solid var(--line2); border-radius:3px; padding:5px 9px; cursor:pointer; white-space:nowrap; letter-spacing:.02em; }
+  button:hover { background:#2b3039; }
+  button:active { transform:translateY(1px); }
+  button.take { background:#0f5132; border-color:#1d7a4d; }
+  button.take:hover { background:#13663f; }
+  button.out { background:#5a1219; border-color:#8a1f2a; }
+  button.out:hover { background:#6e1720; }
+  button.ghost { background:transparent; border-color:transparent; color:var(--mut); padding:4px 6px; }
+  button.ghost:hover { color:var(--fg); background:var(--p3); }
+  button.danger { background:#7a0d18; border-color:#b0182a; }
+  button.on { background:var(--air); border-color:var(--air2); }
+  input, textarea, select { width:100%; background:#0a0b0e; color:var(--fg); border:1px solid var(--line2); border-radius:3px; padding:5px 7px; font:12px "Segoe UI", system-ui, sans-serif; }
+  input:focus, textarea:focus, select:focus { outline:none; border-color:var(--sel); }
+  textarea { resize:vertical; min-height:46px; }
+  input[type=checkbox] { width:auto; }
+
+  /* ---------- topo */
+  header { height:44px; flex:none; display:flex; align-items:center; gap:8px; padding:0 10px; background:var(--p1); border-bottom:1px solid var(--line); }
+  .brand { font:800 13px "Segoe UI", system-ui, sans-serif; letter-spacing:.14em; color:#fff; padding-right:10px; border-right:1px solid var(--line); margin-right:2px; }
+  .brand b { color:var(--air2); }
+  header select { width:auto; min-width:200px; }
+  .sp { flex:1; }
+  .clock { font:700 18px "Consolas", ui-monospace, monospace; letter-spacing:.04em; color:#fff; padding:0 8px; }
+  .conn { display:flex; align-items:center; gap:5px; color:var(--mut); font-size:11px; }
+  .led { width:8px; height:8px; border-radius:50%; background:#a33; box-shadow:0 0 0 2px rgba(0,0,0,.4); }
+  .led.on { background:var(--ok); }
+  .profiles { display:flex; gap:2px; }
+  .profiles button.cur { background:var(--sel); border-color:var(--sel); color:#111; }
+
+  /* ---------- barra de fixos */
+  .fixed { height:38px; flex:none; display:flex; align-items:center; gap:6px; padding:0 10px; background:var(--p2); border-bottom:1px solid var(--line); overflow-x:auto; }
+  .fixed .lbl { color:var(--dim); font-size:10px; letter-spacing:.12em; text-transform:uppercase; margin-right:4px; }
+  .chip { display:flex; align-items:center; gap:6px; padding:4px 9px; }
+  .chip .lt { width:7px; height:7px; border-radius:50%; background:#3a3f4a; }
+  .chip.air { background:#3a0a10; border-color:var(--air); }
+  .chip.air .lt { background:var(--air2); box-shadow:0 0 6px var(--air2); }
+  .sepv { width:1px; height:22px; background:var(--line2); margin:0 4px; }
+
+  /* ---------- área principal */
+  main { flex:1; min-height:0; display:grid; grid-template-columns: minmax(420px, 1.5fr) minmax(320px, 1fr) 400px; }
+  .col { min-height:0; display:flex; flex-direction:column; border-right:1px solid var(--line); }
+  .col:last-child { border-right:0; }
+  .colhead { flex:none; display:flex; align-items:center; gap:6px; padding:7px 10px; background:var(--p1); border-bottom:1px solid var(--line); }
+  .colhead h2 { margin:0; font:700 11px "Segoe UI", system-ui, sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); }
+  .colhead .count { color:var(--dim); font-size:11px; }
+  .tools { flex:none; display:flex; gap:4px; flex-wrap:wrap; padding:6px 10px; border-bottom:1px solid var(--line); background:var(--p1); }
+  .list { flex:1; min-height:0; overflow:auto; }
+  .empty { color:var(--dim); padding:24px 14px; text-align:center; }
+
+  .row { display:grid; grid-template-columns: 14px 26px 30px 1fr auto auto; align-items:center; gap:7px; padding:6px 8px 6px 4px; border-bottom:1px solid #1c1f25; border-left:3px solid transparent; background:var(--p1); cursor:default; }
+  .row:nth-child(even) { background:#121418; }
+  .row:hover { background:#1b1e25; }
+  .row.sel { background:#24221a; border-left-color:var(--sel); }
+  .row.air { border-left-color:var(--air); background:#1f0d10; }
+  .row.air.sel { background:#2a1214; }
+  .row.drag { opacity:.4; }
+  .row.dropb { box-shadow: inset 0 -2px 0 var(--sel); }
+  .row.dropt { box-shadow: inset 0 2px 0 var(--sel); }
+  .grip { color:var(--dim); cursor:grab; font-size:12px; text-align:center; }
+  .num { color:var(--mut); font:700 12px "Consolas", ui-monospace, monospace; text-align:right; }
+  .kind { font:800 9px "Segoe UI", system-ui, sans-serif; letter-spacing:.06em; text-align:center; padding:3px 0; border-radius:2px; background:#2b303a; color:#c9ced8; }
+  .kind.manchete { background:#1d2c6b; color:#cfd8ff; }
+  .kind.live { background:#6b1d1d; color:#ffd1d1; }
+  .kind.credit { background:#3d3d3d; }
+  .kind.gc { background:#5c4300; color:#ffe39a; }
+  .kind.ticker { background:#3a1d5c; color:#e3cfff; }
+  .kind.countdown { background:#114a4a; color:#c4fff6; }
+  .txt { min-width:0; }
+  .txt .main { font-weight:700; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-transform:uppercase; }
+  .txt .sub { color:var(--mut); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .txt .meta { color:var(--sel); font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .onair { display:inline-flex; align-items:center; gap:5px; font:800 10px "Segoe UI", system-ui, sans-serif; letter-spacing:.1em; color:#fff; background:var(--air); border-radius:3px; padding:3px 7px; visibility:hidden; }
+  .onair::before { content:""; width:6px; height:6px; border-radius:50%; background:#fff; animation:blink 1s steps(2, jump-none) infinite; }
+  .row.air .onair { visibility:visible; }
+  .cue { display:none; font:800 9px "Segoe UI", system-ui, sans-serif; letter-spacing:.1em; color:#fff; background:var(--cue); border-radius:3px; padding:2px 6px; }
+  .row.next .cue { display:inline-block; }
+  .row.air .cue { display:none; }
+  .badges { display:flex; gap:4px; align-items:center; justify-content:flex-end; min-width:76px; }
+  .acts { display:flex; gap:3px; }
+  .acts button { padding:5px 8px; }
+  @keyframes blink { 0% { opacity:1; } 100% { opacity:.2; } }
+
+  .quick { flex:none; display:grid; grid-template-columns: 1fr 1fr 54px auto; gap:4px; padding:6px 10px; border-bottom:1px solid var(--line); background:var(--p1); }
+
+  /* ---------- coluna direita */
+  .pv { flex:none; position:relative; aspect-ratio:16/9; background:#000; border-bottom:1px solid var(--line); }
+  .pv iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .pvlabel { position:absolute; left:6px; top:6px; font:800 9px "Segoe UI", sans-serif; letter-spacing:.14em; color:#fff; background:rgba(0,0,0,.6); padding:2px 6px; border-radius:2px; z-index:2; }
+  .editor { flex:1; min-height:0; overflow:auto; padding:10px; }
+  .editor h3 { margin:0 0 8px; font:700 11px "Segoe UI", sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); display:flex; align-items:center; gap:6px; }
+  .editor label.f { display:block; font-size:10.5px; color:var(--mut); margin:7px 0 2px; }
+  .editor .chk { display:flex; gap:6px; align-items:center; color:var(--mut); margin-top:8px; }
+  .editor .btns { display:flex; gap:5px; margin-top:12px; flex-wrap:wrap; }
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:0 8px; }
+  .hint { color:var(--dim); font-size:10.5px; line-height:1.5; }
+  kbd { font:700 10px "Consolas", monospace; background:#252932; border:1px solid #343a46; border-bottom-width:2px; border-radius:3px; padding:0 4px; color:#cfd3db; }
+  .foot { flex:none; padding:6px 10px; border-top:1px solid var(--line); background:var(--p1); }
+
+  .toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:#22262e; border:1px solid #3a404c; padding:7px 14px; border-radius:4px; opacity:0; transition:opacity .15s; pointer-events:none; z-index:50; }
+  .toast.show { opacity:1; }
+  .toast.err { border-color:var(--air); }
+  dialog { background:var(--p2); color:var(--fg); border:1px solid var(--line2); border-radius:6px; padding:14px; min-width:340px; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  dialog h3 { margin:0 0 8px; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">RC <b>●</b> PRODUÇÃO</div>
+  <select id="prodSel" title="Produção"></select>
+  <button class="ghost" id="prodNew" title="Nova produção">＋ Nova</button>
+  <button class="ghost" id="prodDup" title="Duplicar (ex.: programa de amanhã)">⧉ Duplicar</button>
+  <button class="ghost" id="prodRen" title="Renomear / perfil padrão">✎</button>
+  <button class="ghost" id="prodDel" title="Excluir produção">🗑</button>
+  <div class="sepv"></div>
+  <div class="profiles" id="profBtns"></div>
+  <select id="profSel" title="Todos os perfis" style="min-width:120px;width:150px"></select>
+  <span class="sp"></span>
+  <div class="conn"><span class="led" id="led"></span><span id="connTxt">offline</span></div>
+  <div class="clock" id="clock">--:--:--</div>
+  <button class="danger" id="panic" title="Tira tudo do ar instantaneamente (Shift+Esc)">LIMPAR TUDO</button>
+</header>
+
+<div class="fixed">
+  <span class="lbl">Fixos</span>
+  <button class="chip" data-toggle="logo"><span class="lt"></span>LOGO</button>
+  <button class="chip" data-group="tickerbar" data-watch="ticker"><span class="lt"></span>TICKER + RELÓGIO</button>
+  <button class="chip" data-toggle="clock"><span class="lt"></span>RELÓGIO</button>
+  <button class="chip" data-toggle="tag"><span class="lt"></span><span id="tagTxt">TAG</span></button>
+  <div class="sepv"></div>
+  <span class="lbl">No ar</span>
+  <button class="chip" data-out="headline,title" data-watch="headline"><span class="lt"></span>MANCHETE ■</button>
+  <button class="chip" data-out="name" data-watch="name"><span class="lt"></span>GC ■</button>
+  <button class="chip" data-out="live" data-watch="live"><span class="lt"></span>AO VIVO ■</button>
+  <button class="chip" data-out="credit" data-watch="credit"><span class="lt"></span>CRÉDITO ■</button>
+  <button class="chip" data-out="countdown" data-watch="countdown"><span class="lt"></span>CONTAGEM ■</button>
+</div>
+
+<main>
+  <!-- ================= ESPELHO -->
+  <section class="col">
+    <div class="colhead"><h2>Espelho</h2><span class="count" id="itemCount"></span><span class="sp"></span>
+      <button class="take" id="takeNext" title="Coloca no ar o próximo item (Espaço)">▶▶ PRÓXIMO</button></div>
+    <div class="tools" id="addBtns"></div>
+    <div class="list" id="items"></div>
+    <div class="foot hint">
+      <kbd>↑</kbd><kbd>↓</kbd> selecionar · <kbd>Enter</kbd> no ar · <kbd>Esc</kbd> tirar · <kbd>Espaço</kbd> próximo · <kbd>E</kbd> editar · <kbd>Del</kbd> excluir · <kbd>1</kbd>–<kbd>9</kbd> GC do convidado · <kbd>N</kbd> novo convidado · arraste para reordenar
+    </div>
+  </section>
+
+  <!-- ================= CONVIDADOS -->
+  <section class="col">
+    <div class="colhead"><h2>Convidados · GCs</h2><span class="count" id="guestCount"></span></div>
+    <form class="quick" id="guestQuick" autocomplete="off">
+      <input id="qName" placeholder="Nome">
+      <input id="qRole" placeholder="Função / cargo">
+      <input id="qDur" type="number" min="0" step="1" value="8" title="Tempo em tela (s, 0 = manual)">
+      <button class="take" type="submit">＋</button>
+    </form>
+    <div class="list" id="guests"></div>
+  </section>
+
+  <!-- ================= PREVIEW / EDITOR -->
+  <section class="col">
+    <div class="pv"><span class="pvlabel">PROGRAMA</span><iframe id="pv" src="playout.html?fit=1&bg=111111&noreport=1"></iframe></div>
+    <div class="editor" id="editor"><div class="hint">Selecione um item para editar, ou crie um novo pelos botões “＋” do espelho.</div></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+
+<script src="js/gc-schema.js"></script>
+<script src="js/gc-production.js"></script>
+<script>
+(function () {
+  'use strict';
+  const S = window.GCSchema, P = window.GCProduction;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    kids.flat().forEach((c) => c !== null && c !== undefined && c !== false && el.append(c.nodeType ? c : String(c)));
+    return el;
+  }
+  let toastT;
+  function toast(msg, err) {
+    const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+    clearTimeout(toastT); toastT = setTimeout(() => (t.className = 'toast'), 2200);
+  }
+  async function api(method, path, body) {
+    try {
+      const r = await fetch(path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+      const j = await r.json();
+      if (!j.ok) toast(j.error || 'erro', true);
+      return j;
+    } catch (e) { toast('Sem conexão com o servidor', true); return { ok: false }; }
+  }
+  const post = (p, b) => api('POST', p, b || {});
+
+  /* ------------------------------------------------------------ Estado */
+  let elements = null;          // estado do servidor (o que está no ar)
+  let prod = null;              // produção carregada
+  let prodId = localStorage.getItem('gc-prod') || '';
+  let sel = { list: 'items', id: null };
+  let editing = null;           // { list, id|null, kind }
+  let profiles = [];
+  let activeProfile = '';
+
+  const base = () => `/api/productions/${encodeURIComponent(prodId)}`;
+  const onAir = (it) => P.isOnAir(it, elements);
+
+  /* ----------------------------------------------------------- Relógio */
+  setInterval(() => { $('#clock').textContent = new Date().toLocaleTimeString('pt-BR', { hour12: false }); }, 250);
+
+  /* -------------------------------------------------------- Produções */
+  async function loadProductionList(selectId) {
+    const r = await api('GET', '/api/productions');
+    if (!r.ok) return;
+    const s = $('#prodSel'); s.innerHTML = '';
+    r.productions.sort((a, b) => a.name.localeCompare(b.name));
+    r.productions.forEach((p) => s.append(h('option', { value: p.id }, `${p.name}  (${p.items}/${p.guests})`)));
+    if (!r.productions.length) {
+      await post('/api/productions/programa', { name: 'Programa', profile: '' });
+      return loadProductionList('programa');
+    }
+    if (selectId) prodId = selectId;
+    if (!r.productions.find((p) => p.id === prodId)) prodId = r.productions[0].id;
+    s.value = prodId;
+    localStorage.setItem('gc-prod', prodId);
+    await loadProduction();
+  }
+  async function loadProduction() {
+    const r = await api('GET', base());
+    if (!r.ok) return;
+    prod = r.production;
+    const opt = [...$('#prodSel').options].find((o) => o.value === prod.id);
+    if (opt) opt.textContent = `${prod.name}  (${prod.items.length}/${prod.guests.length})`;
+    renderAll();
+    renderProfileButtons();
+  }
+  $('#prodSel').addEventListener('change', (e) => { prodId = e.target.value; localStorage.setItem('gc-prod', prodId); editing = null; sel = { list: 'items', id: null }; loadProduction(); renderEditor(); });
+
+  function slug(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'producao'; }
+  function ask(title, fields) {
+    return new Promise((resolve) => {
+      const dlg = $('#dlg'), f = $('#dlgForm');
+      f.innerHTML = '';
+      f.append(h('h3', {}, title));
+      const inputs = fields.map((x) => {
+        let inp;
+        if (x.options) { inp = h('select', {}, x.options.map((o) => h('option', { value: o.value }, o.label))); inp.value = x.value || ''; }
+        else inp = h('input', { value: x.value || '', placeholder: x.placeholder || '' });
+        f.append(h('label', { class: 'f', style: 'display:block;color:var(--mut);font-size:11px;margin:8px 0 2px' }, x.label), inp);
+        return inp;
+      });
+      f.append(h('div', { style: 'display:flex;gap:6px;justify-content:flex-end;margin-top:14px' },
+        h('button', { value: 'cancel', type: 'submit' }, 'Cancelar'), h('button', { value: 'ok', type: 'submit', class: 'take' }, 'OK')));
+      dlg.onclose = () => resolve(dlg.returnValue === 'ok' ? inputs.map((i) => i.value.trim()) : null);
+      dlg.showModal();
+      inputs[0] && inputs[0].focus();
+    });
+  }
+  const profileOptions = () => [{ value: '', label: '(nenhum)' }].concat(profiles.map((p) => ({ value: p.id, label: p.name })));
+  $('#prodNew').addEventListener('click', async () => {
+    const v = await ask('Nova produção', [{ label: 'Nome', placeholder: 'Ex.: A Voz da Cidade — 10/12' }, { label: 'Perfil padrão', options: profileOptions(), value: activeProfile }]);
+    if (!v || !v[0]) return;
+    let id = slug(v[0]); let n = 2;
+    while ([...$('#prodSel').options].some((o) => o.value === id)) id = slug(v[0]).slice(0, 36) + '-' + n++;
+    const r = await post(`/api/productions/${id}`, { name: v[0], profile: v[1] });
+    if (r.ok) { toast('Produção criada'); loadProductionList(id); }
+  });
+  $('#prodDup').addEventListener('click', async () => {
+    if (!prod) return;
+    const v = await ask('Duplicar produção', [{ label: 'Nome da cópia', value: prod.name + ' (cópia)' }]);
+    if (!v || !v[0]) return;
+    let id = slug(v[0]); let n = 2;
+    while ([...$('#prodSel').options].some((o) => o.value === id)) id = slug(v[0]).slice(0, 36) + '-' + n++;
+    const r = await post(`${base()}/duplicate`, { newId: id, name: v[0] });
+    if (r.ok) { toast('Produção duplicada'); loadProductionList(id); }
+  });
+  $('#prodRen').addEventListener('click', async () => {
+    if (!prod) return;
+    const v = await ask('Produção', [{ label: 'Nome', value: prod.name }, { label: 'Perfil padrão (atalhos no topo)', options: profileOptions(), value: prod.profile }]);
+    if (!v) return;
+    const r = await post(base(), { name: v[0] || prod.name, profile: v[1] });
+    if (r.ok) loadProductionList(prodId);
+  });
+  $('#prodDel').addEventListener('click', async () => {
+    if (!prod || !confirm(`Excluir a produção "${prod.name}" com ${prod.items.length} itens e ${prod.guests.length} convidados?`)) return;
+    const r = await post(`${base()}/delete`);
+    if (r.ok) { prodId = ''; loadProductionList(); }
+  });
+
+  /* ----------------------------------------------------------- Perfis */
+  async function loadProfiles() {
+    const r = await api('GET', '/api/profiles');
+    if (!r.ok) return;
+    profiles = r.profiles; activeProfile = r.active;
+    const s = $('#profSel'); s.innerHTML = '';
+    profiles.forEach((p) => s.append(h('option', { value: p.id }, p.name)));
+    s.value = activeProfile;
+    renderProfileButtons();
+  }
+  function renderProfileButtons() {
+    const box = $('#profBtns'); box.innerHTML = '';
+    const fam = prod && prod.profile ? prod.profile.split('-')[0] : '';
+    if (!fam) return;
+    profiles.filter((p) => p.id === fam || p.id.startsWith(fam + '-')).forEach((p) => {
+      const short = p.id === fam ? 'PADRÃO' : p.id.slice(fam.length + 1).toUpperCase();
+      box.append(h('button', { class: p.id === activeProfile ? 'cur' : '', title: p.name, onclick: () => applyProfile(p.id) }, short));
+    });
+  }
+  async function applyProfile(id) {
+    const r = await post(`/api/profiles/${id}/apply`, { keepOverrides: true });
+    if (r.ok) { activeProfile = id; $('#profSel').value = id; renderProfileButtons(); toast('Perfil: ' + (profiles.find((p) => p.id === id) || {}).name); }
+  }
+  $('#profSel').addEventListener('change', (e) => applyProfile(e.target.value));
+
+  /* --------------------------------------------------------- Espelho */
+  const KIND_SHORT = { manchete: 'MAN', live: 'VIVO', credit: 'CRÉD', title: 'TÍT', tag: 'TAG', ticker: 'TICK', countdown: 'CONT', gc: 'GC' };
+  function renderAddButtons() {
+    const box = $('#addBtns'); box.innerHTML = '';
+    for (const [k, def] of Object.entries(P.KINDS)) box.append(h('button', { onclick: () => startNew('items', k) }, '＋ ' + def.label));
+  }
+
+  function nextId() {
+    if (!prod || !prod.items.length) return null;
+    const idx = prod.items.findIndex((i) => i.id === prod.lastTaken);
+    return prod.items[(idx + 1) % prod.items.length].id;
+  }
+
+  function rowFor(list, it, i) {
+    const s = P.summary(it);
+    const air = onAir(it);
+    const isGuest = list === 'guests';
+    const row = h('div', {
+      class: 'row' + (air ? ' air' : '') + (sel.list === list && sel.id === it.id ? ' sel' : '') + (!isGuest && it.id === nextId() ? ' next' : ''),
+      draggable: 'true', 'data-id': it.id, 'data-list': list,
+      onclick: () => select(list, it.id),
+      ondblclick: () => take(list, it),
+    },
+      h('span', { class: 'grip', title: 'Arraste para reordenar' }, '⋮⋮'),
+      h('span', { class: 'num' }, isGuest ? (i < 9 ? String(i + 1) : '') : String(i + 1).padStart(2, '0')),
+      h('span', { class: 'kind ' + (isGuest ? 'gc' : it.kind) }, isGuest ? 'GC' : KIND_SHORT[it.kind]),
+      h('div', { class: 'txt' },
+        it.label ? h('div', { class: 'meta' }, it.label) : null,
+        h('div', { class: 'main' }, s.main || '(vazio)'),
+        s.sub ? h('div', { class: 'sub' }, s.sub + (isGuest && it.duration ? ` · ${it.duration}s` : '')) : (isGuest && it.duration ? h('div', { class: 'sub' }, `${it.duration}s`) : null)),
+      h('div', { class: 'badges' }, h('span', { class: 'onair' }, 'ON AIR'), h('span', { class: 'cue' }, 'PRÓXIMO')),
+      h('div', { class: 'acts' },
+        h('button', { class: 'take', title: 'Colocar no ar', onclick: (e) => { e.stopPropagation(); take(list, it); } }, '▶'),
+        h('button', { class: 'out', title: 'Tirar do ar', onclick: (e) => { e.stopPropagation(); out(list, it); } }, '■'),
+        h('button', { class: 'ghost', title: 'Editar', onclick: (e) => { e.stopPropagation(); select(list, it.id); startEdit(list, it.id); } }, '✎'),
+        h('button', { class: 'ghost', title: 'Excluir', onclick: (e) => { e.stopPropagation(); removeItem(list, it); } }, '✕')));
+    dragify(row);
+    return row;
+  }
+
+  function renderList(list) {
+    const box = $('#' + list);
+    const scroll = box.scrollTop;
+    box.innerHTML = '';
+    const arr = prod ? prod[list] : [];
+    if (!arr.length) box.append(h('div', { class: 'empty' }, list === 'items' ? 'Espelho vazio. Use os botões “＋” acima para adicionar manchetes e widgets.' : 'Nenhum convidado. Cadastre nome e função acima — o GC fica salvo para disparo rápido.'));
+    arr.forEach((it, i) => box.append(rowFor(list, it, i)));
+    box.scrollTop = scroll;
+    $('#itemCount').textContent = prod ? `${prod.items.length} itens` : '';
+    $('#guestCount').textContent = prod ? `${prod.guests.length}` : '';
+  }
+  function renderAll() { renderList('items'); renderList('guests'); renderFixed(); }
+
+  /* -------------------------------------------- Seleção e disparos */
+  function select(list, id) {
+    sel = { list, id };
+    $$('.row').forEach((r) => r.classList.toggle('sel', r.dataset.list === list && r.dataset.id === id));
+    const r = $(`.row[data-list="${list}"][data-id="${id}"]`);
+    if (r) r.scrollIntoView({ block: 'nearest' });
+    if (!editing || editing.id !== id) startEdit(list, id, true);
+  }
+  const findItem = (list, id) => (prod ? prod[list].find((i) => i.id === id) : null);
+  async function take(list, it) { const r = await post(`${base()}/${list}/${it.id}/take`); if (r.ok) flash(it.id); }
+  async function out(list, it) { await post(`${base()}/${list}/${it.id}/out`); }
+  function flash(id) { const r = $(`.row[data-id="${id}"]`); if (r) { r.animate([{ filter: 'brightness(1.8)' }, { filter: 'none' }], 350); } }
+  $('#takeNext').addEventListener('click', takeNext);
+  async function takeNext() {
+    const r = await post(`${base()}/next`);
+    if (r.ok) { select('items', r.taken); flash(r.taken); }
+  }
+  async function removeItem(list, it) {
+    const s = P.summary(it);
+    if (!confirm(`Excluir "${s.main}"?`)) return;
+    const r = await post(`${base()}/${list}/${it.id}/delete`);
+    if (r.ok && editing && editing.id === it.id) { editing = null; renderEditor(); }
+  }
+
+  /* ------------------------------------------------------ Arrastar */
+  let dragRow = null;
+  function dragify(row) {
+    row.addEventListener('dragstart', (e) => { dragRow = row; row.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
+    row.addEventListener('dragend', () => { row.classList.remove('drag'); $$('.dropt,.dropb').forEach((x) => x.classList.remove('dropt', 'dropb')); dragRow = null; });
+    row.addEventListener('dragover', (e) => {
+      if (!dragRow || dragRow.dataset.list !== row.dataset.list || dragRow === row) return;
+      e.preventDefault();
+      const after = e.offsetY > row.offsetHeight / 2;
+      row.classList.toggle('dropb', after); row.classList.toggle('dropt', !after);
+    });
+    row.addEventListener('dragleave', () => row.classList.remove('dropt', 'dropb'));
+    row.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      if (!dragRow || dragRow === row) return;
+      const list = row.dataset.list;
+      const after = row.classList.contains('dropb');
+      row.classList.remove('dropt', 'dropb');
+      const ids = prod[list].map((i) => i.id).filter((x) => x !== dragRow.dataset.id);
+      let pos = ids.indexOf(row.dataset.id) + (after ? 1 : 0);
+      ids.splice(pos, 0, dragRow.dataset.id);
+      prod[list] = ids.map((x) => findItem(list, x));
+      renderList(list);
+      await post(`${base()}/${list}/order`, { order: ids });
+    });
+  }
+
+  /* --------------------------------------------------------- Editor */
+  function fieldInput(f, value) {
+    let inp;
+    if (f.type === 'text' || f.type === 'list') inp = h('textarea', { rows: f.type === 'list' ? 5 : 3 });
+    else if (f.type === 'bool') inp = h('input', { type: 'checkbox' });
+    else if (f.type === 'number') inp = h('input', { type: 'number', min: f.min, max: f.max, step: f.step || 1 });
+    else if (f.type === 'enum') inp = h('select', {}, f.options.map((o) => h('option', { value: o }, f.key === 'kind' && S.LIVE_KINDS[o] ? S.LIVE_KINDS[o] : o)));
+    else inp = h('input', f.type === 'tz' ? { placeholder: 'America/Sao_Paulo' } : {});
+    inp.dataset.key = f.key; inp.dataset.type = f.type;
+    if (f.type === 'bool') inp.checked = !!value;
+    else if (f.type === 'list') inp.value = (value || []).join('\n');
+    else inp.value = value === undefined || value === null ? (f.default !== undefined ? f.default : '') : value;
+    if (f.type === 'bool') return h('label', { class: 'chk' }, inp, f.label);
+    return h('div', {}, h('label', { class: 'f' }, f.label), inp);
+  }
+  function readForm(box) {
+    const d = {};
+    $$('[data-key]', box).forEach((i) => {
+      const t = i.dataset.type;
+      d[i.dataset.key] = t === 'bool' ? i.checked : t === 'number' ? Number(i.value) : t === 'list' ? i.value.split('\n').map((x) => x.trim()).filter(Boolean) : i.value;
+    });
+    return d;
+  }
+  function startNew(list, kind) {
+    editing = { list, id: null, kind };
+    renderEditor();
+    const first = $('#editor [data-key]'); if (first) first.focus();
+  }
+  function startEdit(list, id, passive) {
+    const it = findItem(list, id);
+    if (!it) return;
+    editing = { list, id, kind: list === 'guests' ? 'gc' : it.kind };
+    renderEditor();
+    if (!passive) { const first = $('#editor [data-key]'); if (first) first.focus(); }
+  }
+  function renderEditor() {
+    const box = $('#editor'); box.innerHTML = '';
+    if (!editing) { box.append(h('div', { class: 'hint' }, 'Selecione um item para editar, ou crie um novo pelos botões “＋” do espelho.')); return; }
+    const isGuest = editing.list === 'guests';
+    const it = editing.id ? findItem(editing.list, editing.id) : null;
+    const fields = isGuest ? P.GUEST_FIELDS : P.KINDS[editing.kind].fields;
+    const values = isGuest ? (it || {}) : ((it && it.data) || {});
+    const title = (editing.id ? 'Editar · ' : 'Novo · ') + (isGuest ? 'Convidado' : P.KINDS[editing.kind].label);
+    const air = it && onAir(it);
+    box.append(h('h3', {}, title, air ? h('span', { class: 'onair', style: 'visibility:visible' }, 'ON AIR') : null));
+    const form = h('div', {});
+    if (!isGuest) form.append(fieldInput({ key: '__label', type: 'string', label: 'Rótulo interno (ex.: VT 3 — Incêndio)' }, it ? it.label : ''));
+    const g = h('div', { class: fields.length > 3 ? 'g2' : '' });
+    fields.forEach((f) => {
+      const el = fieldInput(f, values[f.key]);
+      if (f.type === 'text' || f.type === 'list') { form.append(el); } else g.append(el);
+    });
+    form.append(g);
+    form.append(fieldInput({ key: '__notes', type: 'text', label: 'Notas da produção (não vão ao ar)' }, it ? it.notes : ''));
+    box.append(form);
+    const save = async (andTake) => {
+      const d = readForm(form);
+      const label = d.__label, notes = d.__notes; delete d.__label; delete d.__notes;
+      let r;
+      const body = isGuest ? { ...d, notes } : { kind: editing.kind, label, notes, data: d };
+      if (editing.id) r = await post(`${base()}/${editing.list}/${editing.id}`, body);
+      else {
+        const pos = sel.list === editing.list && sel.id ? prod[editing.list].findIndex((i) => i.id === sel.id) + 1 : undefined;
+        r = await post(`${base()}/${editing.list}`, { ...body, position: pos });
+      }
+      if (!r.ok) return;
+      toast('Salvo');
+      const list = editing.list;
+      await loadProduction();
+      select(list, r.item.id);
+      startEdit(list, r.item.id, true);
+      if (andTake) take(editing.list, r.item);
+    };
+    box.append(h('div', { class: 'btns' },
+      h('button', { class: 'take', onclick: () => save(false), title: 'Ctrl+S' }, editing.id ? 'SALVAR' : 'ADICIONAR'),
+      h('button', { onclick: () => save(true) }, (editing.id ? 'SALVAR' : 'ADICIONAR') + ' E COLOCAR NO AR'),
+      it ? h('button', { class: 'out', onclick: () => out(editing.list, it) }, 'TIRAR DO AR') : null,
+      h('button', { class: 'ghost', onclick: () => { editing = null; renderEditor(); } }, 'Fechar')));
+    box.append(h('p', { class: 'hint', style: 'margin-top:12px' },
+      isGuest ? 'O GC entra sobre o título e sai sozinho após o tempo em tela (0 = só sai pelo botão ■).'
+        : editing.kind === 'manchete' ? 'Use “|” para forçar a 2ª linha. Ao colocar no ar com outra manchete no ar, o texto troca sem tirar a faixa.' : ''));
+    form.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(false); } });
+  }
+
+  /* ------------------------------------------------ Convidado rápido */
+  $('#guestQuick').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('#qName').value.trim(), role = $('#qRole').value.trim();
+    if (!name) return toast('Informe o nome', true);
+    const r = await post(`${base()}/guests`, { name, role, duration: Number($('#qDur').value) || 0 });
+    if (r.ok) { $('#qName').value = ''; $('#qRole').value = ''; $('#qName').focus(); toast('Convidado salvo: ' + name); }
+  });
+
+  /* ------------------------------------------------------ Fixos */
+  function vis(id) { return !!(elements && elements[id] && elements[id].visible); }
+  function renderFixed() {
+    $$('.chip').forEach((c) => {
+      const id = c.dataset.toggle || c.dataset.watch;
+      const ids = c.dataset.out ? c.dataset.out.split(',') : [id];
+      c.classList.toggle('air', ids.some(vis));
+    });
+    if (elements && elements.tag) $('#tagTxt').textContent = 'TAG ' + (elements.tag.data.text || '').toUpperCase();
+  }
+  $$('.chip[data-toggle]').forEach((c) => c.addEventListener('click', () => post(`/api/${c.dataset.toggle}/toggle`)));
+  $$('.chip[data-group]').forEach((c) => c.addEventListener('click', () => post(`/api/group/${c.dataset.group}/toggle`)));
+  $$('.chip[data-out]').forEach((c) => c.addEventListener('click', () => {
+    const ids = c.dataset.out.split(',');
+    post('/api/out', { elements: ids, stagger: 100 });
+  }));
+  $('#panic').addEventListener('click', () => post('/api/clear'));
+
+  /* ------------------------------------------------------- Teclado */
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape' && e.shiftKey) { e.preventDefault(); post('/api/clear'); return; }
+    if (typing) { if (e.key === 'Escape') e.target.blur(); return; }
+    if ($('#dlg').open) return;
+    const list = sel.list || 'items';
+    const arr = prod ? prod[list] : [];
+    const idx = arr.findIndex((i) => i.id === sel.id);
+    const cur = arr[idx];
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!arr.length) return;
+      const n = idx < 0 ? 0 : Math.max(0, Math.min(arr.length - 1, idx + (e.key === 'ArrowDown' ? 1 : -1)));
+      select(list, arr[n].id);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const other = e.key === 'ArrowRight' ? 'guests' : 'items';
+      if (prod && prod[other].length) { e.preventDefault(); select(other, prod[other][0].id); }
+    } else if (e.key === 'Enter' && cur) { e.preventDefault(); take(list, cur); }
+    else if (e.key === 'Escape' && cur) { e.preventDefault(); out(list, cur); }
+    else if (e.key === ' ') { e.preventDefault(); takeNext(); }
+    else if ((e.key === 'e' || e.key === 'E') && cur) { e.preventDefault(); startEdit(list, cur.id); }
+    else if (e.key === 'Delete' && cur) { e.preventDefault(); removeItem(list, cur); }
+    else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); $('#qName').focus(); }
+    else if (/^[1-9]$/.test(e.key) && prod) {
+      const g = prod.guests[Number(e.key) - 1];
+      if (g) { e.preventDefault(); onAir(g) ? out('guests', g) : take('guests', g); }
+    }
+  });
+
+  /* -------------------------------------------------------- Tempo real */
+  let refT;
+  function connect() {
+    const es = new EventSource('/api/events?client=producao');
+    es.addEventListener('open', () => { $('#led').classList.add('on'); $('#connTxt').textContent = 'conectado'; });
+    es.addEventListener('error', () => { $('#led').classList.remove('on'); $('#connTxt').textContent = 'reconectando…'; });
+    const onState = (e) => {
+      const st = JSON.parse(e.data);
+      elements = st.elements;
+      if (st.look && st.look.profile !== activeProfile) { activeProfile = st.look.profile; $('#profSel').value = activeProfile; renderProfileButtons(); }
+      if (prod) renderAll();
+      if (editing && editing.id) {
+        const it = findItem(editing.list, editing.id);
+        const badge = $('#editor h3 .onair');
+        if (it && !!badge !== onAir(it) && !$('#editor').contains(document.activeElement)) renderEditor();
+      }
+    };
+    es.addEventListener('sync', onState);
+    es.addEventListener('state', onState);
+    es.addEventListener('production', (e) => {
+      const d = JSON.parse(e.data);
+      clearTimeout(refT);
+      refT = setTimeout(() => {
+        if (d.id === prodId && !d.deleted) loadProduction();
+        else loadProductionList(prodId);
+      }, 60);
+    });
+  }
+
+  /* ---------------------------------------------------------- Início */
+  renderAddButtons();
+  loadProfiles().then(() => loadProductionList()).then(connect);
+})();
+</script>
+</body>
+</html>

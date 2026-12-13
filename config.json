@@ -1,5 +1,5 @@
 {
-  "port": 8089,
+  "port": 8088,
   "host": "0.0.0.0",
   "token": "",
   "persistState": true,
@@ -10,7 +10,8 @@
     "lowerthird": ["headline", "title", "name"],
     "tickerbar": ["ticker", "clock"],
     "field": ["live", "credit"],
-    "all": ["ticker", "clock", "headline", "title", "name", "tag", "live", "credit", "countdown"]
+    "branding": ["logo", "tag"],
+    "all": ["ticker", "clock", "headline", "title", "name", "tag", "live", "credit", "countdown", "logo"]
   },
 
   "defaults": {

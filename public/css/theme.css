@@ -333,6 +333,21 @@
   --text-delay-in: 120ms;
 }
 
+/* ================================================================ 14b */
+/* LOGO DO PROGRAMA — "bug" apoiado sobre a ponta direita do headline   */
+#gc-logo {
+  --right:      calc(var(--safe-right) + 6px);
+  --bottom:     calc(var(--row-title) - 4px);
+  --height:     84px;
+  --opacity:    1;
+  --logo-filter: none;
+
+  --anim-bar-in:   gc-wipe-r-in;
+  --anim-bar-out:  gc-wipe-r-out;
+  --anim-text-in:  gc-none;
+  --anim-text-out: gc-none;
+}
+
 /* ================================================================ 15 */
 /* VARIANTES — "variant" na API. Padrão: #gc-ELEMENTO.is-variant-NOME    */
 #gc-tag.is-variant-aovivo      { --bg: #D10000; }

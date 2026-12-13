@@ -1,12 +1,12 @@
 {
   "elements": {
     "tag": {
-      "visible": true,
+      "visible": false,
       "data": {
         "text": "URGENTE",
         "variant": "",
-        "effectIn": "pop",
-        "effectOut": "fade",
+        "effectIn": "skew",
+        "effectOut": "skew",
         "effectSwap": "",
         "style": {}
       },
@@ -15,11 +15,11 @@
     "title": {
       "visible": true,
       "data": {
-        "text": "ÁGUAS DE MATÃO",
-        "sub": "CONCESSIONÁRIA ARRUMA VAZAMENTO E PIORA A SITUAÇÃO",
+        "text": "OPERAÇÃO DA POLÍCIA CIVIL",
+        "sub": "EM MATÃO",
         "variant": "",
-        "effectIn": "",
-        "effectOut": "",
+        "effectIn": "skew",
+        "effectOut": "skew",
         "effectSwap": "",
         "style": {}
       },
@@ -28,13 +28,13 @@
     "name": {
       "visible": false,
       "data": {
-        "name": "Carla Kamel",
+        "name": "Deyvi Souza",
         "role": "Repórter",
-        "duration": 3.5,
+        "duration": 2,
         "duckTitle": true,
         "variant": "",
-        "effectIn": "fade",
-        "effectOut": "fade",
+        "effectIn": "skew",
+        "effectOut": "skew",
         "effectSwap": "",
         "style": {}
       },
@@ -43,12 +43,12 @@
     "headline": {
       "visible": true,
       "data": {
-        "text": "dona vera toma no rabo mais uma vez",
+        "text": "POLÍCIA CIVIL REALIZA OPERAÇÃO CONTRA TRÁFICO DE DROGAS|5 PESSOAS FORAM DETIDAS",
         "mode": "auto",
         "variant": "",
-        "effectIn": "",
-        "effectOut": "",
-        "effectSwap": "up",
+        "effectIn": "diagonal",
+        "effectOut": "diagonal",
+        "effectSwap": "",
         "style": {}
       },
       "until": 0
@@ -57,16 +57,15 @@
       "visible": true,
       "data": {
         "items": [
-          "nos siga nas redes sociais",
-          "moradores do bairro santa rosa reclamam de falta de água",
-          "brinquedo com problemas é removido de parquinho no jardim italia"
+          "Nos siga nas redes sociais: @tvcidadematao",
+          "Participe da promoção: MINHA CASA ILUMINADA - Envie a foto da sua casa para nosso WhatsApp (16) 99767-1065 e concorra a prêmios"
         ],
         "separator": "|",
-        "speed": 120,
-        "apply": "loop",
+        "speed": 150,
+        "apply": "now",
         "variant": "",
-        "effectIn": "fade",
-        "effectOut": "fade",
+        "effectIn": "",
+        "effectOut": "",
         "effectSwap": "",
         "style": {}
       },
@@ -88,26 +87,26 @@
     "live": {
       "visible": true,
       "data": {
-        "kind": "aovivo",
+        "kind": "video",
         "label": "",
-        "location": "Av. Mastropietro",
-        "detail": "Carla Kamel",
-        "showTime": false,
+        "location": "",
+        "detail": "Deyvi Souza",
+        "showTime": true,
         "timezone": "America/Sao_Paulo",
-        "dot": false,
+        "dot": true,
         "variant": "",
-        "effectIn": "",
-        "effectOut": "",
+        "effectIn": "skew",
+        "effectOut": "skew",
         "effectSwap": "",
         "style": {}
       },
       "until": 0
     },
     "credit": {
-      "visible": false,
+      "visible": true,
       "data": {
-        "prefix": "Imagens",
-        "text": "Jota Marcos",
+        "prefix": "IMAGENS",
+        "text": "Matão Urgente",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -119,28 +118,41 @@
     "countdown": {
       "visible": false,
       "data": {
-        "label": "AO VIVO EM",
+        "label": "Voltamos em",
         "mode": "down",
-        "duration": 10,
+        "duration": 120,
         "target": "",
         "endText": "",
-        "endAction": "hold",
-        "autostart": false,
+        "endAction": "hide",
+        "autostart": true,
         "variant": "",
         "effectIn": "",
         "effectOut": "",
         "effectSwap": "",
         "style": {},
-        "running": false,
-        "startedAt": 0,
+        "running": true,
+        "startedAt": 1796919327940,
         "accumulated": 0
+      },
+      "until": 0
+    },
+    "logo": {
+      "visible": true,
+      "data": {
+        "src": "img/a-voz-da-cidade.png",
+        "alt": "A Voz da Cidade",
+        "variant": "",
+        "effectIn": "flip",
+        "effectOut": "zoom",
+        "effectSwap": "",
+        "style": {}
       },
       "until": 0
     }
   },
   "look": {
-    "profile": "normal",
+    "profile": "avozdacidade",
     "overrides": {}
   },
-  "updatedAt": 1796864074080
+  "updatedAt": 1796923113658
 }

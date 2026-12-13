@@ -35,16 +35,20 @@ Requisito: **Node.js 18+** (sem dependências). `node server.js` — no Windows,
 
 | Endereço                               | Uso                                        |
 |----------------------------------------|--------------------------------------------|
-| `http://IP:8088/playout.html`          | Browser Input do vMix (1920×1080)          |
-| `http://IP:8088/control.html`          | Painel de controle e editor de layout      |
-| `http://IP:8088/producao.html`         | **Produção**: espelho de manchetes e GCs de convidados para operação ao vivo |
-| `http://IP:8088/campo.html`            | **Campo** (celular): repórter dispara manchete e convidados, com login |
-| `http://IP:8088/comerciais.html`       | **Comerciais**: cadastro de clientes e GCs para o disparo automático de VTs |
+| `http://IP:8088/playout`          | Browser Input do vMix (1920×1080)          |
+| `http://IP:8088/control`          | Painel de controle e editor de layout      |
+| `http://IP:8088/producao`         | **Produção**: espelho de manchetes e GCs de convidados para operação ao vivo |
+| `http://IP:8088/campo`            | **Campo** (celular): repórter dispara manchete e convidados, com login |
+| `http://IP:8088/comerciais`       | **Comerciais**: cadastro de clientes e GCs para o disparo automático de VTs |
 | `http://IP:8088/api/schema`            | Descrição completa da API (para o C++)     |
 
 `config.json`: porta, token, grupos, perfil inicial e valores padrão.
 `profiles.json` e `presets.json` são editados pela API/painel (ou à mão).
 `state.json` é criado automaticamente e guarda o que está no ar.
+
+Os endereços funcionam **com ou sem** `.html` (`/producao` = `/producao.html`;
+também `/controle` e `/painel` levam ao painel). Endereços antigos com `.html`
+continuam valendo — não é preciso reconfigurar o vMix.
 
 **vMix**: Add Input → Web Browser → URL do playout, 1920×1080. O fundo já é
 transparente. Recarregar o input (Refresh) restaura tudo como estava, inclusive
@@ -256,7 +260,7 @@ GCs (reordenar, duplicar, ativar, validade), prévia no perfil/variação do
 cliente, comando pronto para a automação (copiar curl/URL), botões para
 testar no ar e encerrar o VT, importar/exportar o `commercials.json` (mesclar
 ou substituir). `Ctrl+S` salva, `Ctrl+N` novo cliente, `/` busca. Com token no
-`config.json`, abra uma vez `comerciais.html?token=SEU_TOKEN` (fica salvo no
+`config.json`, abra uma vez `/comerciais?token=SEU_TOKEN` (fica salvo no
 navegador).
 
 Cada VT entra no **as-run** como "VT comercial — ENTROU / SAIU", com cliente,

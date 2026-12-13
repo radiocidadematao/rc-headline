@@ -1113,8 +1113,8 @@
       fn('⌨ Atalhos de teclado', '?', showShortcuts),
       h('div', { class: 'mt' }, 'Interface'),
       fn('◐ Aparência', 'temas claro e escuro', () => { editing = { list: 'appearance' }; renderEditor(); }),
-      fn('📱 Página de campo', 'celular do repórter', () => window.open('campo.html', '_blank')),
-      fn('💼 Comerciais', 'clientes e GCs dos VTs', () => window.open('comerciais.html', '_blank')));
+      fn('📱 Página de campo', 'celular do repórter', () => window.open('campo', '_blank')),
+      fn('💼 Comerciais', 'clientes e GCs dos VTs', () => window.open('comerciais', '_blank')));
     document.body.append(menuEl);
     const r = e.currentTarget.getBoundingClientRect();
     menuEl.style.left = r.left + 'px'; menuEl.style.top = (r.bottom + 4) + 'px';

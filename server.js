@@ -1867,12 +1867,15 @@ async function handleApi(req, res, url) {
 
 function serveStatic(req, res, url) {
   let p = decodeURIComponent(url.pathname);
-  if (p === '/') { res.writeHead(302, { Location: '/control.html' }); return res.end(); }
-  if (p === '/playout') p = '/playout.html';
-  if (p === '/control') p = '/control.html';
-  if (p === '/producao') p = '/producao.html';
-  if (p === '/campo') p = '/campo.html';
-  if (p === '/comerciais') p = '/comerciais.html';
+  if (p === '/') { res.writeHead(302, { Location: '/control' }); return res.end(); }
+  // endereços sem extensão: /producao → producao.html (e alguns apelidos)
+  const ALIAS = { '/controle': '/control', '/painel': '/control', '/producão': '/producao', '/produção': '/producao' };
+  if (p.length > 2 && p.endsWith('/') && !p.slice(1, -1).includes('/')) {
+    // "/producao/" quebraria os caminhos relativos (css/, js/): redireciona
+    res.writeHead(301, { Location: p.slice(0, -1) + url.search }); return res.end();
+  }
+  if (ALIAS[p.toLowerCase()]) p = ALIAS[p.toLowerCase()];
+  if (!path.extname(p) && fs.existsSync(path.join(PUBLIC_DIR, p.toLowerCase() + '.html'))) p = p.toLowerCase() + '.html';
   const file = path.normalize(path.join(PUBLIC_DIR, p));
   if (!file.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end('forbidden'); }
   fs.stat(file, (err, st) => {
@@ -1906,11 +1909,11 @@ server.listen(config.port, config.host, () => {
   console.log('');
   console.log(`  RC HEADLINE — Playout GC v${S.VERSION}`);
   console.log('  ─────────────────────────────────────────────');
-  console.log(`  Playout (vMix Browser Input): ${base}/playout.html`);
-  console.log(`  Painel de controle:           ${base}/control.html`);
-  console.log(`  Produção (operação rápida):   ${base}/producao.html`);
-  console.log(`  Campo (celular, com login):   ${base}/campo.html  · ${loadUsers().length} usuário(s) em users.json`);
-  console.log(`  Comerciais (clientes e GCs):  ${base}/comerciais.html  · ${commercialClients().length} cliente(s) em commercials.json`);
+  console.log(`  Playout (vMix Browser Input): ${base}/playout`);
+  console.log(`  Painel de controle:           ${base}/control`);
+  console.log(`  Produção (operação rápida):   ${base}/producao`);
+  console.log(`  Campo (celular, com login):   ${base}/campo  · ${loadUsers().length} usuário(s) em users.json`);
+  console.log(`  Comerciais (clientes e GCs):  ${base}/comerciais  · ${commercialClients().length} cliente(s) em commercials.json`);
   console.log(`  API:                          ${base}/api   (esquema: ${base}/api/schema)`);
   console.log(`  Perfil ativo: ${state.look.profile} (${S.VARIATION_LABELS[state.look.variation]}) · Token: ${config.token ? 'ativado' : 'desativado'}`);
   console.log(`  As-run: ${ASRUN_DIR} · Backups: ${BACKUP_DIR}`);

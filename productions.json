@@ -15,9 +15,7 @@
           "sub": "",
           "headline": "Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março",
           "mode": "auto",
-          "urgent": false,
-          "variation": "",
-          "profile": ""
+          "urgent": false
         }
       },
       {
@@ -30,9 +28,7 @@
           "sub": "",
           "headline": "Incêndio atinge depósito no bairro Industrial | Bombeiros controlam as chamas",
           "mode": "auto",
-          "urgent": false,
-          "variation": "",
-          "profile": ""
+          "urgent": true
         }
       },
       {
@@ -59,9 +55,7 @@
           "sub": "",
           "headline": "Campanha de vacinação é ampliada para todas as idades",
           "mode": "auto",
-          "urgent": false,
-          "variation": "",
-          "profile": ""
+          "urgent": false
         }
       },
       {
@@ -72,8 +66,7 @@
         "data": {
           "label": "URGENTE",
           "text": "Explosão atinge fábrica na zona industrial",
-          "sub": "Bombeiros isolam a área; não há informações sobre feridos",
-          "variation": ""
+          "sub": "Bombeiros isolam a área; não há informações sobre feridos"
         }
       },
       {
@@ -133,9 +126,7 @@
           "sub": "Ao vivo",
           "headline": "Moradores cobram semáforo no cruzamento da Rua 7 | Prefeitura promete estudo",
           "mode": "auto",
-          "urgent": false,
-          "variation": "",
-          "profile": ""
+          "urgent": false
         }
       },
       {
@@ -207,30 +198,21 @@
         "name": "Seu Antônio",
         "role": "Morador do bairro Industrial",
         "duration": 6
-      },
-      {
-        "id": "gc-mlesl1o",
-        "kind": "gc",
-        "notes": "",
-        "name": "Cido Ferrai",
-        "role": "Prefeito",
-        "duration": 8
       }
     ],
+    "lastTaken": "",
+    "updatedAt": 1796917429314,
     "groups": [
       {
         "id": "gr-barra",
-        "kind": "group",
         "name": "Ticker + hora",
         "structural": true,
         "stagger": 120,
-        "notes": "",
         "items": [
           {
             "id": "gm-tk",
             "kind": "ticker",
             "label": "",
-            "notes": "",
             "data": {
               "items": [
                 "Feira do produtor neste sábado na Praça da Matriz",
@@ -244,7 +226,6 @@
             "id": "gm-rl",
             "kind": "clock",
             "label": "",
-            "notes": "",
             "data": {
               "format": "HH:mm A",
               "timezone": "America/Sao_Paulo"
@@ -254,17 +235,14 @@
       },
       {
         "id": "gr-logo",
-        "kind": "group",
         "name": "Logo do programa",
         "structural": true,
         "stagger": 0,
-        "notes": "",
         "items": [
           {
             "id": "gm-lg",
             "kind": "logo",
             "label": "",
-            "notes": "",
             "data": {
               "src": "img/a-voz-da-cidade.png"
             }
@@ -273,17 +251,14 @@
       },
       {
         "id": "gr-plantao",
-        "kind": "group",
         "name": "Plantão (tag + ticker + hora)",
         "structural": false,
         "stagger": 120,
-        "notes": "",
         "items": [
           {
             "id": "gm-tg",
             "kind": "tag",
             "label": "",
-            "notes": "",
             "data": {
               "text": "URGENTE",
               "variant": "pulse"
@@ -293,7 +268,6 @@
             "id": "gm-tk2",
             "kind": "ticker",
             "label": "",
-            "notes": "",
             "data": {
               "items": [
                 "Incêndio atinge depósito no bairro Industrial",
@@ -306,7 +280,6 @@
             "id": "gm-rl2",
             "kind": "clock",
             "label": "",
-            "notes": "",
             "data": {
               "format": "HH:mm A",
               "timezone": "America/Sao_Paulo"
@@ -314,8 +287,6 @@
           }
         ]
       }
-    ],
-    "lastTaken": "it-pums4wf",
-    "updatedAt": 1797200741441
+    ]
   }
 }

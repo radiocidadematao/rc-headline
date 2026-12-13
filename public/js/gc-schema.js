@@ -11,15 +11,16 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '2.2.0';
+  const VERSION = '2.4.0';
 
   /* ------------------------------------------------------------ Elementos */
-  const ELEMENTS = ['tag', 'title', 'name', 'headline', 'ticker', 'clock', 'live', 'credit', 'countdown', 'logo'];
+  const ELEMENTS = ['tag', 'title', 'name', 'headline', 'ticker', 'clock', 'live', 'credit', 'countdown', 'logo', 'breaking', 'infobox', 'quote', 'social', 'stinger'];
 
   const ELEMENT_LABELS = {
     tag: 'Tag (URGENTE)', title: 'Título', name: 'Entrevistado', headline: 'Headline',
     ticker: 'Ticker', clock: 'Relógio', live: 'Participação ao vivo', credit: 'Crédito de imagens',
     countdown: 'Contagem', logo: 'Logo do programa',
+    breaking: 'Plantão (destaque)', infobox: 'Quadro de dados', quote: 'Citação', social: 'Redes sociais', stinger: 'Stinger (transição)',
   };
 
   /** Ações válidas para qualquer elemento. */
@@ -30,7 +31,7 @@
   const ACTIONS = BASE_ACTIONS;
 
   /** Transitórios: não entram em disparos de grupo, apenas saem com eles. */
-  const TRANSIENT = ['name'];
+  const TRANSIENT = ['name', 'stinger'];
 
   /* -------------------------------------------------------------- Efeitos */
   const EFFECTS = [
@@ -89,6 +90,18 @@
     credit:    [{ id: '', label: 'Padrão do perfil' }, { id: 'claro', label: 'Claro' }],
     countdown: [{ id: '', label: 'Padrão do perfil' }, { id: 'alerta', label: 'Vermelho (alerta)' }],
     logo:      [{ id: '', label: 'Padrão do perfil' }],
+    breaking:  [{ id: '', label: 'Padrão do perfil' }, { id: 'escuro', label: 'Escuro' }, { id: 'amarelo', label: 'Amarelo (alerta)' }],
+    infobox:   [{ id: '', label: 'Padrão do perfil' }, { id: 'claro', label: 'Claro' }],
+    quote:     [{ id: '', label: 'Padrão do perfil' }, { id: 'claro', label: 'Claro' }],
+    social:    [{ id: '', label: 'Padrão do perfil' }, { id: 'claro', label: 'Claro' }],
+    stinger:   [{ id: '', label: 'Padrão do perfil' }],
+  };
+
+  /** Redes do widget "social" (ícones genéricos, sem marcas). */
+  const SOCIAL_NETWORKS = {
+    instagram: { label: 'Instagram', icon: '@' }, whatsapp: { label: 'WhatsApp', icon: '✆' }, x: { label: 'X', icon: '@' },
+    youtube: { label: 'YouTube', icon: '▶' }, facebook: { label: 'Facebook', icon: 'f' }, tiktok: { label: 'TikTok', icon: '♪' },
+    site: { label: 'Site', icon: '⌂' }, email: { label: 'E-mail', icon: '✉' }, telefone: { label: 'Telefone', icon: '☎' },
   };
 
   /** Âncoras da logo. "lowerthird" acompanha o topo do lower third. */
@@ -112,6 +125,7 @@
     { key: 'effectOut',  type: 'enum',   label: 'Efeito de saída', options: EFFECT_IDS },
     { key: 'effectSwap', type: 'enum',   label: 'Efeito de troca de texto', options: SWAP_IDS },
     { key: 'style',      type: 'object', label: 'Variáveis CSS só deste elemento' },
+    { key: 'autoOut',    type: 'number', label: 'Sair sozinho após (0 = não)', unit: 's', min: 0, max: 3600, step: 1, default: 0 },
   ];
 
   const FIELDS = {
@@ -163,6 +177,30 @@
       { key: 'y', type: 'number', label: 'Deslocamento Y', unit: 'px', min: -1080, max: 1080, step: 1, default: 0 },
       { key: 'scale', type: 'number', label: 'Escala', min: 0.1, max: 5, step: 0.05, default: 1 },
     ],
+    breaking: [
+      { key: 'label', type: 'string', label: 'Selo', max: 40, default: 'URGENTE' },
+      { key: 'text',  type: 'text',   label: 'Texto principal', max: 300 },
+      { key: 'sub',   type: 'string', label: 'Linha de apoio', max: 300 },
+    ],
+    infobox: [
+      { key: 'title',  type: 'string', label: 'Título (ex.: Previsão do tempo)', max: 80 },
+      { key: 'rows',   type: 'list',   label: 'Linhas: Rótulo | Valor | Variação (uma por linha)' },
+      { key: 'footer', type: 'string', label: 'Fonte / rodapé', max: 120 },
+    ],
+    quote: [
+      { key: 'text',   type: 'text',   label: 'Citação', max: 400 },
+      { key: 'author', type: 'string', label: 'Autor', max: 120 },
+      { key: 'role',   type: 'string', label: 'Cargo / contexto', max: 160 },
+    ],
+    social: [
+      { key: 'network', type: 'enum',   label: 'Rede', options: Object.keys(SOCIAL_NETWORKS), default: 'instagram' },
+      { key: 'handle',  type: 'string', label: 'Perfil / número / endereço', max: 120 },
+      { key: 'text',    type: 'string', label: 'Chamada (ex.: Envie sua denúncia)', max: 160 },
+    ],
+    stinger: [
+      { key: 'src',      type: 'path',   label: 'Logo central (vazio = logo do programa)', max: 300 },
+      { key: 'duration', type: 'number', label: 'Duração', unit: 'ms', min: 600, max: 5000, step: 50, default: 1600 },
+    ],
     countdown: [
       { key: 'label',     type: 'string', label: 'Rótulo', max: 80, default: 'AO VIVO EM' },
       { key: 'mode',      type: 'enum',   label: 'Modo', options: ['down', 'up', 'target'], default: 'down' },
@@ -197,6 +235,10 @@
     v('--tracking', 'Espaçamento entre letras', 'number', { unit: 'em', min: -0.1, max: 0.5, step: 0.005 }),
     v('--transform', 'Caixa do texto', 'enum', { options: ['uppercase', 'none', 'capitalize', 'lowercase'] }),
     v('--font-style', 'Estilo da fonte', 'enum', { options: ['normal', 'italic'] }),
+    v('--el-scale', 'Escala do elemento', 'number', { min: 0.3, max: 3, step: 0.01 }),
+    v('--el-opacity', 'Opacidade do elemento', 'number', { min: 0, max: 1, step: 0.01 }),
+    v('--dur-in', 'Duração da entrada', 'ms', { unit: 'ms', min: 0, max: 4000, step: 10 }),
+    v('--dur-out', 'Duração da saída', 'ms', { unit: 'ms', min: 0, max: 4000, step: 10 }),
   ];
   const labelVars = () => [
     v('--pad-x', 'Margem interna', 'px', PX(0, 80)),
@@ -304,6 +346,41 @@
       v('--opacity', 'Opacidade', 'number', { min: 0, max: 1, step: 0.01 }),
       v('--logo-filter', 'Filtro (CSS)', 'text'),
     ] }],
+    breaking: [{ group: 'Plantão (destaque)', vars: [...commonVars(),
+      v('--top', 'Posição vertical (topo)', 'px', PX(0, 1080)),
+      v('--height', 'Altura', 'px', PX(40, 500)),
+      v('--label-bg', 'Fundo do selo', 'color'),
+      v('--label-fg', 'Texto do selo', 'color'),
+      v('--label-size', 'Tamanho do selo', 'px', PX(10, 120)),
+      v('--sub-size', 'Tamanho da linha de apoio', 'px', PX(8, 120)),
+    ] }],
+    infobox: [{ group: 'Quadro de dados', vars: [...commonVars(),
+      v('--top', 'Posição vertical (topo)', 'px', PX(0, 1080)),
+      v('--width', 'Largura', 'px', PX(200, 1200)),
+      v('--head-bg', 'Fundo do título', 'color'),
+      v('--head-fg', 'Texto do título', 'color'),
+      v('--value-size', 'Tamanho dos valores', 'px', PX(10, 120)),
+      v('--up', 'Cor de alta', 'color'),
+      v('--down', 'Cor de baixa', 'color'),
+    ] }],
+    quote: [{ group: 'Citação', vars: [...commonVars(),
+      v('--top', 'Posição vertical (topo)', 'px', PX(0, 1080)),
+      v('--width', 'Largura máxima', 'px', PX(300, 1800)),
+      v('--mark-color', 'Cor das aspas', 'color'),
+      v('--sub-size', 'Tamanho do autor', 'px', PX(8, 100)),
+    ] }],
+    social: [{ group: 'Redes sociais', vars: [...commonVars(),
+      v('--height', 'Altura', 'px', PX(14, 150)),
+      v('--icon-bg', 'Fundo do ícone', 'color'),
+      v('--icon-fg', 'Cor do ícone', 'color'),
+      v('--sub-size', 'Tamanho da chamada', 'px', PX(8, 100)),
+    ] }],
+    stinger: [{ group: 'Stinger', vars: [
+      v('--st-a', 'Cor do painel 1', 'color'),
+      v('--st-b', 'Cor do painel 2', 'color'),
+      v('--st-c', 'Cor do painel 3', 'color'),
+      v('--st-logo-h', 'Altura da logo', 'px', PX(60, 800)),
+    ] }],
     countdown: [{ group: 'Contagem', vars: [...commonVars(),
       v('--height', 'Altura', 'px', PX(14, 200)),
       v('--pad-x', 'Margem interna', 'px', PX(0, 80)),
@@ -319,7 +396,7 @@
     lowerthird: ['headline', 'title', 'name'],
     tickerbar: ['ticker', 'clock'],
     field: ['live', 'credit'],
-    all: ['ticker', 'clock', 'headline', 'title', 'name', 'tag', 'live', 'credit', 'countdown', 'logo'],
+    all: ['ticker', 'clock', 'headline', 'title', 'name', 'tag', 'live', 'credit', 'countdown', 'logo', 'breaking', 'infobox', 'quote', 'social'],
   };
 
   /* ------------------------------------------------------- Normalização */
@@ -470,6 +547,11 @@
       case 'live': return !!(data.location || data.detail);
       case 'credit': return !!data.text;
       case 'logo': return !!data.src;
+      case 'breaking': return !!(data.text || data.sub);
+      case 'infobox': return Array.isArray(data.rows) && data.rows.length > 0;
+      case 'quote': return !!data.text;
+      case 'social': return !!data.handle;
+      case 'stinger': return true;
       default: return true;
     }
   }
@@ -617,6 +699,11 @@
       case 'credit': return [d.prefix, d.text].filter(Boolean).join(': ');
       case 'countdown': return j(d.label, countdownValue(d, now || Date.now()).text);
       case 'logo': return d.src || '';
+      case 'breaking': return j(d.label, d.text, d.sub);
+      case 'infobox': return j(d.title, (d.rows || []).join(' · '));
+      case 'quote': return j(d.text, d.author);
+      case 'social': return j((SOCIAL_NETWORKS[d.network] || {}).label, d.handle, d.text);
+      case 'stinger': return 'stinger';
       default: return '';
     }
   }
@@ -641,6 +728,7 @@
       swaps: SWAPS,
       liveKinds: LIVE_KINDS,
       variants: VARIANTS,
+      socialNetworks: SOCIAL_NETWORKS,
       logoAnchors: LOGO_ANCHORS,
       layout: { scopes: LAYOUT_SCOPES, vars: LAYOUT_VARS, fontSuggestions: FONT_SUGGESTIONS },
     };
@@ -648,7 +736,7 @@
 
   return {
     VERSION, ELEMENTS, ELEMENT_LABELS, ACTIONS, BASE_ACTIONS, ELEMENT_ACTIONS, TRANSIENT,
-    EFFECTS, EFFECT_IDS, SWAPS, SWAP_IDS, LIVE_KINDS, VARIANTS, LOGO_ANCHORS, FIELDS, COMMON_FIELDS, RUNTIME,
+    EFFECTS, EFFECT_IDS, SWAPS, SWAP_IDS, LIVE_KINDS, VARIANTS, LOGO_ANCHORS, SOCIAL_NETWORKS, FIELDS, COMMON_FIELDS, RUNTIME,
     LAYOUT_VARS, LAYOUT_SCOPES, FONT_SUGGESTIONS, DEFAULT_DATA, DEFAULT_GROUPS,
     clone, toBool, toNum, toStyle, toVariant, normalizeData, mergeData, hasContent,
     actionsFor, resolveAction, SchemaError, countdownValue, formatDuration, parseTarget,

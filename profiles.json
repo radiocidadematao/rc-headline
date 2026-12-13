@@ -227,7 +227,10 @@
         "--c-credit": "rgba(6, 6, 60, 0.85)",
         "--c-countdown": "#06065A",
         "--avc-frame": "linear-gradient(90deg, #F2A100 0%, #FFE34D 22%, #F5B400 40%, #FFF07A 58%, #F2A100 80%, #F7C81E 100%)",
-        "--avc-frame-w": "5px"
+        "--avc-frame-w": "5px",
+        "--st-a": "#0A0B7F",
+        "--st-b": "linear-gradient(90deg, #F2A100 0%, #FFE34D 35%, #F5B400 60%, #FFF07A 85%, #F2A100 100%)",
+        "--st-c": "#D5041A"
       },
       "headline": {
         "--font-style": "italic",
@@ -321,7 +324,10 @@
         "--avc-frame": "linear-gradient(90deg, #F2A100 0%, #FFE34D 22%, #F5B400 40%, #FFF07A 58%, #F2A100 80%, #F7C81E 100%)",
         "--avc-frame-w": "5px",
         "--dur-in": "320ms",
-        "--dur-out": "260ms"
+        "--dur-out": "260ms",
+        "--st-a": "#0A0B7F",
+        "--st-b": "linear-gradient(90deg, #F2A100 0%, #FFE34D 35%, #F5B400 60%, #FFF07A 85%, #F2A100 100%)",
+        "--st-c": "#D5041A"
       },
       "headline": {
         "--font-style": "italic",
@@ -417,7 +423,10 @@
         "--avc-frame": "linear-gradient(90deg, #4A4A4A 0%, #9A9A9A 50%, #4A4A4A 100%)",
         "--avc-frame-w": "3px",
         "--dur-in": "650ms",
-        "--dur-out": "500ms"
+        "--dur-out": "500ms",
+        "--st-a": "#111116",
+        "--st-b": "linear-gradient(90deg, #4A4A4A 0%, #9A9A9A 50%, #4A4A4A 100%)",
+        "--st-c": "#2A2A33"
       },
       "headline": {
         "--font-style": "italic",
@@ -494,6 +503,381 @@
       "ticker": {
         "effectIn": "fade",
         "effectOut": "fade"
+      }
+    }
+  },
+  "redacao": {
+    "name": "Redação 24h",
+    "description": "Estilo de canal de notícias 24 horas: faixa branca com texto escuro, títulos em vermelho vivo, ticker preto e transições secas.",
+    "vars": {
+      "global": {
+        "--c-text": "#FFFFFF",
+        "--c-headline": "#FFFFFF",
+        "--c-title": "#CC0000",
+        "--c-name": "#CC0000",
+        "--c-ticker": "#111111",
+        "--c-clock": "#CC0000",
+        "--c-tag": "#CC0000",
+        "--c-live": "#CC0000",
+        "--c-live-info": "#111111",
+        "--c-breaking": "#CC0000",
+        "--c-panel": "rgba(17,17,17,0.92)",
+        "--c-countdown": "#111111",
+        "--dur-in": "300ms",
+        "--dur-out": "240ms",
+        "--st-a": "#111111",
+        "--st-b": "#FFFFFF",
+        "--st-c": "#CC0000"
+      },
+      "headline": {
+        "--fg": "#111111",
+        "--l2-weight": "500",
+        "--pad-x": "34px"
+      },
+      "infobox": {
+        "--head-bg": "#CC0000"
+      },
+      "quote": {
+        "--mark-color": "#CC0000"
+      },
+      "social": {
+        "--icon-bg": "#CC0000"
+      },
+      "countdown": {
+        "--label-bg": "#CC0000"
+      },
+      "live": {
+        "--time-bg": "#333333"
+      }
+    },
+    "data": {
+      "logo": {
+        "src": ""
+      },
+      "tag": {
+        "text": "AO VIVO",
+        "variant": "",
+        "effectIn": "wipe-right",
+        "effectOut": "wipe-right"
+      },
+      "headline": {
+        "effectIn": "wipe",
+        "effectOut": "wipe"
+      },
+      "title": {
+        "effectIn": "wipe",
+        "effectOut": "wipe"
+      },
+      "name": {
+        "effectIn": "wipe",
+        "effectOut": "wipe"
+      },
+      "breaking": {
+        "effectIn": "stretch",
+        "effectOut": "wipe"
+      }
+    }
+  },
+  "grafite": {
+    "name": "Estúdio Grafite",
+    "description": "Estética de equipamento de estúdio: grafite escuro, filetes laranja, tipografia mais leve e movimentos suaves.",
+    "vars": {
+      "global": {
+        "--c-text": "#F2F2F2",
+        "--c-headline": "#1B1C1F",
+        "--c-title": "#2A2B30",
+        "--c-name": "#2A2B30",
+        "--c-ticker": "#101114",
+        "--c-clock": "#FF5A1F",
+        "--c-tag": "#FF5A1F",
+        "--c-live": "#FF5A1F",
+        "--c-live-info": "#1B1C1F",
+        "--c-breaking": "#1B1C1F",
+        "--c-panel": "rgba(20,21,24,0.94)",
+        "--c-countdown": "#1B1C1F",
+        "--dur-in": "520ms",
+        "--dur-out": "380ms",
+        "--st-a": "#1B1C1F",
+        "--st-b": "#FF5A1F",
+        "--st-c": "#3A3B40"
+      },
+      "headline": {
+        "--l1-weight": "700",
+        "--single-weight": "700",
+        "--l2-weight": "400",
+        "--l2-color": "#B8B9BE"
+      },
+      "title": {
+        "--fg": "#FF7A3D",
+        "--weight": "600"
+      },
+      "name": {
+        "--fg": "#FF7A3D",
+        "--weight": "600"
+      },
+      "breaking": {
+        "--label-bg": "#FF5A1F",
+        "--label-fg": "#FFFFFF"
+      },
+      "infobox": {
+        "--head-bg": "#FF5A1F"
+      },
+      "quote": {
+        "--mark-color": "#FF5A1F"
+      },
+      "social": {
+        "--icon-bg": "#FF5A1F"
+      },
+      "countdown": {
+        "--label-bg": "#FF5A1F"
+      }
+    },
+    "data": {
+      "logo": {
+        "src": ""
+      },
+      "tag": {
+        "text": "AO VIVO",
+        "variant": "",
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "headline": {
+        "effectIn": "slide-up",
+        "effectOut": "fade"
+      },
+      "title": {
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "name": {
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "breaking": {
+        "effectIn": "wipe-up",
+        "effectOut": "fade"
+      }
+    }
+  },
+  "global": {
+    "name": "Global News",
+    "description": "Linguagem de agência internacional: azul-marinho em degradê, vermelho institucional e entradas empurradas.",
+    "vars": {
+      "global": {
+        "--c-text": "#FFFFFF",
+        "--c-headline": "linear-gradient(180deg, #16357A 0%, #0B1F4B 100%)",
+        "--c-title": "#B80F2E",
+        "--c-name": "#B80F2E",
+        "--c-ticker": "#08132E",
+        "--c-clock": "#B80F2E",
+        "--c-tag": "#B80F2E",
+        "--c-live": "#B80F2E",
+        "--c-live-info": "#0B1F4B",
+        "--c-breaking": "#B80F2E",
+        "--c-panel": "rgba(8,19,46,0.92)",
+        "--c-countdown": "#08132E",
+        "--st-a": "#0B1F4B",
+        "--st-b": "#FFFFFF",
+        "--st-c": "#B80F2E"
+      },
+      "infobox": {
+        "--head-bg": "#B80F2E"
+      },
+      "quote": {
+        "--mark-color": "#E0334F"
+      },
+      "social": {
+        "--icon-bg": "#B80F2E"
+      },
+      "countdown": {
+        "--label-bg": "#B80F2E"
+      }
+    },
+    "data": {
+      "logo": {
+        "src": ""
+      },
+      "tag": {
+        "text": "URGENTE",
+        "variant": "",
+        "effectIn": "push",
+        "effectOut": "push"
+      },
+      "headline": {
+        "effectIn": "push",
+        "effectOut": "push"
+      },
+      "title": {
+        "effectIn": "push",
+        "effectOut": "push"
+      },
+      "name": {
+        "effectIn": "push",
+        "effectOut": "push"
+      },
+      "breaking": {
+        "effectIn": "push",
+        "effectOut": "push"
+      }
+    }
+  },
+  "claro": {
+    "name": "Claro institucional",
+    "description": "Visual claro e limpo para programas institucionais, entrevistas e conteúdo de serviço.",
+    "vars": {
+      "global": {
+        "--c-text": "#FFFFFF",
+        "--c-headline": "#FFFFFF",
+        "--c-title": "#1A1A1A",
+        "--c-name": "#1A1A1A",
+        "--c-ticker": "#F2F2F2",
+        "--c-clock": "#1A1A1A",
+        "--c-tag": "#E30613",
+        "--c-live": "#E30613",
+        "--c-live-info": "#1A1A1A",
+        "--c-breaking": "#E30613",
+        "--c-panel": "rgba(255,255,255,0.95)",
+        "--c-credit": "rgba(255,255,255,0.9)",
+        "--c-countdown": "#1A1A1A",
+        "--st-a": "#FFFFFF",
+        "--st-b": "#1A1A1A",
+        "--st-c": "#E30613"
+      },
+      "headline": {
+        "--fg": "#1A1A1A",
+        "--l2-color": "#4A4A4A"
+      },
+      "ticker": {
+        "--fg": "#1A1A1A",
+        "--sep-color": "#E30613"
+      },
+      "infobox": {
+        "--fg": "#1A1A1A",
+        "--head-bg": "#1A1A1A"
+      },
+      "quote": {
+        "--fg": "#1A1A1A",
+        "--mark-color": "#E30613"
+      },
+      "social": {
+        "--fg": "#1A1A1A",
+        "--icon-bg": "#1A1A1A"
+      },
+      "credit": {
+        "--fg": "#1A1A1A"
+      },
+      "live": {
+        "--time-bg": "#1A1A1A"
+      },
+      "countdown": {
+        "--label-bg": "#E30613"
+      }
+    },
+    "data": {
+      "logo": {
+        "src": ""
+      },
+      "tag": {
+        "text": "AO VIVO",
+        "variant": "",
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "headline": {
+        "effectIn": "wipe",
+        "effectOut": "wipe"
+      },
+      "title": {
+        "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "name": {
+        "effectIn": "fade",
+        "effectOut": "fade"
+      }
+    }
+  },
+  "eleicoes": {
+    "name": "Eleições / apuração",
+    "description": "Tema para cobertura eleitoral: roxo profundo e ciano, com aberturas a partir do centro.",
+    "vars": {
+      "global": {
+        "--c-text": "#FFFFFF",
+        "--c-headline": "#3B1E8F",
+        "--c-title": "#00B8D9",
+        "--c-name": "#00B8D9",
+        "--c-ticker": "#1E0F4F",
+        "--c-clock": "#00B8D9",
+        "--c-tag": "#00B8D9",
+        "--c-live": "#00B8D9",
+        "--c-live-info": "#3B1E8F",
+        "--c-breaking": "#3B1E8F",
+        "--c-panel": "rgba(30,15,79,0.92)",
+        "--c-countdown": "#1E0F4F",
+        "--st-a": "#3B1E8F",
+        "--st-b": "#00B8D9",
+        "--st-c": "#1E0F4F"
+      },
+      "title": {
+        "--fg": "#0B0B2B",
+        "--sub-color": "#0B0B2B"
+      },
+      "name": {
+        "--fg": "#0B0B2B",
+        "--sub-color": "#0B0B2B"
+      },
+      "clock": {
+        "--fg": "#0B0B2B"
+      },
+      "tag": {
+        "--fg": "#0B0B2B"
+      },
+      "live": {
+        "--label-fg": "#0B0B2B"
+      },
+      "breaking": {
+        "--label-bg": "#00B8D9",
+        "--label-fg": "#0B0B2B"
+      },
+      "infobox": {
+        "--head-bg": "#00B8D9",
+        "--head-fg": "#0B0B2B",
+        "--up": "#4ADE80"
+      },
+      "quote": {
+        "--mark-color": "#00B8D9"
+      },
+      "countdown": {
+        "--label-bg": "#00B8D9",
+        "--label-fg": "#0B0B2B"
+      }
+    },
+    "data": {
+      "logo": {
+        "src": ""
+      },
+      "tag": {
+        "text": "APURAÇÃO",
+        "variant": "",
+        "effectIn": "center",
+        "effectOut": "center"
+      },
+      "headline": {
+        "effectIn": "center",
+        "effectOut": "center"
+      },
+      "title": {
+        "effectIn": "wipe",
+        "effectOut": "wipe"
+      },
+      "name": {
+        "effectIn": "wipe",
+        "effectOut": "wipe"
+      },
+      "breaking": {
+        "effectIn": "center",
+        "effectOut": "center"
       }
     }
   }

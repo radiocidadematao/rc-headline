@@ -1,55 +1,59 @@
 {
   "elements": {
     "tag": {
-      "visible": false,
+      "visible": true,
       "data": {
-        "text": "URGENTE",
+        "text": "AO VIVO",
         "variant": "",
-        "effectIn": "push",
-        "effectOut": "skew",
+        "effectIn": "wipe-right",
+        "effectOut": "wipe-right",
         "effectSwap": "",
-        "style": {}
+        "style": {},
+        "autoOut": 0
       },
       "until": 0
     },
     "title": {
-      "visible": false,
+      "visible": true,
       "data": {
-        "text": "PARQUE DOS IPÊS É ATINGIDO POR ",
-        "sub": "INCÊNDIO",
+        "text": "Trânsito",
+        "sub": "Ao vivo",
         "variant": "",
-        "effectIn": "skew",
-        "effectOut": "skew",
+        "effectIn": "wipe",
+        "effectOut": "wipe",
         "effectSwap": "",
-        "style": {}
+        "style": {},
+        "autoOut": 0
       },
       "until": 0
     },
     "name": {
       "visible": false,
       "data": {
-        "name": "Rita Gonçalves",
-        "role": "Policial Civil",
+        "name": "Carla Abu Câmbio",
+        "role": "Apresentadora",
         "duration": 8,
         "duckTitle": true,
         "variant": "",
-        "effectIn": "skew",
+        "effectIn": "wipe",
         "effectOut": "wipe",
         "effectSwap": "",
-        "style": {}
+        "style": {},
+        "autoOut": 0
       },
       "until": 0
     },
     "headline": {
-      "visible": false,
+      "visible": true,
       "data": {
-        "text": "AGORA: INCÊNDIO DE GRANDES PROPORÇÕES",
+        "text": "Moradores cobram semáforo no cruzamento da Rua 7 | Prefeitura promete estudo",
         "mode": "auto",
         "variant": "",
-        "effectIn": "diagonal",
-        "effectOut": "diagonal",
+        "effectIn": "wipe",
+        "effectOut": "wipe",
         "effectSwap": "",
-        "style": {}
+        "style": {},
+        "autoOut": 0
       },
       "until": 0
     },
@@ -57,23 +61,24 @@
       "visible": true,
       "data": {
         "items": [
-          "asdasd",
-          "xxxx",
-          "cccc"
+          "Feira do produtor neste sábado na Praça da Matriz",
+          "Inscrições abertas para cursos gratuitos no Centro Cultural",
+          "Previsão: calor de 33 graus e chuva no fim da tarde"
         ],
         "separator": "|",
-        "speed": 150,
+        "speed": 120,
         "apply": "now",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
         "effectSwap": "",
-        "style": {}
+        "style": {},
+        "autoOut": 0
       },
       "until": 0
     },
     "clock": {
-      "visible": false,
+      "visible": true,
       "data": {
         "format": "HH:mm A",
         "timezone": "America/Sao_Paulo",
@@ -81,58 +86,62 @@
         "effectIn": "",
         "effectOut": "",
         "effectSwap": "",
-        "style": {}
+        "style": {},
+        "autoOut": 0
       },
       "until": 0
     },
     "live": {
-      "visible": false,
+      "visible": true,
       "data": {
         "kind": "aovivo",
         "label": "",
-        "location": "",
-        "detail": "",
-        "showTime": false,
+        "location": "Praça da Matriz",
+        "detail": "Repórter Ana Lima",
+        "showTime": true,
         "timezone": "America/Sao_Paulo",
         "dot": true,
         "variant": "",
         "effectIn": "skew",
         "effectOut": "skew",
         "effectSwap": "",
-        "style": {}
+        "style": {},
+        "autoOut": 0
       },
       "until": 0
     },
     "credit": {
-      "visible": false,
+      "visible": true,
       "data": {
-        "prefix": "REPRODUÇÃO",
-        "text": "Flávio Fernandes (Fala Araraquara)",
+        "prefix": "Imagens",
+        "text": "Cinegrafista amador",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
         "effectSwap": "",
-        "style": {}
+        "style": {},
+        "autoOut": 0
       },
       "until": 0
     },
     "countdown": {
       "visible": false,
       "data": {
-        "label": "AO VIVO EM",
+        "label": "Voltamos em",
         "mode": "down",
-        "duration": 60,
+        "duration": 120,
         "target": "",
         "endText": "",
-        "endAction": "hold",
-        "autostart": false,
+        "endAction": "hide",
+        "autostart": true,
         "variant": "",
         "effectIn": "",
         "effectOut": "",
         "effectSwap": "",
         "style": {},
-        "running": false,
-        "startedAt": 0,
+        "autoOut": 0,
+        "running": true,
+        "startedAt": 1796979999546,
         "accumulated": 0
       },
       "until": 0
@@ -140,38 +149,110 @@
     "logo": {
       "visible": false,
       "data": {
-        "src": "img/a-voz-da-cidade.png",
+        "src": "",
         "alt": "A Voz da Cidade",
-        "anchor": "bottom-right",
-        "x": 32,
+        "anchor": "lowerthird",
+        "x": 0,
         "y": 0,
-        "scale": 0.7,
+        "scale": 1,
         "variant": "",
         "effectIn": "pop",
         "effectOut": "fade",
         "effectSwap": "",
-        "style": {}
+        "style": {},
+        "autoOut": 0
+      },
+      "until": 0
+    },
+    "breaking": {
+      "visible": true,
+      "data": {
+        "label": "URGENTE",
+        "text": "Explosão atinge fábrica na zona industrial",
+        "sub": "Bombeiros isolam a área; não há informações sobre feridos",
+        "variant": "",
+        "effectIn": "stretch",
+        "effectOut": "wipe",
+        "effectSwap": "",
+        "style": {},
+        "autoOut": 0
+      },
+      "until": 0
+    },
+    "infobox": {
+      "visible": true,
+      "data": {
+        "title": "Previsão do tempo",
+        "rows": [
+          "Hoje | 33° / 21° | chuva à tarde",
+          "Amanhã | 30° / 20° | nublado",
+          "Sábado | 28° / 19° | sol"
+        ],
+        "footer": "Fonte: Inmet",
+        "variant": "",
+        "effectIn": "",
+        "effectOut": "",
+        "effectSwap": "",
+        "style": {},
+        "autoOut": 0
+      },
+      "until": 0
+    },
+    "quote": {
+      "visible": true,
+      "data": {
+        "text": "Vamos reabrir a avenida ainda nesta semana, assim que a perícia terminar.",
+        "author": "João Mendes",
+        "role": "Secretário de Obras",
+        "variant": "",
+        "effectIn": "",
+        "effectOut": "",
+        "effectSwap": "",
+        "style": {},
+        "autoOut": 0
+      },
+      "until": 0
+    },
+    "social": {
+      "visible": true,
+      "data": {
+        "network": "whatsapp",
+        "handle": "(11) 99999-0000",
+        "text": "Envie sua denúncia",
+        "variant": "",
+        "effectIn": "",
+        "effectOut": "",
+        "effectSwap": "",
+        "style": {},
+        "autoOut": 0
+      },
+      "until": 0
+    },
+    "stinger": {
+      "visible": false,
+      "data": {
+        "src": "",
+        "duration": 1600,
+        "variant": "",
+        "effectIn": "",
+        "effectOut": "",
+        "effectSwap": "",
+        "style": {},
+        "autoOut": 0
       },
       "until": 0
     }
   },
   "look": {
-    "profile": "avozdacidade",
+    "profile": "redacao",
     "overrides": {}
   },
   "saved": {
     "logo": null,
-    "effects": {
-      "name": {
-        "effectOut": "wipe"
-      },
-      "tag": {
-        "effectIn": "push"
-      }
-    }
+    "effects": {}
   },
   "takeover": null,
   "suspended": null,
   "fieldBlocked": false,
-  "updatedAt": 1796959748902
+  "updatedAt": 1796980429418
 }

@@ -1,0 +1,23 @@
+STINGER — A VOZ DA CIDADE
+=========================
+
+Arquivos
+  a-voz-da-cidade-stinger.mov   ProRes 4444 com canal alfa, 1920x1080, 60 fps, 1,7 s
+  a-voz-da-cidade-stinger.webm  VP9 com alfa (versão leve, para navegador / pré-visualização)
+
+Como usar no vMix (transição Stinger)
+  1. Add Input > Video > escolha a-voz-da-cidade-stinger.mov
+  2. Em Settings > Transitions (ou no botão de configuração de transição), escolha
+     "Stinger 1" e selecione esse input.
+  3. Transition Point (ponto de corte): 800 ms
+     A tela fica totalmente coberta entre ~550 ms e ~1050 ms; o corte em 800 ms
+     acontece no meio da cobertura.
+  4. Duração da transição: 1700 ms.
+
+Alternativa sem vídeo: o próprio playout tem o stinger embutido.
+  - Botão "◆ Stinger" na Produção, ou
+  - API:  POST /api/stinger/in   (opcional: {"duration": 1600})
+  - Ou no menu ▾ de um item do espelho: "◆ No ar com stinger" — o item entra
+    no ponto de corte, escondido pela transição.
+  O stinger do playout usa as cores e a logo do perfil ativo (no perfil
+  A Voz da Cidade: azul, dourado e vermelho com a logo do programa).

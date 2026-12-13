@@ -52,6 +52,26 @@
       { key: 'items', type: 'list',   label: 'Itens (um por linha)' },
       { key: 'speed', type: 'number', label: 'Velocidade (px/s)', min: 5, max: 2000, step: 5, default: 150 },
     ] },
+    breaking: { label: 'Plantão', icon: 'PL', fields: [
+      { key: 'label', type: 'string', label: 'Selo', max: 40, default: 'URGENTE' },
+      { key: 'text',  type: 'text',   label: 'Texto principal', max: 300 },
+      { key: 'sub',   type: 'string', label: 'Linha de apoio', max: 300 },
+    ] },
+    infobox: { label: 'Dados', icon: 'DD', fields: [
+      { key: 'title',  type: 'string', label: 'Título (ex.: Previsão do tempo)', max: 80 },
+      { key: 'rows',   type: 'list',   label: 'Linhas: Rótulo | Valor | Variação' },
+      { key: 'footer', type: 'string', label: 'Fonte / rodapé', max: 120 },
+    ] },
+    quote: { label: 'Citação', icon: 'CI', fields: [
+      { key: 'text',   type: 'text',   label: 'Citação', max: 400 },
+      { key: 'author', type: 'string', label: 'Autor', max: 120 },
+      { key: 'role',   type: 'string', label: 'Cargo / contexto', max: 160 },
+    ] },
+    social: { label: 'Redes', icon: 'RS', fields: [
+      { key: 'network', type: 'enum',   label: 'Rede', options: Object.keys(S.SOCIAL_NETWORKS), default: 'instagram' },
+      { key: 'handle',  type: 'string', label: 'Perfil / número', max: 120 },
+      { key: 'text',    type: 'string', label: 'Chamada', max: 160 },
+    ] },
     countdown: { label: 'Contagem', icon: 'CT', fields: [
       { key: 'label',     type: 'string', label: 'Rótulo', max: 80, default: 'AO VIVO EM' },
       { key: 'mode',      type: 'enum',   label: 'Modo', options: ['down', 'up', 'target'], default: 'down' },
@@ -178,6 +198,8 @@
       case 'clock': return [{ element: 'clock', action: 'in', data: { format: d.format, timezone: d.timezone || undefined } }];
       case 'logo': return [{ element: 'logo', action: 'in', data: d.src ? { src: d.src } : {} }];
       case 'group': return groupCommands(item, 'take');
+      case 'breaking': case 'infobox': case 'quote': case 'social':
+        return [{ element: item.kind, action: 'in', data: { ...d } }];
       case 'countdown': return [
         { element: 'countdown', action: 'update', data: { label: d.label, mode: d.mode, duration: d.duration, target: d.target, endText: d.endText, endAction: d.endAction } },
         { element: 'countdown', action: 'reset' },
@@ -218,6 +240,10 @@
       case 'clock': return el('clock').visible;
       case 'logo': return el('logo').visible && (!d.src || el('logo').data.src === d.src);
       case 'group': return groupState(item, elements) === 'on';
+      case 'breaking': return el('breaking').visible && eq(el('breaking').data.text, d.text);
+      case 'infobox': return el('infobox').visible && eq(el('infobox').data.title, d.title) && (el('infobox').data.rows || []).join('|') === (d.rows || []).join('|');
+      case 'quote': return el('quote').visible && eq(el('quote').data.text, d.text);
+      case 'social': return el('social').visible && eq(el('social').data.handle, d.handle);
       default: return false;
     }
   }
@@ -236,6 +262,10 @@
       case 'countdown': return { main: d.label, sub: d.mode === 'target' ? `até ${d.target}` : `${d.duration}s` };
       case 'clock': return { main: 'Relógio', sub: d.format };
       case 'logo': return { main: 'Logo', sub: d.src };
+      case 'breaking': return { main: d.text, sub: [d.label, d.sub].filter(clean).join(' · ') };
+      case 'infobox': return { main: d.title || 'Quadro de dados', sub: (d.rows || []).map((r) => String(r).split('|')[0].trim()).join(' · ') };
+      case 'quote': return { main: d.text, sub: [d.author, d.role].filter(clean).join(' · ') };
+      case 'social': return { main: d.handle, sub: [(S.SOCIAL_NETWORKS[d.network] || {}).label, d.text].filter(clean).join(' · ') };
       case 'group': return { main: item.name, sub: (item.items || []).map((m) => (KINDS[m.kind] || {}).label).join(' + ') };
       default: return { main: '', sub: '' };
     }

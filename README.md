@@ -1,4 +1,4 @@
-# RC Headline — Playout de GC para vMix (v2.3)
+# RC Headline — Playout de GC para vMix (v2.4)
 
 Playout em HTML5 (fundo transparente, 1920×1080) com API de controle própria,
 pensada para ser usada por um controlador externo (ex.: programa Windows em
@@ -18,6 +18,11 @@ animadas, e podem ser disparados individualmente, em grupo ou por presets.
 | `live`      | Participação externa: AO VIVO / POR TELEFONE / VIDEOCHAMADA… + local, repórter e hora local | |
 | `credit`    | Crédito de imagens ("IMAGENS: CINEGRAFISTA AMADOR")        |                         |
 | `countdown` | Contagem regressiva, progressiva ou até um horário         | `start`, `pause`, `reset` |
+| `breaking`  | Plantão em destaque: faixa grande no meio da tela (selo, texto, linha de apoio) |  |
+| `infobox`   | Quadro de dados: tempo, cotações, placar (linhas `Rótulo \| Valor \| Variação`) |  |
+| `quote`     | Citação em destaque (texto, autor, cargo) |  |
+| `social`    | Redes sociais / contato da redação (rede, perfil, chamada) |  |
+| `stinger`   | Transição de tela cheia (toca e sai sozinho); usa cores e logo do perfil |  |
 | `logo`      | Logo do programa: `src` (`img/arquivo.png` ou URL), `anchor` (posição), `x`/`y` (deslocamento em px), `scale` |  |
 
 Ações válidas para todos: `in`, `out`, `toggle`, `update`.
@@ -93,6 +98,11 @@ Troca de texto (`effectSwap`): `up` `down` `left` `fade` `cut`.
 | `acidente`       | Acidentes e tragédias: tons neutros, tudo em fade, nada pisca |
 | `comercial`      | Temática / informe publicitário: paleta de marca, tag "INFORME PUBLICITÁRIO" |
 | `esporte`        | Exemplo de tema temático                                   |
+| `redacao`        | Redação 24h: faixa branca, títulos vermelhos, ticker preto, transições secas |
+| `grafite`        | Estúdio Grafite: grafite escuro com filetes laranja, tipografia leve |
+| `global`         | Global News: azul-marinho em degradê e vermelho institucional |
+| `claro`          | Claro institucional: visual claro para entrevistas e serviço |
+| `eleicoes`       | Eleições / apuração: roxo e ciano, aberturas pelo centro |
 | `avozdacidade`   | **A Voz da Cidade**: azul profundo, moldura dourada, títulos vermelhos, fonte itálica pesada, pontas inclinadas e logo sobre a faixa |
 | `avozdacidade-urgente` | A Voz da Cidade — urgente: faixa vermelha com moldura dourada, tag URGENTE pulsando, entradas rápidas |
 | `avozdacidade-dark` | A Voz da Cidade — dark, para notícias fatais/policiais: grafite, moldura cinza, logo em preto e branco, sem pulsos, transições lentas |
@@ -162,6 +172,24 @@ Interface compacta para operar o programa ao vivo. Tudo fica salvo no servidor
 - Teclado: `↑↓` seleciona, `←→` troca entre espelho, grupos e convidados,
   `Enter` no ar, `Esc` tira, `E` edita, `Del` exclui, `N` novo convidado,
   `Ctrl+S` salva.
+
+## 6.0a Controles avançados, monitores e stinger
+
+- **⚙ Elementos** (Produção): para cada elemento — IN/OUT com ou sem animação,
+  deslocamento X/Y, escala, opacidade, cores de fundo e texto, tamanho, estilo
+  e caixa do texto, efeitos e durações de entrada/saída e **saída automática**
+  (`autoOut`, em segundos, vale para qualquer elemento). Tudo é ajuste ao vivo,
+  vale por cima do perfil e vai no arquivo do projeto.
+- **Duplo clique** em um item: coloca no ar; se já estiver no ar, tira.
+- **Monitores ampliados**: ⤢ em cada monitor ou tecla `F` (lado a lado);
+  alterna Preview / Lado a lado / Programa; `Esc` fecha.
+- **Stinger**: botão "◆ Stinger" no topo, `POST /api/stinger/in`, ou
+  "◆ No ar com stinger" no menu ▾ de um item — o item (e a troca de tema)
+  entra no ponto de corte, escondido pela transição. A versão em vídeo para a
+  transição Stinger do vMix está na pasta `stinger/` (ProRes 4444 com alfa,
+  ponto de corte em 800 ms).
+- O menu **☰** do topo reúne nova/duplicar/renomear/excluir produção e
+  salvar/abrir projeto.
 
 ## 6.0 Ancoragem automática
 
@@ -269,6 +297,12 @@ Campos por elemento (tipos completos em `/api/schema`):
 | `live` | `kind`, `label`, `location`, `detail`, `showTime`, `timezone`, `dot` |
 | `credit` | `prefix`, `text` |
 | `countdown` | `label`, `mode`, `duration`, `target`, `endText`, `endAction`, `autostart` |
+| `breaking` | `label`, `text`, `sub` |
+| `infobox` | `title`, `rows` (array ou uma por linha: `Rótulo \| Valor \| Variação`; `+`/`▲` verde, `-`/`▼` vermelho), `footer` |
+| `quote` | `text`, `author`, `role` |
+| `social` | `network` (`instagram`, `whatsapp`, `x`, `youtube`, `facebook`, `tiktok`, `site`, `email`, `telefone`), `handle`, `text` |
+| `stinger` | `src` (logo central; vazio = logo do programa), `duration` (ms) |
+| todos | `autoOut` — sai sozinho após N segundos (0 = não) |
 | `logo` | `src`, `alt`, `anchor` (`lowerthird`, `top-left`, `top-center`, `top-right`, `middle-left`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`), `x`, `y` (px), `scale` |
 
 ### 7.3 Grupos, lote e presets
@@ -388,7 +422,11 @@ retomar meu playout" e "Bloquear novos disparos do campo". O interruptor
 exigem esse token (o token principal também é aceito). Assim a equipe de campo
 recebe um token que só dispara gráficos de campo.
 
-### 7.4f Tema no disparo
+### 7.4f Tema e stinger no disparo
+
+`.../take` e `.../next` aceitam `{"stinger":true}`: o stinger toca e o item
+entra no ponto de corte (metade da duração), com corte seco por baixo da
+transição. Pode ser combinado com `profile`.
 
 `/api/productions/{id}/items/{itemId}/take` e `/api/productions/{id}/next`
 aceitam `{"profile":"avozdacidade-urgente"}`: o tema muda antes de o item

@@ -484,6 +484,96 @@
     async update(patch) { this.setData(patch); this.render(); }
   }
 
+  /* ====================================================== PLANTÃO DESTAQUE */
+  class Breaking extends GCElement {
+    constructor() { super('breaking'); this.cur = this.el.querySelector('.gc-swap__cur'); }
+    render() {
+      const q = (x) => this.cur.querySelector(x);
+      q('.gc-breaking__label-text').textContent = clean(this.data.label);
+      q('.gc-breaking__label').hidden = !clean(this.data.label);
+      q('.gc-breaking__text').textContent = clean(this.data.text);
+      q('.gc-breaking__sub').textContent = clean(this.data.sub);
+    }
+  }
+
+  /* ======================================================= QUADRO DE DADOS */
+  class Infobox extends GCElement {
+    constructor() { super('infobox'); this.cur = this.el.querySelector('.gc-swap__cur'); }
+    render() {
+      const q = (x) => this.cur.querySelector(x);
+      q('.gc-infobox__head').textContent = clean(this.data.title);
+      q('.gc-infobox__foot').textContent = clean(this.data.footer);
+      const box = q('.gc-infobox__rows');
+      box.innerHTML = '';
+      (this.data.rows || []).slice(0, 8).forEach((line) => {
+        const [l, v, d] = String(line).split('|').map(clean);
+        const row = document.createElement('div'); row.className = 'gc-infobox__row';
+        const a = document.createElement('span'); a.className = 'gc-infobox__l'; a.textContent = l || '';
+        const b = document.createElement('span'); b.className = 'gc-infobox__v'; b.textContent = v || '';
+        row.append(a, b);
+        if (d) {
+          const c = document.createElement('span');
+          c.className = 'gc-infobox__d' + (/^[+▲↑]/.test(d) ? ' up' : /^[-−▼↓]/.test(d) ? ' down' : '');
+          c.textContent = d; row.append(c);
+        }
+        box.append(row);
+      });
+    }
+  }
+
+  /* ================================================================ CITAÇÃO */
+  class Quote extends GCElement {
+    constructor() { super('quote'); this.cur = this.el.querySelector('.gc-swap__cur'); }
+    render() {
+      const q = (x) => this.cur.querySelector(x);
+      q('.gc-quote__text').textContent = clean(this.data.text);
+      q('.gc-quote__author').textContent = clean(this.data.author);
+      q('.gc-quote__role').textContent = clean(this.data.role);
+    }
+  }
+
+  /* ========================================================= REDES SOCIAIS */
+  class Social extends GCElement {
+    constructor() { super('social'); this.cur = this.el.querySelector('.gc-swap__cur'); }
+    render() {
+      const q = (x) => this.cur.querySelector(x);
+      const net = S.SOCIAL_NETWORKS[this.data.network] || { icon: '@' };
+      q('.gc-social__icon').textContent = net.icon;
+      q('.gc-social__handle').textContent = clean(this.data.handle);
+      q('.gc-social__text').textContent = clean(this.data.text);
+    }
+  }
+
+  /* ================================================================ STINGER */
+  // Transição de tela cheia: toca a animação inteira e sai sozinho.
+  class Stinger extends GCElement {
+    constructor() {
+      super('stinger');
+      this.img = this.el.querySelector('.st-img');
+      this.logoBox = this.el.querySelector('.st-logo');
+    }
+    render() {
+      const logo = GC.elements.logo;
+      const src = this.data.src || (logo && logo.data.src) || '';
+      if (src) { if (this.img.getAttribute('src') !== src) this.img.setAttribute('src', src); this.logoBox.hidden = false; this.el.style.setProperty('--st-mask', `url("${src}")`); }
+      else { this.logoBox.hidden = true; }
+      this.el.style.setProperty('--st-dur', (Number(this.data.duration) || 1600) + 'ms');
+    }
+    async show(patch) {
+      if (patch) this.setData(patch);
+      this.render();
+      const token = ++this.token;
+      this.setState('out');
+      void this.el.offsetWidth;
+      this.setState('entering');
+      await animationsDone(this.el);
+      if (token !== this.token) return;
+      this.setState('out');
+    }
+    async hide() { ++this.token; this.setState('out'); }
+    async update(patch) { this.setData(patch); this.render(); }
+  }
+
   /* ================================================ Ancoragem dinâmica */
   // Sem manchete no ar, o "topo do lower third" desce para cima do ticker:
   // título/GC ficam ancorados ali (e maiores) e o crédito acompanha.
@@ -682,6 +772,11 @@
   GC.elements.live = new Live();
   GC.elements.countdown = new Countdown();
   GC.elements.logo = new Logo();
+  GC.elements.breaking = new Breaking();
+  GC.elements.infobox = new Infobox();
+  GC.elements.quote = new Quote();
+  GC.elements.social = new Social();
+  GC.elements.stinger = new Stinger();
   GC.elements.tag = new Tag();
 
   // relógios internos

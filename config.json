@@ -31,11 +31,20 @@
       "live",
       "credit",
       "countdown",
-      "logo"
+      "logo",
+      "breaking",
+      "infobox",
+      "quote",
+      "social"
     ],
     "branding": [
       "logo",
       "tag"
+    ],
+    "destaques": [
+      "breaking",
+      "infobox",
+      "quote"
     ]
   },
   "defaults": {
@@ -69,6 +78,12 @@
       "label": "AO VIVO EM",
       "mode": "down",
       "duration": 60
+    },
+    "breaking": {
+      "label": "URGENTE"
+    },
+    "stinger": {
+      "duration": 1600
     }
   }
 }

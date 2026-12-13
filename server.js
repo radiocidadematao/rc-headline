@@ -171,6 +171,12 @@ function productionView(p) {
   const structural = [...new Set([].concat(...p.groups.filter((g) => g.structural).map((g) => P.elementsOf(g))))];
   return { ...p, items, guests, groups, structuralElements: structural, onAir: items.filter((i) => i.onAir).map((i) => i.id).concat(guests.filter((g) => g.onAir).map((g) => g.id)) };
 }
+/** Com stinger: a transição toca e o item entra no ponto de corte (tela coberta). */
+function withStinger(cmds, on) {
+  if (!S.toBool(on || false)) return cmds;
+  const cutAt = Math.round((Number(state.elements.stinger.data.duration) || 1600) * 0.5);
+  return [{ element: 'stinger', action: 'in' }].concat(cmds.map((c) => ({ ...c, delay: (Number(c.delay) || 0) + cutAt, cut: c.profile ? undefined : true })));
+}
 /** Tema escolhido no disparo (vence o tema gravado no item; "" = não muda). */
 function withProfile(cmds, profile) {
   if (profile === undefined || profile === null) return cmds;
@@ -228,7 +234,7 @@ if (config.persistState) {
       const s = saved.elements[el];
       if (!s) continue;
       state.elements[el].data = S.mergeData(state.elements[el].data, S.normalizeData(el, s.data, { internal: true }));
-      state.elements[el].visible = el === 'name' ? false : !!s.visible;
+      state.elements[el].visible = el === 'name' || el === 'stinger' ? false : !!s.visible;
     }
     if (saved.look) {
       if (profiles[saved.look.profile]) state.look.profile = saved.look.profile;
@@ -315,6 +321,17 @@ function scheduleAutoHide(element, ms) {
 function updateTimers(element, action, delay, cut) {
   const st = state.elements[element];
   const now = Date.now();
+  // saída automática genérica (autoOut) e stinger (passageiro)
+  if (element !== 'name' && element !== 'countdown') {
+    clearTimeout(timers['auto_' + element]);
+    if (element === 'stinger') {
+      if (st.visible) timers.auto_stinger = setTimeout(() => { st.visible = false; persist(); broadcastState(); }, delay + (Number(st.data.duration) || 1600) + 150);
+    } else if (st.visible && action === 'in' && Number(st.data.autoOut) > 0) {
+      timers['auto_' + element] = setTimeout(() => {
+        if (state.elements[element].visible && !state.takeover) { try { run([{ element, action: 'out' }], 'auto'); } catch (e) { /* ok */ } }
+      }, delay + Number(st.data.autoOut) * 1000 + (cut ? 0 : 600));
+    }
+  }
   if (element === 'name') {
     if (!st.visible) { clearTimeout(timers.name); st.until = 0; return; }
     if ((action === 'in' || action === 'update') && st.data.duration > 0) {
@@ -1078,7 +1095,7 @@ async function handleApi(req, res, url) {
       if (!p.items.length) throw new ApiError(400, 'o espelho está vazio');
       const idx = p.items.findIndex((i) => i.id === p.lastTaken);
       const item = p.items[(idx + 1) % p.items.length];
-      const executed = run(withProfile(P.takeCommands(item), params.profile), source);
+      const executed = run(withStinger(withProfile(P.takeCommands(item), params.profile), params.stinger), source);
       p.lastTaken = item.id; productionChanged(p);
       return json(res, 200, { ok: true, taken: item.id, executed });
     }
@@ -1126,7 +1143,7 @@ async function handleApi(req, res, url) {
     if (c === 'take' || c === 'out' || c === 'toggle') {
       let op = c;
       if (op === 'toggle') op = (isGroup ? P.groupState(item, state.elements) !== 'off' : P.isOnAir(item, state.elements)) ? 'out' : 'take';
-      const executed = run(op === 'take' ? withProfile(P.takeCommands(item), params.profile) : P.outCommands(item), source);
+      const executed = run(op === 'take' ? withStinger(withProfile(P.takeCommands(item), params.profile), params.stinger) : withStinger(P.outCommands(item), params.stinger), source);
       if (op === 'take' && !isGuest && !isGroup) { p.lastTaken = item.id; productionChanged(p); }
       else broadcast('production', { id: p.id, updatedAt: p.updatedAt });
       return json(res, 200, { ok: true, action: op, executed });

@@ -35,18 +35,18 @@
   header { height:44px; flex:none; display:flex; align-items:center; gap:8px; padding:0 10px; background:var(--p1); border-bottom:1px solid var(--line); }
   .brand { white-space:nowrap; font:800 13px "Segoe UI", system-ui, sans-serif; letter-spacing:.14em; color:#fff; padding-right:10px; border-right:1px solid var(--line); margin-right:2px; }
   .brand b { color:var(--air2); }
-  header select { width:auto; min-width:150px; max-width:220px; }
+  header select { width:auto; min-width:130px; max-width:190px; }
   header { overflow:hidden; }
   header > * { flex-shrink:0; }
   .sp { flex:1; }
-  .clock { font:700 18px "Consolas", ui-monospace, monospace; letter-spacing:.04em; color:#fff; padding:0 8px; }
+  .clock { font:700 17px "Consolas", ui-monospace, monospace; letter-spacing:.04em; color:#fff; padding:0 8px; }
   .conn { display:flex; align-items:center; gap:5px; color:var(--mut); font-size:11px; }
   .led { width:8px; height:8px; border-radius:50%; background:#a33; }
   .led.on { background:var(--ok); }
   .profiles { display:flex; gap:2px; }
 
   .fixed { height:40px; flex:none; display:flex; align-items:center; gap:5px; padding:0 10px; background:var(--p2); border-bottom:1px solid var(--line); overflow-x:auto; }
-  .fixed .lbl { color:var(--dim); font-size:10px; letter-spacing:.12em; text-transform:uppercase; margin:0 2px 0 4px; }
+  .fixed .lbl { white-space:nowrap; color:var(--dim); font-size:10px; letter-spacing:.12em; text-transform:uppercase; margin:0 2px 0 4px; }
   .chip { display:flex; align-items:center; gap:6px; padding:4px 9px; max-width:240px; }
   .chip .lt { width:7px; height:7px; border-radius:50%; background:#3a3f4a; flex:none; }
   .chip .mem { color:var(--mut); font-weight:400; overflow:hidden; text-overflow:ellipsis; max-width:120px; }
@@ -88,6 +88,10 @@
   .kind.ticker { background:#3a1d5c; color:#e3cfff; }
   .kind.countdown { background:#114a4a; color:#c4fff6; }
   .kind.group { background:#203a2a; color:#c9f5d8; }
+  .kind.breaking { background:#8a0d1a; color:#ffd6db; }
+  .kind.infobox { background:#0f3d5c; color:#cfeaff; }
+  .kind.quote { background:#4a3a1a; color:#ffe9b8; }
+  .kind.social { background:#1d4a3a; color:#c8f7e1; }
   .txt { min-width:0; }
   .txt .main { font-weight:700; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-transform:uppercase; }
   .txt .sub { color:var(--mut); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -136,6 +140,33 @@
   .slider { display:grid; grid-template-columns: 1fr 64px; gap:6px; align-items:center; }
   kbd { font:700 10px "Consolas", monospace; background:#252932; border:1px solid #343a46; border-bottom-width:2px; border-radius:3px; padding:0 4px; color:#cfd3db; }
   .foot { flex:none; padding:6px 10px; border-top:1px solid var(--line); background:var(--p1); }
+
+  /* monitores ampliados */
+  .mon .cap .zoom { background:transparent; border-color:transparent; color:var(--mut); padding:0 4px; font-size:13px; }
+  .mon .cap .zoom:hover { color:#fff; background:var(--p3); }
+  .montools { display:none; }
+  .monitors.expanded { position:fixed; inset:0; z-index:250; background:#06070a; padding:56px 32px 28px; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:28px; border:0; }
+  .monitors.expanded .montools { display:flex; position:absolute; top:12px; left:0; right:0; justify-content:center; gap:6px; align-items:center; }
+  .monitors.expanded .montools .ttl { color:var(--mut); font-size:11px; letter-spacing:.14em; text-transform:uppercase; margin-right:10px; }
+  .monitors.expanded .mon { width:min(46vw, calc((100vh - 120px) * 16 / 9)); }
+  .monitors.expanded.only-pv .mon.pgm, .monitors.expanded.only-pgm .mon.pv { display:none; }
+  .monitors.expanded.only-pv .mon, .monitors.expanded.only-pgm .mon { width:min(94vw, calc((100vh - 120px) * 16 / 9)); }
+  .monitors.expanded .mon .cap { height:26px; font-size:13px; }
+  .monitors.expanded .mon .cap .lbl { font-size:12px; }
+
+  /* inspetor de elementos */
+  .insp-tabs { display:flex; flex-wrap:wrap; gap:3px; margin-bottom:8px; }
+  .insp-tabs button { padding:3px 7px; font-size:10.5px; }
+  .insp-tabs button.on { background:var(--sel); border-color:var(--sel); color:#111; }
+  .insp-tabs button.air::after { content:" ●"; color:var(--air2); }
+  .insp-sec { margin-top:10px; padding-top:8px; border-top:1px solid var(--line); }
+  .insp-sec h4 { margin:0 0 4px; font:700 10px "Segoe UI", sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
+  .ctl { display:grid; grid-template-columns: 118px 1fr 62px 20px; gap:6px; align-items:center; padding:3px 0; }
+  .ctl .l { font-size:11px; color:var(--mut); }
+  .ctl.over .l { color:#ffd877; }
+  .ctl input[type=number] { padding:3px 5px; }
+  .ctl .colorpair { display:flex; gap:4px; }
+  .ctl .colorpair input[type=color] { width:32px; height:26px; padding:1px; flex:none; }
 
   /* filtro do espelho */
   .filter { flex:none; display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:6px 10px; border-bottom:1px solid var(--line); background:#111317; }
@@ -190,20 +221,23 @@
 <header>
   <div class="brand">RC <b>●</b> PRODUÇÃO</div>
   <select id="prodSel" title="Produção"></select>
-  <button class="ghost" id="prodNew" title="Nova produção">＋ Nova</button>
-  <button class="ghost" id="prodDup" title="Duplicar (ex.: programa de amanhã)">⧉ Duplicar</button>
+  <button class="ghost" id="hdrMenu" title="Produção e projeto: nova, duplicar, renomear, excluir, salvar/abrir arquivo">☰</button>
+  <span hidden><button id="prodNew"></button>
+  <button class="ghost" id="prodDup" title="Duplicar produção (ex.: programa de amanhã)">⧉</button>
   <button class="ghost" id="prodRen" title="Renomear / perfil padrão">✎</button>
-  <button class="ghost" id="prodDel" title="Excluir produção">🗑</button>
+  <button id="prodDel"></button></span>
   <div class="sepv"></div>
   <div class="profiles" id="profBtns"></div>
-  <select id="profSel" title="Todos os perfis" style="min-width:110px;width:130px"></select>
-  <button class="ghost" id="fxBtn" title="Estilo das animações de entrada/saída">✦ Animações</button>
+  <select id="profSel" title="Todos os perfis" style="min-width:100px;width:120px"></select>
+  <button class="ghost" id="fxBtn" title="Animações de entrada/saída de todos os elementos">✦ Animações</button>
+  <button class="ghost" id="inspBtn" title="Controles avançados de cada elemento: posição, escala, cores, tempos">⚙ Elementos</button>
+  <button class="ghost" id="stingerBtn" title="Toca o stinger (transição de tela cheia)">◆ Stinger</button>
   <span class="sp"></span>
   <label class="fieldsw" id="fieldSw" title="Permite ou bloqueia disparos remotos da equipe de campo"><input type="checkbox" id="fieldAllow" checked> Campo</label>
-  <div class="conn"><span class="led" id="led"></span><span id="connTxt">offline</span></div>
+  <div class="conn" id="connBox" title="offline"><span class="led" id="led"></span><span id="connTxt" hidden>offline</span></div>
   <div class="clock" id="clock">--:--:--</div>
-  <button class="ghost" id="projSave" title="Salvar projeto: baixa um arquivo com perfis, presets, produções, layout, animações e posição da logo">⬇ Salvar</button>
-  <button class="ghost" id="projLoad" title="Abrir projeto: carrega um arquivo salvo (substitui as configurações atuais)">⬆ Abrir</button>
+  <span hidden><button id="projSave"></button>
+  <button id="projLoad"></button></span>
   <input type="file" id="projFile" accept=".json,application/json" hidden>
   <button class="warn" id="clearContent" title="Tira do ar tudo, menos os grupos fixos (estruturais)">LIMPAR CONTEÚDO</button>
   <button class="danger" id="panic" title="Tira TUDO do ar instantaneamente (Shift+Esc)">LIMPAR TUDO</button>
@@ -230,6 +264,10 @@
   <button class="chip" data-el="live"><span class="lt"></span>AO VIVO <span class="mem"></span></button>
   <button class="chip" data-el="credit"><span class="lt"></span>CRÉDITO <span class="mem"></span></button>
   <button class="chip" data-el="countdown"><span class="lt"></span>CONTAGEM <span class="mem"></span></button>
+  <button class="chip" data-el="breaking"><span class="lt"></span>PLANTÃO <span class="mem"></span></button>
+  <button class="chip" data-el="infobox"><span class="lt"></span>DADOS <span class="mem"></span></button>
+  <button class="chip" data-el="quote"><span class="lt"></span>CITAÇÃO <span class="mem"></span></button>
+  <button class="chip" data-el="social"><span class="lt"></span>REDES <span class="mem"></span></button>
 </div>
 
 <main>
@@ -250,7 +288,7 @@
     </div>
     <div class="list" id="items"></div>
     <div class="foot hint">
-      <kbd>↑</kbd><kbd>↓</kbd> selecionar · <kbd>←</kbd><kbd>→</kbd> trocar de lista · <kbd>Enter</kbd> no ar · <kbd>Esc</kbd> tirar · <kbd>Espaço</kbd> próximo · <kbd>E</kbd> editar · <kbd>Del</kbd> excluir · <kbd>1</kbd>–<kbd>9</kbd> GC · <kbd>N</kbd> novo convidado · <kbd>Shift</kbd>+<kbd>Esc</kbd> limpar tudo
+      <kbd>↑</kbd><kbd>↓</kbd> selecionar · <kbd>←</kbd><kbd>→</kbd> trocar de lista · <kbd>Enter</kbd> no ar · <kbd>Esc</kbd> tirar · <kbd>Espaço</kbd> próximo · <kbd>E</kbd> editar · <kbd>Del</kbd> excluir · <kbd>1</kbd>–<kbd>9</kbd> GC · <kbd>N</kbd> novo convidado · <kbd>F</kbd> ampliar monitores · <kbd>Shift</kbd>+<kbd>Esc</kbd> limpar tudo
     </div>
   </section>
 
@@ -271,14 +309,19 @@
 
   <!-- ================= MONITORES / EDITOR -->
   <section class="col">
-    <div class="monitors">
+    <div class="monitors" id="monitors">
+      <div class="montools">
+        <span class="ttl">Monitores</span>
+        <button data-mon="pv">Preview</button><button data-mon="both">Lado a lado</button><button data-mon="pgm">Programa</button>
+        <button class="ghost" data-mon="close" title="Fechar (Esc)">✕ Fechar</button>
+      </div>
       <div class="mon pv">
-        <div class="cap"><span class="lbl">Preview</span><span class="what" id="pvWhat">nada selecionado</span><button class="take" id="pvTake">▶ NO AR</button></div>
+        <div class="cap"><span class="lbl">Preview</span><span class="what" id="pvWhat">nada selecionado</span><button class="take" id="pvTake">▶ NO AR</button><button class="zoom" data-zoom="pv" title="Ampliar (F)">⤢</button></div>
         <div class="screen"><iframe id="pvw" src="playout.html?standalone=1&fit=1&noreport=1&bg=161616"></iframe></div>
       </div>
       <div class="mon pgm">
-        <div class="cap"><span class="lbl">Programa</span><span class="what" id="pgmWhat"></span></div>
-        <div class="screen"><iframe src="playout.html?fit=1&noreport=1&bg=161616"></iframe></div>
+        <div class="cap"><span class="lbl">Programa</span><span class="what" id="pgmWhat"></span><button class="zoom" data-zoom="pgm" title="Ampliar">⤢</button></div>
+        <div class="screen"><iframe id="pgmFrame" src="playout.html?fit=1&noreport=1&bg=161616"></iframe></div>
       </div>
     </div>
     <div class="editor" id="editor"></div>
@@ -304,7 +347,7 @@
       else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
       else el.setAttribute(k, v === true ? '' : v);
     }
-    kids.flat().forEach((c) => c !== null && c !== undefined && c !== false && el.append(c.nodeType ? c : String(c)));
+    kids.flat(Infinity).forEach((c) => c !== null && c !== undefined && c !== false && el.append(c.nodeType ? c : String(c)));
     return el;
   }
   let toastT;
@@ -479,7 +522,7 @@
   $('#profSel').addEventListener('change', (e) => applyProfile(e.target.value));
 
   /* ------------------------------------------------------------ Listas */
-  const KIND_SHORT = { manchete: 'MAN', live: 'VIVO', credit: 'CRÉD', title: 'TÍT', tag: 'TAG', ticker: 'TICK', countdown: 'CONT', clock: 'RELÓG', logo: 'LOGO', gc: 'GC', group: 'GRUPO' };
+  const KIND_SHORT = { manchete: 'MAN', live: 'VIVO', credit: 'CRÉD', title: 'TÍT', tag: 'TAG', ticker: 'TICK', countdown: 'CONT', clock: 'RELÓG', logo: 'LOGO', gc: 'GC', group: 'GRUPO', breaking: 'PLANT', infobox: 'DADOS', quote: 'CITA', social: 'REDE' };
   function renderAddButtons() {
     const box = $('#addBtns'); box.innerHTML = '';
     for (const [k, def] of Object.entries(P.KINDS)) box.append(h('button', { onclick: () => startNew('items', k) }, '＋ ' + def.label));
@@ -494,7 +537,7 @@
     const st = stateOf(list, it);
     const isGuest = list === 'guests', isGroup = list === 'groups';
     const cls = 'row' + (st === 'on' ? ' air' : st === 'partial' ? ' part' : '') + (sel.list === list && sel.id === it.id ? ' sel' : '') + (list === 'items' && it.id === nextId() ? ' next' : '');
-    const row = h('div', { class: cls, draggable: 'true', 'data-id': it.id, 'data-list': list, onclick: () => select(list, it.id), ondblclick: () => take(list, it) },
+    const row = h('div', { class: cls, draggable: 'true', 'data-id': it.id, 'data-list': list, onclick: () => select(list, it.id), ondblclick: () => (stateOf(list, it) !== 'off' ? out(list, it) : take(list, it)) },
       h('span', { class: 'grip', title: 'Arraste para reordenar' }, '⋮⋮'),
       h('span', { class: 'num' }, isGuest ? (i < 9 ? String(i + 1) : '') : String(i + 1).padStart(2, '0')),
       h('span', { class: 'kind ' + (isGuest ? 'gc' : it.kind) }, isGuest ? 'GC' : KIND_SHORT[it.kind]),
@@ -624,6 +667,10 @@
   /* Menu "▾": coloca no ar já trocando o tema (o tema muda antes do item entrar) */
   let menuEl = null;
   function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; previewSelection(); } }
+  async function takeWithStinger(list, it) {
+    const r = await post(`${base()}/${list}/${it.id}/take`, { stinger: true });
+    if (r.ok) flash(it.id);
+  }
   function themeMenu(list, it, anchor) {
     closeMenu();
     const fam = prod && prod.profile ? prod.profile.split('-')[0] : '';
@@ -635,6 +682,8 @@
       onfocus: () => showPreview(it, P.summary(it).main, p ? p.id : ''),
     }, p ? p.name : 'Tema atual (sem trocar)', h('small', {}, sub || (p && p.id === activeProfile ? 'ativo' : '')));
     menuEl = h('div', { class: 'menu' },
+      h('div', { class: 'mt' }, 'Transição'),
+      h('button', { onclick: () => { closeMenu(); takeWithStinger(list, it); } }, '◆ No ar com stinger', h('small', {}, 'entra no ponto de corte')),
       h('div', { class: 'mt' }, 'Colocar no ar com tema'),
       entry(null, look ? (profiles.find((p) => p.id === look.profile) || {}).name : ''),
       famP.map((p) => entry(p)),
@@ -739,6 +788,7 @@
     if (!editing) { box.append(h('div', { class: 'hint' }, 'Clique em um item para vê-lo no PREVIEW e editá-lo. Duplo clique ou Enter coloca no ar.')); return; }
     if (editing.list === 'logo') return renderLogoPanel(box);
     if (editing.list === 'effects') return renderEffectsPanel(box);
+    if (editing.list === 'inspect') return renderInspector(box);
     if (editing.list === 'groups') return renderGroupEditor(box);
     const isGuest = editing.list === 'guests';
     const it = editing.id ? findItem(editing.list, editing.id) : null;
@@ -891,6 +941,10 @@
     headline: { text: 'Manchete de exemplo | Segunda linha da manchete' }, ticker: { items: ['Primeiro item do ticker', 'Segundo item do ticker'] },
     clock: {}, live: { kind: 'aovivo', location: 'Local do link', detail: 'Repórter' }, credit: { text: 'Cinegrafista' },
     countdown: { label: 'Ao vivo em', duration: 60 }, logo: { src: 'img/a-voz-da-cidade.png' },
+    breaking: { label: 'URGENTE', text: 'Texto do plantão em destaque', sub: 'Linha de apoio' },
+    infobox: { title: 'Cotações', rows: ['Dólar | R$ 5,42 | +0,3%', 'Euro | R$ 6,01 | -0,2%'], footer: 'Fonte: exemplo' },
+    quote: { text: 'Uma frase de exemplo para a citação em destaque.', author: 'Nome do autor', role: 'Cargo' },
+    social: { network: 'instagram', handle: '@perfil', text: 'Siga a gente' },
   };
   $('#fxBtn').addEventListener('click', () => { editing = { list: 'effects' }; renderEditor(); });
   const fxOptions = (sel) => S.EFFECTS.map((e) => { const o = h('option', { value: e.id }, e.label); if (e.id === sel) o.selected = true; return o; });
@@ -919,7 +973,7 @@
       } }, 'Aplicar'),
       h('button', { class: 'ghost', title: 'Todos voltam ao padrão do perfil', onclick: () => post('/api/effects/clear', { element: 'all' }) }, '↺')));
     box.append(h('div', { class: 'fxrow fxhead' }, h('span', {}, 'Elemento'), h('span', {}, 'Entrada'), h('span', {}, 'Saída'), h('span', {}, 'Troca de texto'), h('span'), h('span')));
-    for (const el of S.ELEMENTS) {
+    for (const el of S.ELEMENTS.filter((x) => x !== 'stinger')) {
       const d = (elements && elements[el] && elements[el].data) || {};
       const fixed = !!fixedFx[el];
       const mk = (key, opts) => { const sel = h('select', {}, opts(d[key] || '')); sel.addEventListener('change', () => post('/api/effects/set', { element: el, [key]: sel.value })); return sel; };
@@ -930,6 +984,158 @@
         h('button', { title: 'Testar no PREVIEW', onclick: () => testFx(el, { effectIn: sIn.value, effectOut: sOut.value }) }, '▶'),
         h('button', { class: 'ghost', title: 'Voltar ao padrão do perfil', disabled: fixed ? null : true, onclick: () => post('/api/effects/clear', { element: el }) }, '↺')));
     }
+  }
+
+  /* ------------------------------------------------- Menu do topo (☰) */
+  $('#hdrMenu').addEventListener('click', (e) => {
+    closeMenu();
+    const it = (label, sub, id) => h('button', { onclick: () => { closeMenu(); $('#' + id).click(); } }, label, h('small', {}, sub));
+    menuEl = h('div', { class: 'menu' },
+      h('div', { class: 'mt' }, 'Produção'),
+      it('＋ Nova produção', '', 'prodNew'), it('⧉ Duplicar', 'ex.: programa de amanhã', 'prodDup'),
+      it('✎ Renomear / perfil padrão', '', 'prodRen'), it('🗑 Excluir produção', '', 'prodDel'),
+      h('div', { class: 'mt' }, 'Projeto (arquivo)'),
+      it('⬇ Salvar projeto', 'tudo em um .json', 'projSave'), it('⬆ Abrir projeto', 'substitui o atual', 'projLoad'));
+    document.body.append(menuEl);
+    const r = e.currentTarget.getBoundingClientRect();
+    menuEl.style.left = r.left + 'px'; menuEl.style.top = (r.bottom + 4) + 'px';
+    menuEl.querySelector('button').focus();
+  });
+
+  /* -------------------------------------------- Monitores ampliados */
+  const mons = $('#monitors');
+  function setMonitors(mode) {
+    if (mode === 'close' || !mode) { mons.classList.remove('expanded', 'only-pv', 'only-pgm'); return; }
+    mons.classList.add('expanded');
+    mons.classList.toggle('only-pv', mode === 'pv');
+    mons.classList.toggle('only-pgm', mode === 'pgm');
+    $$('.montools [data-mon]').forEach((b) => b.classList.toggle('cur', b.dataset.mon === mode));
+  }
+  $$('[data-zoom]').forEach((b) => b.addEventListener('click', () => setMonitors(b.dataset.zoom)));
+  $$('.montools [data-mon]').forEach((b) => b.addEventListener('click', () => setMonitors(b.dataset.mon)));
+
+  /* ------------------------------------------------------------ Stinger */
+  $('#stingerBtn').addEventListener('click', () => post('/api/stinger/in'));
+
+  /* ------------------------------------------- Inspetor de elementos */
+  // Controles finos por elemento: posição, escala, opacidade, cores,
+  // texto, tempos de animação e saída automática. Tudo é ajuste ao vivo
+  // (/api/layout) e vai junto no arquivo do projeto.
+  let inspEl = 'headline';
+  const pgmFrame = $('#pgmFrame');
+  function computedVar(el, name) {
+    try {
+      const d = pgmFrame.contentDocument;
+      const t = d.getElementById('gc-' + el);
+      return t ? d.defaultView.getComputedStyle(t).getPropertyValue(name).trim() : '';
+    } catch (e) { return ''; }
+  }
+  let inspPatch = {}, inspT;
+  function setVar(el, name, value) {
+    inspPatch[el] = inspPatch[el] || {};
+    inspPatch[el][name] = value;
+    clearTimeout(inspT);
+    inspT = setTimeout(() => { const vars = inspPatch; inspPatch = {}; post('/api/layout', { vars }); }, 80);
+  }
+  const toHex = (c) => {
+    if (/^#[0-9a-f]{6}$/i.test(c)) return c;
+    const m3 = String(c).match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i);
+    if (m3) return '#' + m3[1] + m3[1] + m3[2] + m3[2] + m3[3] + m3[3];
+    const r = String(c).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    return r ? '#' + [r[1], r[2], r[3]].map((x) => Number(x).toString(16).padStart(2, '0')).join('') : '#000000';
+  };
+  $('#inspBtn').addEventListener('click', () => { editing = { list: 'inspect' }; renderEditor(); });
+  function renderInspector(box) {
+    const el = inspEl;
+    const vis = !!(elements && elements[el] && elements[el].visible);
+    const over = ((look && look.overrides) || {})[el] || {};
+    const cur = (name) => (over[name] !== undefined ? over[name] : computedVar(el, name));
+    box.append(h('h3', {}, 'Controles avançados', vis ? h('span', { class: 'pill onair' }, 'ON AIR') : null));
+    box.append(h('div', { class: 'insp-tabs' }, S.ELEMENTS.map((e) => h('button', {
+      class: (e === el ? 'on' : '') + (elements && elements[e] && elements[e].visible ? ' air' : ''),
+      onclick: () => { inspEl = e; renderEditor(); },
+    }, S.ELEMENT_LABELS[e].replace(/ \(.*\)/, '')))));
+    box.append(h('div', { class: 'btns', style: 'margin-top:0' },
+      h('button', { class: 'take', onclick: () => post(`/api/${el}/in`) }, '▶ IN'),
+      h('button', { class: 'out', onclick: () => post(`/api/${el}/out`) }, '■ OUT'),
+      h('button', { onclick: () => post(`/api/${el}/in`, { cut: true }) }, 'IN corte'),
+      h('button', { onclick: () => post(`/api/${el}/out`, { cut: true }) }, 'OUT corte'),
+      h('button', { class: 'ghost', title: 'Testar a animação no PREVIEW', onclick: () => testFx(el) }, '▶ testar no preview')));
+    if (el === 'stinger') {
+      box.append(h('p', { class: 'hint' }, 'O stinger cobre a tela inteira entre 34% e 66% da duração; o ponto de corte é a metade. Use "◆ No ar com stinger" no menu ▾ de um item para trocar de assunto escondido pela transição.'));
+    }
+    const sec = (title, rows) => h('div', { class: 'insp-sec' }, h('h4', {}, title), rows);
+    const isOver = (n) => over[n] !== undefined;
+    const reset = (n) => h('button', { class: 'ghost', title: 'Voltar ao valor do perfil', style: 'padding:0 2px', onclick: () => { setVar(el, n, null); setTimeout(renderEditor, 250); } }, isOver(n) ? '↺' : '');
+    const num = (n, label, min, max, step, unit, fallback) => {
+      const v0 = parseFloat(cur(n));
+      const v = Number.isFinite(v0) ? v0 : fallback;
+      const r = h('input', { type: 'range', min, max, step, value: v });
+      const b = h('input', { type: 'number', min, max, step, value: v });
+      const send = (x) => setVar(el, n, x === '' ? null : x + (unit || ''));
+      r.addEventListener('input', () => { b.value = r.value; send(r.value); });
+      b.addEventListener('change', () => { r.value = b.value; send(b.value); });
+      return h('div', { class: 'ctl' + (isOver(n) ? ' over' : '') }, h('span', { class: 'l' }, label), r, b, reset(n));
+    };
+    const color = (n, label) => {
+      const c = cur(n);
+      const t = h('input', { value: c });
+      const k = h('input', { type: 'color', value: toHex(c) });
+      k.addEventListener('input', () => { t.value = k.value; setVar(el, n, k.value); });
+      t.addEventListener('change', () => { k.value = toHex(t.value); setVar(el, n, t.value); });
+      return h('div', { class: 'ctl' + (isOver(n) ? ' over' : '') }, h('span', { class: 'l' }, label), h('div', { class: 'colorpair', style: 'grid-column: span 2' }, k, t), reset(n));
+    };
+    const select = (n, label, opts) => {
+      const sl = h('select', { style: 'grid-column: span 2' }, opts.map((o) => h('option', { value: o }, o)));
+      sl.value = cur(n) || opts[0];
+      sl.addEventListener('change', () => setVar(el, n, sl.value));
+      return h('div', { class: 'ctl' + (isOver(n) ? ' over' : '') }, h('span', { class: 'l' }, label), sl, reset(n));
+    };
+    if (el !== 'stinger') {
+      box.append(sec('Posição e tamanho', [
+        el === 'logo' ? h('p', { class: 'hint' }, 'Para a logo, use o painel ⚙ da logo (âncora, deslocamento e escala, com "Salvar posição"). Aqui ficam opacidade e animação.') : [
+          num('--offset-x', 'Deslocamento X', -1000, 1000, 1, 'px', 0),
+          num('--offset-y', 'Deslocamento Y', -600, 600, 1, 'px', 0),
+          num('--el-scale', 'Escala', 0.3, 2.5, 0.01, '', 1),
+        ],
+        num('--el-opacity', 'Opacidade', 0, 1, 0.01, '', 1),
+      ]));
+      if (el !== 'logo') {
+        box.append(sec('Cores e texto', [
+          color('--bg', 'Fundo'), color('--fg', 'Texto'),
+          num('--size', 'Tamanho do texto', 10, 120, 1, 'px', 28),
+          select('--font-style', 'Estilo', ['normal', 'italic']),
+          select('--transform', 'Caixa', ['uppercase', 'none', 'capitalize']),
+        ]));
+      }
+      const d = (elements && elements[el] && elements[el].data) || {};
+      const fxSel = (key) => { const sl = h('select', { style: 'grid-column: span 2' }, fxOptions(d[key] || '')); sl.addEventListener('change', () => post('/api/effects/set', { element: el, [key]: sl.value })); return sl; };
+      const auto = h('input', { type: 'number', min: 0, max: 3600, step: 1, value: d.autoOut || 0, style: 'grid-column: span 2' });
+      auto.addEventListener('change', () => post(`/api/${el}/update`, { autoOut: Number(auto.value) || 0 }));
+      box.append(sec('Animação', [
+        h('div', { class: 'ctl' }, h('span', { class: 'l' }, 'Entrada'), fxSel('effectIn'), h('span')),
+        h('div', { class: 'ctl' }, h('span', { class: 'l' }, 'Saída'), fxSel('effectOut'), h('span')),
+        num('--dur-in', 'Duração entrada', 0, 3000, 10, 'ms', 450),
+        num('--dur-out', 'Duração saída', 0, 3000, 10, 'ms', 350),
+        el === 'name' ? h('p', { class: 'hint' }, 'O tempo em tela do GC é definido em cada convidado.') :
+          h('div', { class: 'ctl' }, h('span', { class: 'l' }, 'Sair sozinho após (s)'), auto, h('span')),
+      ]));
+    } else {
+      const d = (elements && elements.stinger && elements.stinger.data) || {};
+      const dur = h('input', { type: 'number', min: 600, max: 5000, step: 50, value: d.duration || 1600, style: 'grid-column: span 2' });
+      dur.addEventListener('change', () => post('/api/stinger/update', { duration: Number(dur.value) }));
+      box.append(sec('Stinger', [
+        h('div', { class: 'ctl' }, h('span', { class: 'l' }, 'Duração (ms)'), dur, h('span')),
+        color('--st-a', 'Painel principal'), color('--st-c', 'Painel de borda'),
+        num('--st-logo-h', 'Altura da logo', 80, 700, 1, 'px', 300),
+      ]));
+    }
+    box.append(h('div', { class: 'btns' },
+      h('button', { class: 'ghost', onclick: async () => {
+        if (!(await GCUI.confirm({ title: `Resetar ajustes de "${S.ELEMENT_LABELS[el]}"?`, message: 'Posição, escala, cores e tempos voltam aos do perfil ativo.', tone: 'warn', confirmText: 'Resetar' }))) return;
+        await post('/api/layout/reset', { scope: el }); setTimeout(renderEditor, 250);
+      } }, '↺ Resetar ajustes deste elemento')));
+    box.append(h('p', { class: 'hint', style: 'margin-top:8px' }, 'Valores em amarelo foram ajustados por você e valem por cima de qualquer perfil (exceto "Aplicar limpo"). Vão junto ao salvar o projeto.'));
   }
 
   /* ---------------------------------------------- Exibição externa */
@@ -1075,10 +1281,12 @@
     const tag = (e.target.tagName || '').toLowerCase();
     const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
     if (e.key === 'Escape' && e.shiftKey) { e.preventDefault(); post('/api/clear'); return; }
+    if (mons.classList.contains('expanded') && e.key === 'Escape') { e.preventDefault(); setMonitors('close'); return; }
     if (typing) { if (e.key === 'Escape') e.target.blur(); return; }
     if (document.querySelector('.gcui-back')) return;
     if (menuEl) return;
     if (e.key === '/') { e.preventDefault(); $('#fText').focus(); $('#fText').select(); return; }
+    if (e.key === 'f' || e.key === 'F') { e.preventDefault(); setMonitors(mons.classList.contains('expanded') ? 'close' : 'both'); return; }
     const list = LISTS.includes(sel.list) ? sel.list : 'items';
     const arr = visibleList(list);
     const idx = arr.findIndex((i) => i.id === sel.id);
@@ -1115,14 +1323,14 @@
   let refT;
   function connect() {
     const es = new EventSource('/api/events?client=producao');
-    es.addEventListener('open', () => { $('#led').classList.add('on'); $('#connTxt').textContent = 'conectado'; });
-    es.addEventListener('error', () => { $('#led').classList.remove('on'); $('#connTxt').textContent = 'reconectando…'; });
+    es.addEventListener('open', () => { $('#led').classList.add('on'); $('#connTxt').textContent = 'conectado'; $('#connBox').title = 'conectado ao servidor'; });
+    es.addEventListener('error', () => { $('#led').classList.remove('on'); $('#connTxt').textContent = 'reconectando…'; $('#connBox').title = 'reconectando…'; });
     const onState = (e) => {
       const st = JSON.parse(e.data);
       elements = st.elements;
       fixedFx = st.effects || {};
       if (st.takeover) { takeover = st.takeover; renderTakeover(); }
-      if (editing && editing.list === 'effects' && !$('#editor').contains(document.activeElement)) renderEditor();
+      if (editing && (editing.list === 'effects' || editing.list === 'inspect') && !$('#editor').contains(document.activeElement)) renderEditor();
       const lookChanged = !look || JSON.stringify(look) !== JSON.stringify(st.look);
       look = st.look;
       if (lookChanged && pvReady && pvGC()) pvGC().applyLook(look);

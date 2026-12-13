@@ -1,0 +1,247 @@
+/* ==========================================================================
+   RC HEADLINE — ESTRUTURA DO PLAYOUT
+   Layout e mecânica de animação. Para personalizar a aparência use o
+   theme.css; este arquivo normalmente não precisa ser alterado.
+   ========================================================================== */
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: transparent;            /* canal alfa para o vMix */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+#gc-stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+
+/* ------------------------------------------------------------------ Base */
+.gc-el {
+  position: absolute;
+  visibility: hidden;
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: var(--size);
+  font-weight: var(--weight);
+  letter-spacing: var(--tracking);
+  text-transform: var(--transform);
+  line-height: 1;
+  white-space: nowrap;
+}
+.gc-el:not([data-state="out"]) { visibility: visible; }
+
+.gc-bar {
+  background: var(--bg);
+  overflow: hidden;
+  transform-origin: var(--origin, 50% 100%);
+}
+
+/* Mecânica de entrada/saída — os nomes das animações vêm do theme.css */
+.gc-el[data-state="entering"] .gc-bar {
+  animation: var(--anim-bar-in) var(--bar-dur-in, var(--dur-in)) var(--ease-in) var(--bar-delay-in, 0ms) both;
+}
+.gc-el[data-state="entering"] .gc-text {
+  animation: var(--anim-text-in) var(--text-dur-in, var(--dur-in)) var(--ease-in) var(--text-delay-in, 0ms) both;
+}
+.gc-el[data-state="leaving"] .gc-text {
+  animation: var(--anim-text-out) var(--text-dur-out, var(--dur-out)) var(--ease-out) var(--text-delay-out, 0ms) both;
+}
+.gc-el[data-state="leaving"] .gc-bar {
+  animation: var(--anim-bar-out) var(--bar-dur-out, var(--dur-out)) var(--ease-out) var(--bar-delay-out, 0ms) both;
+}
+
+/* Troca de conteúdo com o elemento no ar (update) */
+.gc-swap { position: relative; }
+.gc-swap__ghost {
+  position: absolute !important;
+  inset: 0;
+  pointer-events: none;
+  animation: var(--anim-swap-out, gc-swap-up-out) var(--swap-dur-out, var(--swap-dur)) var(--ease-out) both;
+}
+.gc-swap__cur.is-swapping {
+  animation: var(--anim-swap-in, gc-swap-up-in) var(--swap-dur) var(--ease-in) var(--swap-delay-in, 0ms) both;
+}
+
+/* ------------------------------------------------------------------- TAG */
+#gc-tag {
+  top: var(--top);
+  right: var(--right);
+  height: var(--height);
+  z-index: 40;
+}
+#gc-tag .gc-bar {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--pad-x);
+}
+
+/* ---------------------------------------------- TÍTULO e ENTREVISTADO */
+.gc-label {
+  left: var(--left);
+  bottom: var(--bottom);
+  height: var(--height);
+}
+#gc-title { z-index: 30; }
+#gc-name  { z-index: 31; }
+
+.gc-label .gc-duck { height: 100%; }
+.gc-label .gc-bar {
+  position: relative;
+  height: 100%;
+  max-width: var(--max-width);
+  transition: width var(--resize-dur) var(--ease-in);
+}
+.gc-label .gc-bar.no-resize-anim { transition: none; }
+.gc-label .gc-text,
+.gc-label__content { height: 100%; }
+.gc-label__content {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--pad-x);
+  box-sizing: border-box;
+}
+.gc-fit {
+  display: inline-flex;
+  align-items: baseline;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--fit-x, 1));
+}
+.gc-label__sub {
+  font-size: var(--sub-size);
+  font-weight: var(--sub-weight);
+  color: var(--sub-color);
+  margin-left: var(--sub-gap);
+}
+.gc-label__sub:empty,
+.gc-label__main:empty + .gc-label__sub { margin-left: 0; }
+
+/* O título "abaixa" enquanto o entrevistado está no ar */
+#gc-title .gc-duck[data-duck="out"]    { animation: var(--anim-duck-out) var(--duck-dur) var(--ease-out) var(--duck-delay-out, 0ms) both; }
+#gc-title .gc-duck[data-duck="in"]     { animation: var(--anim-duck-in) var(--duck-dur) var(--ease-in) var(--duck-delay-in, 0ms) both; }
+#gc-title .gc-duck[data-duck="hidden"] { visibility: hidden; }
+
+/* -------------------------------------------------------------- HEADLINE */
+#gc-headline {
+  left: var(--left);
+  right: var(--right);
+  bottom: var(--bottom);
+  height: var(--height);
+  z-index: 20;
+}
+#gc-headline .gc-bar,
+#gc-headline .gc-text,
+#gc-headline .gc-hl:not(.gc-hl--measure) { position: absolute; inset: 0; }
+
+.gc-hl {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--line-gap);
+  padding: 0 var(--pad-x);
+  box-sizing: border-box;
+}
+.gc-hl__line { white-space: nowrap; line-height: 1; }
+.gc-hl__txt {
+  display: inline-block;
+  transform-origin: 0 50%;
+  transform: scale(var(--fit-x, 1), var(--scale-y, 1));
+}
+.gc-hl[data-lines="1"] .gc-hl__line {
+  font-size: var(--single-size);
+  font-weight: var(--single-weight);
+  --scale-y: var(--single-scale-y);
+  translate: 0 var(--single-offset-y);
+}
+.gc-hl[data-lines="2"] .l1 { font-size: var(--l1-size); font-weight: var(--l1-weight); color: var(--l1-color); }
+.gc-hl[data-lines="2"] .l2 { font-size: var(--l2-size); font-weight: var(--l2-weight); color: var(--l2-color); }
+.gc-hl[data-lines="2"][data-split="auto"] .l2 { font-weight: var(--auto-l2-weight); }
+
+.gc-hl--measure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- TICKER */
+#gc-ticker {
+  left: var(--left);
+  right: var(--right);
+  bottom: var(--bottom);
+  height: var(--height);
+  z-index: 10;
+}
+#gc-ticker .gc-bar,
+#gc-ticker .gc-ticker__viewport { position: absolute; inset: 0; }
+#gc-ticker .gc-ticker__viewport { overflow: hidden; }
+.gc-ticker__strip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  will-change: transform;
+  translate: 0 var(--offset-y);
+}
+.gc-ticker__sep {
+  color: var(--sep-color);
+  font-weight: var(--sep-weight);
+  margin: 0 var(--sep-gap);
+}
+
+/* --------------------------------------------------------------- RELÓGIO */
+#gc-clock {
+  left: var(--left);
+  bottom: var(--bottom);
+  height: var(--height);
+  width: var(--width);
+  z-index: 11;
+}
+#gc-clock .gc-bar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gc-clock__time { font-variant-numeric: tabular-nums; }
+
+/* -------------------------------------------- Pré-visualização / ajuda */
+body[data-bg="checker"] {
+  background-color: #2a2a2a;
+  background-image:
+    linear-gradient(45deg, #3a3a3a 25%, transparent 25%), linear-gradient(-45deg, #3a3a3a 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #3a3a3a 75%), linear-gradient(-45deg, transparent 75%, #3a3a3a 75%);
+  background-size: 40px 40px;
+  background-position: 0 0, 0 20px, 20px -20px, -20px 0;
+}
+html.is-fit, html.is-fit body { width: 100vw; height: 100vh; }
+
+.gc-guides { position: absolute; inset: 0; pointer-events: none; z-index: 100; }
+.gc-guides > div { position: absolute; border: 1px solid rgba(255, 255, 255, 0.35); }
+.gc-guides .g-action { inset: 27px 48px; }
+.gc-guides .g-title  { top: var(--safe-top); bottom: 61px; left: var(--safe-left); right: var(--safe-right); border-color: rgba(255,255,255,0.25); }
+.gc-guides .g-cross  { left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 0;
+  background: linear-gradient(rgba(255,255,255,.4), rgba(255,255,255,.4)) center/1px 100% no-repeat,
+              linear-gradient(rgba(255,255,255,.4), rgba(255,255,255,.4)) center/100% 1px no-repeat; }
+
+.gc-status {
+  position: absolute; left: 12px; top: 12px; z-index: 101;
+  font: 600 14px/1 system-ui, sans-serif; color: #fff; padding: 6px 10px; border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+}
+.gc-status::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #e33; }
+.gc-status.is-online::before { background: #3c3; }

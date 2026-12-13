@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>RC Headline — Playout</title>
+  <meta name="viewport" content="width=1920, height=1080">
+  <!--
+    Browser Input do vMix: 1920×1080, fundo transparente.
+    Parâmetros opcionais na URL:
+      ?bg=checker | ?bg=00ff00   fundo de pré-visualização (não use no ar)
+      ?guides=1                  mostra a área segura
+      ?debug=1                   mostra o status da conexão
+      ?fit=1                     ajusta o palco ao tamanho da janela
+      ?server=http://host:8088   servidor da API (padrão: o mesmo da página)
+      ?standalone=1              não conecta ao servidor (só API JavaScript)
+  -->
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/playout.css">
+  <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+  <div id="gc-stage">
+
+    <!-- TICKER (faixa inferior) -->
+    <div id="gc-ticker" class="gc-el" data-state="out">
+      <div class="gc-bar">
+        <div class="gc-text gc-ticker__viewport">
+          <div class="gc-ticker__strip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RELÓGIO (sobre o início do ticker) -->
+    <div id="gc-clock" class="gc-el" data-state="out">
+      <div class="gc-bar">
+        <div class="gc-text"><span class="gc-clock__time"></span></div>
+      </div>
+    </div>
+
+    <!-- HEADLINE (faixa rosa) -->
+    <div id="gc-headline" class="gc-el" data-state="out">
+      <div class="gc-bar">
+        <div class="gc-text gc-swap">
+          <div class="gc-swap__cur gc-hl" data-lines="1"></div>
+        </div>
+      </div>
+      <div class="gc-hl gc-hl--measure" aria-hidden="true"></div>
+    </div>
+
+    <!-- TÍTULO (barra azul) -->
+    <div id="gc-title" class="gc-el gc-label" data-state="out">
+      <div class="gc-duck">
+        <div class="gc-bar">
+          <div class="gc-text gc-swap">
+            <div class="gc-swap__cur gc-label__content">
+              <span class="gc-fit"><span class="gc-label__main"></span><span class="gc-label__sub"></span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENTREVISTADO (sobreposto ao título) -->
+    <div id="gc-name" class="gc-el gc-label" data-state="out">
+      <div class="gc-bar">
+        <div class="gc-text gc-swap">
+          <div class="gc-swap__cur gc-label__content">
+            <span class="gc-fit"><span class="gc-label__main"></span><span class="gc-label__sub"></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAG (URGENTE) -->
+    <div id="gc-tag" class="gc-el" data-state="out">
+      <div class="gc-bar">
+        <div class="gc-text"><span class="gc-tag__text"></span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/gc-schema.js"></script>
+  <script src="js/gc-playout.js"></script>
+</body>
+</html>

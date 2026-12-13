@@ -1,0 +1,14 @@
+{
+  "name": "rc-headline-playout",
+  "version": "1.0.0",
+  "description": "RC Headline — playout de GC em HTML5 para vMix, com API de controle",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

@@ -1,0 +1,43 @@
+/* ==========================================================================
+   RC HEADLINE — BIBLIOTECA DE ANIMAÇÕES
+   Escolha qual usar em cada elemento pelo theme.css (--anim-bar-in etc.).
+   Para criar uma nova, adicione um @keyframes aqui e use o nome no tema.
+   ========================================================================== */
+
+/* Wipes (recorte) — não deformam o conteúdo */
+@keyframes gc-wipe-l-in      { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gc-wipe-l-out     { from { clip-path: inset(0 0 0 0); }    to { clip-path: inset(0 100% 0 0); } }
+@keyframes gc-wipe-r-in      { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gc-wipe-r-out     { from { clip-path: inset(0 0 0 0); }    to { clip-path: inset(0 0 0 100%); } }
+@keyframes gc-wipe-up-in     { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gc-wipe-down-out  { from { clip-path: inset(0 0 0 0); }    to { clip-path: inset(100% 0 0 0); } }
+@keyframes gc-wipe-center-in { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gc-wipe-center-out{ from { clip-path: inset(0 0 0 0); }    to { clip-path: inset(0 50% 0 50%); } }
+
+/* Deslocamentos */
+@keyframes gc-slide-up-in    { from { transform: translateY(110%); } to { transform: none; } }
+@keyframes gc-slide-down-out { from { transform: none; } to { transform: translateY(110%); } }
+@keyframes gc-slide-l-in     { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gc-slide-l-out    { from { transform: none; opacity: 1; } to { transform: translateX(-40px); opacity: 0; } }
+
+/* Texto */
+@keyframes gc-rise-in        { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gc-drop-out       { from { transform: none; opacity: 1; } to { transform: translateY(70%); opacity: 0; } }
+
+/* Escala */
+@keyframes gc-scale-y-in     { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes gc-scale-y-out    { from { transform: none; } to { transform: scaleY(0); } }
+
+/* Opacidade */
+@keyframes gc-fade-in        { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gc-fade-out       { from { opacity: 1; } to { opacity: 0; } }
+
+/* Troca de conteúdo com o elemento no ar */
+@keyframes gc-swap-up-in     { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gc-swap-up-out    { from { transform: none; opacity: 1; } to { transform: translateY(-100%); opacity: 0; } }
+
+/* Ênfase contínua (variante "pulse" da tag) */
+@keyframes gc-pulse          { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+/* Sem animação */
+@keyframes gc-none           { from { } to { } }

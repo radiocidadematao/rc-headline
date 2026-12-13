@@ -1,0 +1,67 @@
+{
+  "elements": {
+    "tag": {
+      "visible": false,
+      "data": {
+        "text": "exclusivo",
+        "variant": "exclusivo",
+        "style": {}
+      }
+    },
+    "title": {
+      "visible": true,
+      "data": {
+        "text": "Águas de Matão",
+        "sub": "Vazamento de Esgoto",
+        "variant": "",
+        "style": {}
+      }
+    },
+    "name": {
+      "visible": false,
+      "data": {
+        "name": "Carla Kamel",
+        "role": "Apresentadora",
+        "duration": 1,
+        "duckTitle": true,
+        "variant": "",
+        "style": {}
+      },
+      "until": 0
+    },
+    "headline": {
+      "visible": true,
+      "data": {
+        "text": "vazamento de esgoto no meio da rua preocupa moradores do azul ville",
+        "mode": "auto",
+        "variant": "",
+        "style": {}
+      }
+    },
+    "ticker": {
+      "visible": true,
+      "data": {
+        "items": [
+          "Dona Vera se fode mais uma vez com a Águas de Matão",
+          "Caminhão da Águas de Matão cai em valeta aberta pela concessionária",
+          "Polícia Militar realiza operações contra ferro velhos"
+        ],
+        "separator": "|",
+        "speed": 150,
+        "apply": "now",
+        "variant": "",
+        "style": {}
+      }
+    },
+    "clock": {
+      "visible": true,
+      "data": {
+        "format": "HH:mm A",
+        "timezone": "America/Sao_Paulo",
+        "variant": "",
+        "style": {}
+      }
+    }
+  },
+  "updatedAt": 1796860806882
+}

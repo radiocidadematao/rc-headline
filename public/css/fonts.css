@@ -1,0 +1,28 @@
+/* ==========================================================================
+   RC HEADLINE — FONTES
+   --------------------------------------------------------------------------
+   Para usar uma fonte própria:
+     1. Copie os arquivos (.woff2, .woff, .ttf ou .otf) para /public/fonts
+     2. Declare um @font-face abaixo para cada peso (400, 700, 800...)
+     3. No theme.css, troque a variável desejada, por exemplo:
+          --font-headline: "MinhaFonte", sans-serif;
+   Fontes instaladas no Windows também funcionam direto pelo nome
+   (ex.: "Arial Black"), sem precisar de @font-face.
+   ========================================================================== */
+
+/* Inter (padrão) — SIL Open Font License, ver fonts/Inter-LICENSE.txt */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: block; src: url("../fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: block; src: url("../fonts/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: block; src: url("../fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: block; src: url("../fonts/inter-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 800; font-display: block; src: url("../fonts/inter-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 900; font-display: block; src: url("../fonts/inter-latin-900-normal.woff2") format("woff2"); }
+
+/* Exemplo de fonte personalizada (descomente e ajuste):
+@font-face {
+  font-family: "MinhaFonte";
+  font-weight: 700;
+  src: url("../fonts/MinhaFonte-Bold.woff2") format("woff2"),
+       url("../fonts/MinhaFonte-Bold.ttf") format("truetype");
+}
+*/

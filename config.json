@@ -1,0 +1,21 @@
+{
+  "port": 8088,
+  "host": "0.0.0.0",
+  "token": "",
+  "persistState": true,
+  "stagger": 150,
+
+  "groups": {
+    "lowerthird": ["headline", "title", "name"],
+    "tickerbar": ["ticker", "clock"],
+    "all": ["ticker", "clock", "headline", "title", "name", "tag"]
+  },
+
+  "defaults": {
+    "tag":      { "text": "URGENTE" },
+    "name":     { "duration": 6, "duckTitle": true },
+    "headline": { "mode": "auto" },
+    "ticker":   { "separator": "|", "speed": 150, "apply": "loop" },
+    "clock":    { "format": "HH:mm A", "timezone": "America/Sao_Paulo" }
+  }
+}

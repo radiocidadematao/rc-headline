@@ -1,25 +1,25 @@
 {
   "elements": {
     "tag": {
-      "visible": false,
+      "visible": true,
       "data": {
         "text": "URGENTE",
-        "variant": "",
-        "effectIn": "skew",
-        "effectOut": "skew",
+        "variant": "pulse",
+        "effectIn": "",
+        "effectOut": "",
         "effectSwap": "",
         "style": {}
       },
       "until": 0
     },
     "title": {
-      "visible": false,
+      "visible": true,
       "data": {
-        "text": "Saúde",
+        "text": "Urgente",
         "sub": "",
         "variant": "",
-        "effectIn": "skew",
-        "effectOut": "skew",
+        "effectIn": "",
+        "effectOut": "",
         "effectSwap": "",
         "style": {}
       },
@@ -28,26 +28,26 @@
     "name": {
       "visible": false,
       "data": {
-        "name": "Carla Abu Câmbio",
-        "role": "Apresentadora",
+        "name": "João Mendes",
+        "role": "Secretário de Obras",
         "duration": 8,
         "duckTitle": true,
         "variant": "",
-        "effectIn": "skew",
-        "effectOut": "skew",
+        "effectIn": "",
+        "effectOut": "",
         "effectSwap": "",
         "style": {}
       },
       "until": 0
     },
     "headline": {
-      "visible": false,
+      "visible": true,
       "data": {
-        "text": "Campanha de vacinação é ampliada para todas as idades",
+        "text": "Incêndio atinge depósito no bairro Industrial | Bombeiros controlam as chamas",
         "mode": "auto",
         "variant": "",
-        "effectIn": "diagonal",
-        "effectOut": "diagonal",
+        "effectIn": "",
+        "effectOut": "",
         "effectSwap": "",
         "style": {}
       },
@@ -57,13 +57,11 @@
       "visible": true,
       "data": {
         "items": [
-          "Nos Siga na Rádio Cidade de Matão Caralho",
-          "Participe dos sorteios aqui e ganhe as paradas",
-          "Operação da Polícia Civil fode com vagabundos e acaba com plantação de maconha",
-          "torre cai lá no caralho e mata uns par"
+          "Incêndio atinge depósito no bairro Industrial",
+          "Bombeiros pedem que moradores evitem a região"
         ],
         "separator": "|",
-        "speed": 150,
+        "speed": 170,
         "apply": "now",
         "variant": "",
         "effectIn": "",
@@ -91,14 +89,14 @@
       "data": {
         "kind": "aovivo",
         "label": "",
-        "location": "Praça da Matriz",
-        "detail": "Repórter Ana Lima",
-        "showTime": true,
+        "location": "",
+        "detail": "",
+        "showTime": false,
         "timezone": "America/Sao_Paulo",
         "dot": true,
         "variant": "",
-        "effectIn": "skew",
-        "effectOut": "skew",
+        "effectIn": "",
+        "effectOut": "",
         "effectSwap": "",
         "style": {}
       },
@@ -107,8 +105,8 @@
     "credit": {
       "visible": false,
       "data": {
-        "prefix": "Imagens",
-        "text": "Cinegrafista amador",
+        "prefix": "IMAGENS",
+        "text": "",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -120,36 +118,36 @@
     "countdown": {
       "visible": false,
       "data": {
-        "label": "Voltamos em",
+        "label": "AO VIVO EM",
         "mode": "down",
-        "duration": 120,
+        "duration": 60,
         "target": "",
         "endText": "",
-        "endAction": "hide",
-        "autostart": true,
+        "endAction": "hold",
+        "autostart": false,
         "variant": "",
         "effectIn": "",
         "effectOut": "",
         "effectSwap": "",
         "style": {},
-        "running": true,
-        "startedAt": 1796924685969,
+        "running": false,
+        "startedAt": 0,
         "accumulated": 0
       },
       "until": 0
     },
     "logo": {
-      "visible": true,
+      "visible": false,
       "data": {
-        "src": "img/a-voz-da-cidade.png",
-        "alt": "A Voz da Cidade",
-        "anchor": "bottom-right",
+        "src": "",
+        "alt": "",
+        "anchor": "lowerthird",
         "x": 0,
         "y": 0,
         "scale": 1,
         "variant": "",
-        "effectIn": "pop",
-        "effectOut": "fade",
+        "effectIn": "",
+        "effectOut": "",
         "effectSwap": "",
         "style": {}
       },
@@ -157,8 +155,8 @@
     }
   },
   "look": {
-    "profile": "avozdacidade",
+    "profile": "normal",
     "overrides": {}
   },
-  "updatedAt": 1796925793377
+  "updatedAt": 1796925536384
 }

@@ -398,7 +398,10 @@ function applyProfile(id, opts = {}) {
   // dados padrão do perfil (textos, efeitos, variantes) — sem tirar nada do ar
   for (const [el, d] of Object.entries(p.data || {})) {
     const st = state.elements[el];
-    st.data = S.mergeData(st.data, S.normalizeData(el, d));
+    const patch = S.normalizeData(el, d);
+    // a posição/escala da logo é do operador: perfis nunca a alteram
+    if (el === 'logo') ['anchor', 'x', 'y', 'scale'].forEach((k) => delete patch[k]);
+    st.data = S.mergeData(st.data, patch);
     events.push({ type: 'command', element: el, action: 'update', requested: 'profile', data: st.data, cut: false, delay: 0, until: st.until || 0, serverTime: Date.now() });
   }
   return events;

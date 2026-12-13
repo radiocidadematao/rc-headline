@@ -154,40 +154,49 @@
     ],
     "groups": [
       {
-        "id": "gr-och2kuo",
+        "id": "gr-barra",
         "kind": "group",
-        "name": "Base",
+        "name": "Ticker + hora",
         "structural": true,
         "stagger": 120,
         "notes": "",
         "items": [
           {
-            "id": "it-nffczr1",
+            "id": "gm-tk",
             "kind": "ticker",
             "label": "",
             "notes": "",
             "data": {
               "items": [
-                "Nos Siga na Rádio Cidade de Matão Caralho",
-                "Participe dos sorteios aqui e ganhe as paradas",
-                "Operação da Polícia Civil fode com vagabundos e acaba com plantação de maconha",
-                "torre cai lá no caralho e mata uns par"
+                "Feira do produtor neste sábado na Praça da Matriz",
+                "Inscrições abertas para cursos gratuitos no Centro Cultural",
+                "Previsão: calor de 33 graus e chuva no fim da tarde"
               ],
               "speed": 150
             }
           },
           {
-            "id": "it-u519ssg",
+            "id": "gm-rl",
             "kind": "clock",
             "label": "",
             "notes": "",
             "data": {
               "format": "HH:mm A",
-              "timezone": ""
+              "timezone": "America/Sao_Paulo"
             }
-          },
+          }
+        ]
+      },
+      {
+        "id": "gr-logo",
+        "kind": "group",
+        "name": "Logo do programa",
+        "structural": true,
+        "stagger": 0,
+        "notes": "",
+        "items": [
           {
-            "id": "it-s4erpof",
+            "id": "gm-lg",
             "kind": "logo",
             "label": "",
             "notes": "",
@@ -196,9 +205,52 @@
             }
           }
         ]
+      },
+      {
+        "id": "gr-plantao",
+        "kind": "group",
+        "name": "Plantão (tag + ticker + hora)",
+        "structural": false,
+        "stagger": 120,
+        "notes": "",
+        "items": [
+          {
+            "id": "gm-tg",
+            "kind": "tag",
+            "label": "",
+            "notes": "",
+            "data": {
+              "text": "URGENTE",
+              "variant": "pulse"
+            }
+          },
+          {
+            "id": "gm-tk2",
+            "kind": "ticker",
+            "label": "",
+            "notes": "",
+            "data": {
+              "items": [
+                "Incêndio atinge depósito no bairro Industrial",
+                "Bombeiros pedem que moradores evitem a região"
+              ],
+              "speed": 170
+            }
+          },
+          {
+            "id": "gm-rl2",
+            "kind": "clock",
+            "label": "",
+            "notes": "",
+            "data": {
+              "format": "HH:mm A",
+              "timezone": "America/Sao_Paulo"
+            }
+          }
+        ]
       }
     ],
-    "lastTaken": "it-na6r4s6",
-    "updatedAt": 1796924841458
+    "lastTaken": "it-ryaamx7",
+    "updatedAt": 1796925527569
   }
 }

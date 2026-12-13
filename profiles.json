@@ -272,11 +272,7 @@
         "src": "img/a-voz-da-cidade.png",
         "alt": "A Voz da Cidade",
         "effectIn": "pop",
-        "effectOut": "fade",
-        "anchor": "lowerthird",
-        "scale": 1,
-        "x": 0,
-        "y": 0
+        "effectOut": "fade"
       },
       "tag": {
         "text": "URGENTE",
@@ -372,11 +368,7 @@
         "src": "img/a-voz-da-cidade.png",
         "alt": "A Voz da Cidade",
         "effectIn": "pop",
-        "effectOut": "fade",
-        "anchor": "lowerthird",
-        "scale": 1,
-        "x": 0,
-        "y": 0
+        "effectOut": "fade"
       },
       "tag": {
         "text": "URGENTE",
@@ -475,11 +467,7 @@
         "src": "img/a-voz-da-cidade.png",
         "alt": "A Voz da Cidade",
         "effectIn": "fade",
-        "effectOut": "fade",
-        "anchor": "lowerthird",
-        "scale": 1,
-        "x": 0,
-        "y": 0
+        "effectOut": "fade"
       },
       "tag": {
         "text": "ATENÇÃO",

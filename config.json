@@ -2,26 +2,73 @@
   "port": 8088,
   "host": "0.0.0.0",
   "token": "",
+  "commercialToken": "",
+  "fieldToken": "",
   "persistState": true,
   "stagger": 150,
   "defaultProfile": "normal",
-
   "groups": {
-    "lowerthird": ["headline", "title", "name"],
-    "tickerbar": ["ticker", "clock"],
-    "field": ["live", "credit"],
-    "branding": ["logo", "tag"],
-    "all": ["ticker", "clock", "headline", "title", "name", "tag", "live", "credit", "countdown", "logo"]
+    "lowerthird": [
+      "headline",
+      "title",
+      "name"
+    ],
+    "tickerbar": [
+      "ticker",
+      "clock"
+    ],
+    "field": [
+      "live",
+      "credit"
+    ],
+    "all": [
+      "ticker",
+      "clock",
+      "headline",
+      "title",
+      "name",
+      "tag",
+      "live",
+      "credit",
+      "countdown",
+      "logo"
+    ],
+    "branding": [
+      "logo",
+      "tag"
+    ]
   },
-
   "defaults": {
-    "tag":       { "text": "URGENTE" },
-    "name":      { "duration": 6, "duckTitle": true },
-    "headline":  { "mode": "auto" },
-    "ticker":    { "separator": "|", "speed": 150, "apply": "loop" },
-    "clock":     { "format": "HH:mm A", "timezone": "America/Sao_Paulo" },
-    "live":      { "kind": "aovivo", "timezone": "America/Sao_Paulo" },
-    "credit":    { "prefix": "IMAGENS" },
-    "countdown": { "label": "AO VIVO EM", "mode": "down", "duration": 60 }
+    "tag": {
+      "text": "URGENTE"
+    },
+    "name": {
+      "duration": 6,
+      "duckTitle": true
+    },
+    "headline": {
+      "mode": "auto"
+    },
+    "ticker": {
+      "separator": "|",
+      "speed": 150,
+      "apply": "loop"
+    },
+    "clock": {
+      "format": "HH:mm A",
+      "timezone": "America/Sao_Paulo"
+    },
+    "live": {
+      "kind": "aovivo",
+      "timezone": "America/Sao_Paulo"
+    },
+    "credit": {
+      "prefix": "IMAGENS"
+    },
+    "countdown": {
+      "label": "AO VIVO EM",
+      "mode": "down",
+      "duration": 60
+    }
   }
 }

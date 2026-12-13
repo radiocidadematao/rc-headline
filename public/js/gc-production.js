@@ -19,6 +19,7 @@
       { key: 'headline', type: 'text',   label: 'Manchete ("|" força a 2ª linha)', max: 600 },
       { key: 'mode',     type: 'enum',   label: 'Linhas', options: ['auto', 'single', 'multi'], default: 'auto' },
       { key: 'urgent',   type: 'bool',   label: 'Mostrar tag URGENTE junto', default: false },
+      { key: 'profile',  type: 'profile', label: 'Tema ao entrar no ar (vazio = mantém o atual)', default: '' },
     ] },
     live: { label: 'Ao vivo', icon: 'AV', fields: [
       { key: 'kind',     type: 'enum',   label: 'Tipo', options: Object.keys(S.LIVE_KINDS), default: 'aovivo' },
@@ -161,6 +162,8 @@
     switch (item.kind) {
       case 'manchete': {
         const cmds = [{ element: 'headline', action: 'in', data: { text: d.headline, mode: d.mode || 'auto' } }];
+        // tema aplicado ANTES de a manchete entrar, numa transição só
+        if (d.profile) cmds.unshift({ profile: d.profile, keepOverrides: true });
         if (clean(d.title) || clean(d.sub)) cmds.push({ element: 'title', action: 'in', data: { text: d.title, sub: d.sub }, delay: 150 });
         else cmds.push({ element: 'title', action: 'out', data: { text: '', sub: '' } });
         if (d.urgent) cmds.push({ element: 'tag', action: 'in', data: { text: 'URGENTE' }, delay: 250 });

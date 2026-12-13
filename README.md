@@ -1,4 +1,4 @@
-# RC Headline — Playout de GC para vMix (v2.2)
+# RC Headline — Playout de GC para vMix (v2.3)
 
 Playout em HTML5 (fundo transparente, 1920×1080) com API de controle própria,
 pensada para ser usada por um controlador externo (ex.: programa Windows em
@@ -112,9 +112,22 @@ de texto na hora.
 Interface compacta para operar o programa ao vivo. Tudo fica salvo no servidor
 (`productions.json`) e sincronizado entre todas as telas abertas.
 
-- **Monitores PREVIEW e PROGRAMA**: o PREVIEW mostra só o item clicado (com o
-  perfil ativo) e acompanha a edição em tempo real; "▶ NO AR" no preview dispara
-  o item. O PROGRAMA é a saída real.
+- **Monitores PREVIEW (contorno verde) e PROGRAMA (contorno vermelho)**: o
+  PREVIEW mostra só o item clicado, no tema com que ele vai entrar, e acompanha a
+  edição em tempo real; o PROGRAMA é a saída real. Os rótulos ficam fora da imagem.
+- **No ar com tema** (▾ ao lado do ▶, ou `Shift+Enter`): coloca o item no ar
+  trocando o tema na mesma transição (ex.: manchete entrando já em URGENTE ou
+  DARK). Passar o mouse sobre o tema mostra o resultado no PREVIEW. Cada
+  manchete também pode ter um "Tema ao entrar no ar" fixo no editor.
+- **Filtro do espelho**: busca por texto (títulos, manchetes, rótulos, notas; `/`
+  foca a busca), tipos (Manchete, Ao vivo, Crédito… — `Ctrl`+clique isola um
+  tipo) e estado (no ar, fora do ar, próximo, urgentes, com tema, com notas). A
+  busca também filtra grupos e convidados; o filtro fica salvo no navegador.
+- **✦ Animações**: entrada, saída e troca de texto de cada elemento, com teste
+  no PREVIEW e "aplicar a todos". O que você escolhe aqui fica **fixado**: vale em
+  todos os perfis e vai no arquivo do projeto; ↺ devolve ao padrão do perfil.
+- **Diálogos próprios** de confirmação (Enter confirma, Esc cancela; em ações
+  destrutivas o foco começa em "Cancelar").
 - **Produções**: um espelho por programa/dia. Crie, renomeie, defina o perfil
   padrão (vira atalhos PADRÃO / URGENTE / DARK no topo), duplique e exclua.
 - **Espelho**: manchetes (título + manchete, com opção de tag URGENTE), ao vivo,
@@ -130,7 +143,14 @@ Interface compacta para operar o programa ao vivo. Tudo fica salvo no servidor
 - **Botões com memória** (barra superior): clicar com o elemento no ar tira;
   clicar de novo reexibe exatamente o último conteúdo (o texto aparece no botão).
 - **Logo (⚙)**: liga/desliga, imagem, posição em 9 âncoras ou "sobre o lower
-  third", deslocamento X/Y e escala — tudo ao vivo.
+  third", deslocamento X/Y e escala — tudo ao vivo. **💾 Salvar posição** guarda
+  a configuração; **↺ Posição salva** volta a ela. Trocar de perfil nunca altera
+  a posição da logo.
+- **Salvar / abrir projeto**: "⬇ Salvar projeto" baixa um arquivo `.json` com
+  tudo (perfis, presets, produções, grupos, layout ao vivo, conteúdo dos
+  elementos e posição salva da logo). "⬆ Abrir projeto" carrega o arquivo,
+  tira tudo do ar e substitui as configurações. Também disponível no painel de
+  controle. O arquivo não inclui porta nem token.
 - **Convidados (GCs)**: cadastro rápido (nome, função, tempo + Enter); teclas
   `1`–`9` disparam/tiram os 9 primeiros.
 - **ON AIR**: calculado pelo estado real — vale para disparos feitos de qualquer
@@ -269,7 +289,7 @@ Campos por elemento (tipos completos em `/api/schema`):
 
 | Rota | Descrição |
 |------|-----------|
-| `/api/profiles/{id}/apply` | Aplica; `keepOverrides=true` mantém os ajustes ao vivo |
+| `/api/profiles/{id}/apply` | Aplica mantendo os ajustes ao vivo; `keepOverrides=false` os descarta |
 | `POST /api/profiles/{id}` | Cria/atualiza: `{"name","description","vars":{escopo:{...}},"data":{elemento:{...}}}` |
 | `/api/profiles/{id}/capture` | Salva o visual atual como perfil (`name`, `description`, `includeData`, `apply`) |
 | `/api/profiles/{id}/delete` | Exclui (o `normal` não pode ser excluído) |
@@ -304,6 +324,75 @@ Tipos de item (`kind`): `manchete`, `live`, `credit`, `title`, `tag`, `ticker`,
 `clock`, `logo`, `countdown`. Grupos trazem `state` (`on`/`partial`/`off`) e a
 produção traz `structuralElements` — campos completos em `GET /api/schema` → `production.kinds`.
 O SSE envia o evento `production` (`{"id"}`) a cada mudança.
+
+### 7.4c Logo e projeto
+
+| Rota | Descrição |
+|------|-----------|
+| `GET /api/logo/position` | Posição salva e posição atual da logo |
+| `/api/logo/position/save` | Salva a posição atual (`anchor`, `x`, `y`, `scale`) |
+| `/api/logo/position/restore` | Volta à posição salva |
+| `GET /api/project/export` | Baixa o projeto completo (`format: "rc-headline-project"`) |
+| `POST /api/project/import` | `{"project": {...}}` — carrega um projeto exportado |
+
+### 7.4d Animações fixadas
+
+| Rota | Descrição |
+|------|-----------|
+| `GET /api/effects` | Efeitos disponíveis, efeitos atuais de cada elemento e os fixados (`fixed`) |
+| `POST /api/effects/set` | `{"element":"headline","effectIn":"pop","effectOut":"blur","effectSwap":"fade"}` — `element:"all"` aplica a todos |
+| `POST /api/effects/clear` | `{"element":"headline"}` — volta ao padrão do perfil |
+
+### 7.4e Exibição externa: VT comercial e equipe de campo
+
+Um sistema externo assume o playout: o servidor guarda o estado do operador,
+tira tudo do ar, mostra os gráficos recebidos e **bloqueia** os disparos do
+operador (HTTP 423). Ao encerrar, tudo volta exatamente como estava (conteúdo,
+o que estava no ar e perfil). Só uma exibição externa por vez (HTTP 409).
+
+| Rota | Quem usa | Descrição |
+|------|----------|-----------|
+| `POST /api/commercial/start` | sistema do VT | Assume o playout com os gráficos do cliente |
+| `POST /api/commercial/update` | sistema do VT | Troca os gráficos durante o VT |
+| `POST /api/commercial/end` | sistema do VT | Fim do VT: devolve o playout ao operador |
+| `POST /api/field/start` · `update` · `end` | equipe de campo | Mesmo mecanismo, para disparos remotos extraordinários |
+| `GET /api/takeover` | todos | Estado da exibição externa |
+| `POST /api/takeover/end` | operador | Encerra qualquer exibição externa e restaura o playout |
+| `POST /api/takeover/field-block` | operador | `{"blocked":true}` recusa novos disparos do campo (HTTP 403) |
+
+Parâmetros de `start`/`update` (mesmos da manchete + ticker + hora):
+`headline` (com `|`), `mode`, `title`, `sub`, `ticker` (array de itens ou
+`{"items":[...],"speed":160}`), `clock` (padrão ligado; `false` desliga ou
+`{"format":"HH:mm A"}`), `profile` (tema), `client` / `reporter` (nome exibido
+ao operador), `id`, `note`, `duration` (s — encerra sozinho como segurança),
+`cut`. Extras: `tag`, `live` (`{"location","detail","kind"}`), `credit`, `logo`.
+
+```bash
+curl -X POST http://localhost:8088/api/commercial/start -H "Content-Type: application/json" -d '{
+  "client":"Supermercado Bom Preço","title":"Oferta",
+  "headline":"Picanha a R$ 49,90 o quilo | Só neste fim de semana",
+  "ticker":["Aberto até 22h","Entrega grátis acima de R$ 150"],
+  "profile":"comercial","duration":30 }'
+curl -X POST http://localhost:8088/api/commercial/end
+```
+
+Na Produção aparece uma faixa **EXTERNO** (roxa para VT, laranja para campo)
+com o cliente/repórter, tempo decorrido e restante. Os controles de disparo
+ficam travados. Para VT: "Forçar encerramento"; para campo: "Suspender campo e
+retomar meu playout" e "Bloquear novos disparos do campo". O interruptor
+**Campo** no topo libera/bloqueia a equipe de campo a qualquer momento.
+`LIMPAR TUDO` também encerra a exibição externa (sem restaurar).
+
+**Tokens próprios** (opcionais, `config.json`): `commercialToken` e
+`fieldToken` — se definidos, as rotas `/api/commercial/*` e `/api/field/*`
+exigem esse token (o token principal também é aceito). Assim a equipe de campo
+recebe um token que só dispara gráficos de campo.
+
+### 7.4f Tema no disparo
+
+`/api/productions/{id}/items/{itemId}/take` e `/api/productions/{id}/next`
+aceitam `{"profile":"avozdacidade-urgente"}`: o tema muda antes de o item
+entrar. `"profile":""` dispara sem trocar, mesmo que o item tenha tema próprio.
 
 ### 7.5 Token
 

@@ -79,6 +79,10 @@
   <span class="hint" id="playouts">playouts: —</span>
   <a href="producao.html" style="color:#ff7ae9;font-weight:600;text-decoration:none">Abrir Produção ↗</a>
   <span class="sp"></span>
+  <button id="projSave" title="Baixa um arquivo com todo o projeto">⬇ Salvar projeto</button>
+  <button id="projLoad" title="Carrega um projeto salvo">⬆ Abrir projeto</button>
+  <input type="file" id="projFile" accept=".json,application/json" hidden>
+  <span id="toBadge" style="display:none;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:4px;background:#6d28d9;color:#fff"></span>
   <select id="profileSel" title="Perfil de exibição" style="width:auto"></select>
   <label class="chk"><input type="checkbox" id="cut"> Corte seco</label>
   <button class="in" data-run='{"group":"all","action":"in"}'>TUDO IN</button>
@@ -190,6 +194,7 @@
 </main>
 <div class="toast" id="toast"></div>
 
+<script src="js/gc-ui.js"></script>
 <script>
 (function () {
   'use strict';
@@ -471,16 +476,17 @@
     }
   }
   $('#resetScope').addEventListener('click', async () => { await api('POST', '/api/layout/reset', { scope }); setTimeout(renderVars, 300); });
-  $('#resetAll').addEventListener('click', async () => { if (!confirm('Remover todos os ajustes ao vivo?')) return; await api('POST', '/api/layout/reset', {}); setTimeout(renderVars, 300); });
+  $('#resetAll').addEventListener('click', async () => { if (!(await GCUI.confirm({ title: 'Remover todos os ajustes ao vivo?', message: 'O visual volta ao do perfil ativo.', tone: 'warn', confirmText: 'Remover ajustes' }))) return; await api('POST', '/api/layout/reset', {}); setTimeout(renderVars, 300); });
   $('#exportCss').addEventListener('click', async () => {
     const css = await (await fetch('/api/layout/css')).text();
     $('#res').textContent = css;
     try { await navigator.clipboard.writeText(css); toast('CSS copiado para a área de transferência'); } catch (e) { toast('CSS exibido no painel de resposta'); }
   });
   $('#saveAsProfile').addEventListener('click', async () => {
-    const id = prompt('ID do novo perfil (letras minúsculas, números, - ou _):');
-    if (!id) return;
-    const name = prompt('Nome do perfil:', id) || id;
+    const v = await GCUI.prompt({ title: 'Salvar como perfil', message: 'O visual atual (perfil + ajustes) vira um novo perfil.', confirmText: 'Salvar perfil',
+      fields: [{ key: 'id', label: 'ID (letras minúsculas, números, - ou _)', placeholder: 'ex.: eleicoes' }, { key: 'name', label: 'Nome', placeholder: 'ex.: Eleições 2026' }] });
+    if (!v || !v.id) return;
+    const id = v.id, name = v.name || v.id;
     const r = await api('POST', `/api/profiles/${encodeURIComponent(id)}/capture`, { name, includeData: true, apply: true });
     if (r && r.ok) toast('Perfil salvo e aplicado: ' + name);
   });
@@ -495,10 +501,10 @@
       const list = $('#profileList'); list.innerHTML = '';
       pr.profiles.forEach((p) => list.append(h('div', { class: 'it' },
         h('div', { class: 't' }, h('b', {}, p.name, p.active ? h('span', { class: 'tag-on' }, 'ATIVO') : null), h('span', {}, `${p.id} — ${p.description || ''}`)),
-        h('button', { class: 'in sm', onclick: () => api('POST', `/api/profiles/${p.id}/apply`, {}).then(loadLists) }, 'Aplicar'),
-        h('button', { class: 'sm', title: 'Aplica mantendo os ajustes ao vivo', onclick: () => api('POST', `/api/profiles/${p.id}/apply`, { keepOverrides: true }).then(loadLists) }, '+ ajustes'),
+        h('button', { class: 'in sm', title: 'Aplica mantendo os ajustes ao vivo', onclick: () => api('POST', `/api/profiles/${p.id}/apply`, {}).then(loadLists) }, 'Aplicar'),
+        h('button', { class: 'sm', title: 'Aplica descartando os ajustes ao vivo da aba Layout', onclick: () => api('POST', `/api/profiles/${p.id}/apply`, { keepOverrides: false }).then(loadLists) }, 'Aplicar limpo'),
         h('button', { class: 'sm', onclick: async () => { const r = await api('GET', `/api/profiles/${p.id}`, null, true); $('#res').textContent = JSON.stringify(r.profile, null, 2); } }, 'JSON'),
-        p.id !== 'normal' ? h('button', { class: 'out sm', onclick: () => confirm(`Excluir o perfil "${p.name}"?`) && api('POST', `/api/profiles/${p.id}/delete`, {}).then(loadLists) }, 'Excluir') : null)));
+        p.id !== 'normal' ? h('button', { class: 'out sm', onclick: async () => (await GCUI.confirm({ title: 'Excluir perfil?', message: p.name, tone: 'danger', confirmText: 'Excluir' })) && api('POST', `/api/profiles/${p.id}/delete`, {}).then(loadLists) }, 'Excluir') : null)));
     }
     if (ps && ps.ok) {
       const btns = $('#presetBtns'); btns.innerHTML = '';
@@ -513,7 +519,7 @@
             $('#prId').value = r.preset.id; $('#prName').value = r.preset.name; $('#prDesc').value = r.preset.description;
             $('#prCmds').value = JSON.stringify(r.preset.commands, null, 2);
           } }, 'Editar'),
-          h('button', { class: 'out sm', onclick: () => confirm(`Excluir o preset "${p.name}"?`) && api('POST', `/api/presets/${p.id}/delete`, {}).then(loadLists) }, 'Excluir')));
+          h('button', { class: 'out sm', onclick: async () => (await GCUI.confirm({ title: 'Excluir preset?', message: p.name, tone: 'danger', confirmText: 'Excluir' })) && api('POST', `/api/presets/${p.id}/delete`, {}).then(loadLists) }, 'Excluir')));
       });
     }
   }
@@ -582,6 +588,18 @@
     api('POST', `/api/group/${c.group}/${c.action}`, cmd({}));
   }));
   $('#clear').addEventListener('click', () => api('POST', '/api/clear', {}));
+  $('#projSave').addEventListener('click', () => { location.href = '/api/project/export'; });
+  $('#projLoad').addEventListener('click', () => $('#projFile').click());
+  $('#projFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    let pj;
+    try { pj = JSON.parse(await f.text()); } catch (err) { return toast('Arquivo inválido', true); }
+    if (pj.format !== 'rc-headline-project') return toast('Este arquivo não é um projeto do RC Headline', true);
+    if (!(await GCUI.confirm({ title: 'Abrir projeto?', message: `Arquivo: ${f.name}`, details: ['Tira tudo do ar agora', 'Substitui perfis, presets, produções, layout e animações'], tone: 'warn', confirmText: 'Abrir projeto' }))) return;
+    const r = await api('POST', '/api/project/import', { project: pj });
+    if (r && r.ok) { toast('Projeto carregado'); loadLists(); }
+  });
 
   /* ------------------------------------------------------- Início */
   async function init() {
@@ -605,8 +623,16 @@
       refreshSoon();
       if (prevProfile && prevProfile !== look.profile && $('#tab-layout').classList.contains('on')) setTimeout(renderVars, 300);
     };
-    es.addEventListener('sync', (e) => onState(e, true));
+    es.addEventListener('sync', (e) => { onState(e, true); loadLists(); });
     es.addEventListener('state', (e) => onState(e, false));
+    const showTo = (t) => {
+      const b = $('#toBadge');
+      if (!t || !t.active) { b.style.display = 'none'; return; }
+      b.style.display = ''; b.style.background = t.kind === 'commercial' ? '#6d28d9' : '#c2410c';
+      b.textContent = `EXTERNO · ${t.label}${t.client ? ' — ' + t.client : ''} (comandos bloqueados)`;
+    };
+    es.addEventListener('takeover', (e) => showTo(JSON.parse(e.data)));
+    es.addEventListener('state', (e) => showTo(JSON.parse(e.data).takeover));
     es.addEventListener('look', (e) => {
       look = Object.assign({}, look, JSON.parse(e.data));
       if ($('#tab-layout').classList.contains('on')) renderScopes();

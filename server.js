@@ -171,6 +171,14 @@ function productionView(p) {
   const structural = [...new Set([].concat(...p.groups.filter((g) => g.structural).map((g) => P.elementsOf(g))))];
   return { ...p, items, guests, groups, structuralElements: structural, onAir: items.filter((i) => i.onAir).map((i) => i.id).concat(guests.filter((g) => g.onAir).map((g) => g.id)) };
 }
+/** Tema escolhido no disparo (vence o tema gravado no item; "" = não muda). */
+function withProfile(cmds, profile) {
+  if (profile === undefined || profile === null) return cmds;
+  const rest = cmds.filter((c) => !c.profile);
+  if (!profile) return rest;
+  if (!profiles[profile]) throw new ApiError(404, `perfil inexistente: "${profile}"`);
+  return [{ profile: String(profile), keepOverrides: true }].concat(rest);
+}
 function findProduction(id) {
   const p = productions[id];
   if (!p) throw new ApiError(404, `produção inexistente: "${id}"`);
@@ -186,8 +194,32 @@ function freshElements() {
 let state = {
   elements: freshElements(),
   look: { profile: profiles[config.defaultProfile] ? config.defaultProfile : 'normal', overrides: {} },
+  saved: { logo: null, effects: {} },   // posição da logo e animações fixadas pelo operador
+  takeover: null,       // exibição externa ativa (VT comercial / equipe de campo)
+  suspended: null,      // playout do operador guardado durante a exibição externa
+  fieldBlocked: false,  // operador bloqueou disparos da equipe de campo
   updatedAt: Date.now(),
 };
+/** Animações fixadas pelo operador: { elemento: { effectIn, effectOut, effectSwap } } */
+function sanitizeEffects(obj) {
+  const out = {};
+  for (const el of S.ELEMENTS) {
+    const src = (obj || {})[el];
+    if (!src || typeof src !== 'object') continue;
+    const n = S.normalizeData(el, { effectIn: src.effectIn, effectOut: src.effectOut, effectSwap: src.effectSwap });
+    const fx = {};
+    ['effectIn', 'effectOut', 'effectSwap'].forEach((k) => { if (src[k] !== undefined && n[k] !== undefined) fx[k] = n[k]; });
+    if (Object.keys(fx).length) out[el] = fx;
+  }
+  return out;
+}
+/** Só os campos de posição/escala da logo. */
+function logoPos(d) {
+  const n = S.normalizeData('logo', d || {});
+  const out = {};
+  ['anchor', 'x', 'y', 'scale'].forEach((k) => { if (n[k] !== undefined) out[k] = n[k]; });
+  return Object.keys(out).length ? out : null;
+}
 
 if (config.persistState) {
   const saved = readJson(FILES.state, null);
@@ -205,6 +237,10 @@ if (config.persistState) {
         if (Object.keys(st).length) state.look.overrides[scope] = st;
       }
     }
+    if (saved.saved && saved.saved.logo) state.saved.logo = logoPos(saved.saved.logo);
+    if (saved.saved && saved.saved.effects) state.saved.effects = sanitizeEffects(saved.saved.effects);
+    if (saved.takeover && saved.suspended) { state.takeover = saved.takeover; state.suspended = saved.suspended; }
+    state.fieldBlocked = !!saved.fieldBlocked;
     console.log('[state] estado anterior restaurado de state.json');
   }
 }
@@ -229,6 +265,8 @@ function publicState() {
     elements: state.elements,
     look: effectiveLook(),
     groups: config.groups,
+    takeover: takeoverInfo(),
+    effects: state.saved.effects,
     updatedAt: state.updatedAt,
     serverTime: Date.now(),
   };
@@ -355,7 +393,8 @@ function execute(cmd, depth = 0) {
   if (cmd.profile) {
     const pid = String(cmd.profile);
     if (!profiles[pid]) throw new ApiError(404, `perfil inexistente: "${pid}"`);
-    const keep = S.toBool(cmd.keepOverrides || false);
+    // por padrão os ajustes ao vivo são mantidos; keepOverrides=false limpa
+    const keep = cmd.keepOverrides === undefined || cmd.keepOverrides === '' ? true : S.toBool(cmd.keepOverrides);
     const d = Math.max(0, Number(cmd.delay) || 0);
     if (d > 0) { setTimeout(() => { try { run([{ profile: pid, keepOverrides: keep }], 'agendado'); } catch (e) { console.error(e.message); } }, d); return []; }
     return applyProfile(pid, { keepOverrides: keep });
@@ -393,7 +432,7 @@ function applyProfile(id, opts = {}) {
   const p = profiles[id];
   if (!p) throw new ApiError(404, `perfil inexistente: "${id}". Perfis: ${Object.keys(profiles).join(', ')}`);
   state.look.profile = id;
-  if (!opts.keepOverrides) state.look.overrides = {};
+  if (opts.keepOverrides === false) state.look.overrides = {};
   const events = [{ type: 'look', profile: id }];
   // dados padrão do perfil (textos, efeitos, variantes) — sem tirar nada do ar
   for (const [el, d] of Object.entries(p.data || {})) {
@@ -401,6 +440,8 @@ function applyProfile(id, opts = {}) {
     const patch = S.normalizeData(el, d);
     // a posição/escala da logo é do operador: perfis nunca a alteram
     if (el === 'logo') ['anchor', 'x', 'y', 'scale'].forEach((k) => delete patch[k]);
+    // animações fixadas pelo operador vencem as do perfil
+    Object.assign(patch, state.saved.effects[el] || {});
     st.data = S.mergeData(st.data, patch);
     events.push({ type: 'command', element: el, action: 'update', requested: 'profile', data: st.data, cut: false, delay: 0, until: st.until || 0, serverTime: Date.now() });
   }
@@ -440,6 +481,132 @@ function run(cmds, source) {
   return events.filter((e) => e.type === 'command').map(({ element, action, requested, delay, cut }) => ({ element, action, requested, delay, cut }));
 }
 
+/* ==================================================== Exibição externa */
+// VT comercial (/api/commercial) e equipe de campo (/api/field) assumem o
+// playout: o estado do operador é guardado, os disparos dele ficam
+// bloqueados e, ao encerrar, tudo volta exatamente como estava.
+const TAKEOVER_LABEL = { commercial: 'VT comercial', field: 'Equipe de campo' };
+
+function takeoverInfo() {
+  const t = state.takeover;
+  return {
+    active: !!t,
+    kind: t ? t.kind : null,
+    label: t ? TAKEOVER_LABEL[t.kind] : null,
+    client: t ? t.client : '',
+    id: t ? t.id : '',
+    headline: t ? t.headline : '',
+    note: t ? t.note : '',
+    startedAt: t ? t.startedAt : 0,
+    updatedAt: t ? t.updatedAt : 0,
+    endsAt: t ? t.endsAt || 0 : 0,
+    source: t ? t.source : '',
+    fieldBlocked: state.fieldBlocked,
+  };
+}
+
+function takeoverGraphics(p) {
+  const cmds = [];
+  const hl = p.headline !== undefined ? p.headline : p.text;
+  if (hl) cmds.push({ element: 'headline', action: 'in', data: { text: hl, mode: p.mode || 'auto' } });
+  if (p.title || p.sub) cmds.push({ element: 'title', action: 'in', data: { text: p.title || '', sub: p.sub || '' }, delay: 150 });
+  let tk = p.ticker;
+  if (Array.isArray(tk) || typeof tk === 'string') tk = { items: tk };
+  if (!tk && p.items) tk = { items: p.items, speed: p.speed };
+  const tkData = tk ? S.normalizeData('ticker', tk) : null;
+  if (tkData && tkData.items && tkData.items.length) cmds.push({ element: 'ticker', action: 'in', data: { ...tkData, apply: 'now' } });
+  if (p.clock !== false && p.clock !== 'false') cmds.push({ element: 'clock', action: 'in', data: p.clock && typeof p.clock === 'object' ? p.clock : {}, delay: 100 });
+  if (p.tag) cmds.push({ element: 'tag', action: 'in', data: typeof p.tag === 'string' ? { text: p.tag } : p.tag, delay: 250 });
+  if (p.live && typeof p.live === 'object') cmds.push({ element: 'live', action: 'in', data: p.live, delay: 200 });
+  if (p.credit) cmds.push({ element: 'credit', action: 'in', data: typeof p.credit === 'string' ? { text: p.credit } : p.credit, delay: 300 });
+  if (S.toBool(p.logo || false)) cmds.push({ element: 'logo', action: 'in', delay: 300 });
+  return cmds;
+}
+
+function takeoverStart(kind, params, source) {
+  const cur = state.takeover;
+  if (cur && cur.kind !== kind) throw new ApiError(409, `já existe uma exibição externa ativa: ${TAKEOVER_LABEL[cur.kind]}`);
+  if (kind === 'field' && state.fieldBlocked) throw new ApiError(403, 'os disparos da equipe de campo estão bloqueados pelo operador de GC');
+  if (params.profile && !profiles[params.profile]) throw new ApiError(404, `perfil inexistente: "${params.profile}"`);
+  const graphics = takeoverGraphics(params);
+  if (!graphics.some((c) => c.element === 'headline' || c.element === 'ticker')) throw new ApiError(400, 'informe ao menos "headline" (manchete) ou "ticker"');
+  const fresh = !cur;
+  const now = Date.now();
+  const cmds = [];
+  if (fresh) {
+    state.suspended = { elements: JSON.parse(JSON.stringify(state.elements)), look: JSON.parse(JSON.stringify(state.look)), at: now };
+    cmds.push({ group: 'all', action: 'out', cut: S.toBool(params.cut || false) });
+  }
+  if (params.profile) cmds.push({ profile: String(params.profile), keepOverrides: true });
+  const base = fresh && !S.toBool(params.cut || false) ? 550 : 0;
+  graphics.forEach((c) => cmds.push({ ...c, cut: S.toBool(params.cut || false), delay: (c.delay || 0) + base }));
+  const duration = Math.max(0, Number(params.duration) || 0);
+  state.takeover = {
+    kind,
+    id: String(params.id || (cur && cur.id) || '').slice(0, 80),
+    client: String(params.client || params.reporter || params.team || (cur && cur.client) || '').slice(0, 120),
+    note: String(params.note || '').slice(0, 300),
+    headline: String((params.headline !== undefined ? params.headline : params.text) || (cur && cur.headline) || '').slice(0, 300),
+    startedAt: fresh ? now : cur.startedAt,
+    updatedAt: now,
+    endsAt: duration ? now + duration * 1000 : (cur && !fresh ? cur.endsAt : 0),
+    source,
+  };
+  const executed = run(cmds, `${kind}:${source}`);
+  clearTimeout(timers.takeover);
+  if (state.takeover.endsAt) {
+    timers.takeover = setTimeout(() => { try { takeoverEnd('tempo esgotado', 'timer'); } catch (e) { /* já encerrado */ } }, state.takeover.endsAt - now);
+  }
+  broadcast('takeover', takeoverInfo());
+  addLog(source, { note: `${TAKEOVER_LABEL[kind]}: ${fresh ? 'assumiu o playout' : 'atualizou'}`, text: state.takeover.headline });
+  return executed;
+}
+
+function takeoverEnd(reason, source, opts = {}) {
+  const t = state.takeover;
+  if (!t) throw new ApiError(400, 'nenhuma exibição externa ativa');
+  clearTimeout(timers.takeover);
+  const snap = state.suspended;
+  state.takeover = null;
+  state.suspended = null;
+  const executed = run([{ group: 'all', action: 'out', cut: !!opts.cut }], `${t.kind}:${source}`);
+  if (snap && opts.restore !== false) {
+    const wait = opts.cut ? 0 : 600;
+    // dados de todos os elementos voltam; os que estavam no ar entram de novo
+    const order = ['ticker', 'clock', 'headline', 'title', 'credit', 'live', 'countdown', 'tag', 'logo'];
+    const restore = [];
+    let i = 0;
+    for (const el of S.ELEMENTS) {
+      const sd = snap.elements[el];
+      if (!sd) continue;
+      if (!(sd.visible && order.includes(el))) restore.push({ element: el, action: 'update', data: sd.data, cut: true, delay: wait });
+    }
+    for (const el of order) {
+      const sd = snap.elements[el];
+      if (sd && sd.visible) restore.push({ element: el, action: 'in', data: sd.data, cut: !!opts.cut, delay: wait + 80 + (i++) * 120 });
+    }
+    const applyLook = () => { state.look = snap.look; persist(); broadcast('look', effectiveLook()); broadcastState(); };
+    if (wait) setTimeout(applyLook, wait - 50); else applyLook();
+    // countdown: dados de runtime preservados como estavam
+    executed.push(...run(restore, `${t.kind}:${source}`));
+  }
+  broadcast('takeover', takeoverInfo());
+  addLog(source, { note: `${TAKEOVER_LABEL[t.kind]} encerrado (${reason}) — playout do operador restaurado` });
+  return executed;
+}
+
+/** Rotas que ficam bloqueadas enquanto há exibição externa. */
+function isLockedRoute(p0, parts) {
+  if (S.ELEMENTS.includes(p0) && parts.length === 2) return true;
+  if (['group', 'all', 'in', 'out', 'toggle', 'batch', 'reset'].includes(p0)) return true;
+  if (p0 === 'presets' && parts[2] === 'run') return true;
+  if (p0 === 'profiles' && parts[2] === 'apply') return true;
+  if (p0 === 'logo' && parts[1] === 'position' && parts[2] === 'restore') return true;
+  if (p0 === 'project' && parts[1] === 'import') return true;
+  if (p0 === 'productions' && (['next', 'clear'].includes(parts[2]) || ['take', 'out', 'toggle'].includes(parts[4]))) return true;
+  return false;
+}
+
 /* ============================================================== Status */
 function elementStatus(el, now) {
   const st = state.elements[el];
@@ -472,6 +639,7 @@ function status() {
     serverTime: now,
     profile: { id: look.profile, name: look.profileName, hasOverrides: Object.keys(look.overrides).length > 0 },
     onAir: S.ELEMENTS.filter((el) => state.elements[el].visible),
+    takeover: takeoverInfo(),
     elements,
     playouts: livePlayouts().map(({ id, ua, ip, lastSeen, ageMs, states }) => ({ id, ua, ip, lastSeen: new Date(lastSeen).toISOString(), ageMs, states })),
     clients: kinds,
@@ -487,6 +655,72 @@ function lookCss() {
     lines.push('}', '');
   }
   return lines.join('\n');
+}
+
+/* ============================================================ Projeto */
+// Arquivo único com tudo: perfis, presets, produções, layout, conteúdo dos
+// elementos, grupos e posição salva da logo (não inclui porta nem token).
+function exportProject() {
+  const elements = {};
+  for (const el of S.ELEMENTS) elements[el] = state.elements[el].data;
+  return {
+    format: 'rc-headline-project', version: S.VERSION, exportedAt: new Date().toISOString(),
+    config: { groups: config.groups, stagger: config.stagger, defaultProfile: config.defaultProfile },
+    look: state.look, saved: state.saved, elements, profiles, presets, productions,
+  };
+}
+
+function importProject(pj, source) {
+  if (typeof pj === 'string') { try { pj = JSON.parse(pj); } catch (e) { throw new ApiError(400, 'arquivo JSON inválido'); } }
+  if (!pj || pj.format !== 'rc-headline-project') throw new ApiError(400, 'o arquivo não é um projeto do RC Headline');
+  run([{ group: 'all', action: 'out', cut: true }], source);
+  for (const t of Object.values(timers)) clearTimeout(t);
+
+  const np = {};
+  for (const [id, p] of Object.entries(pj.profiles || {})) { try { np[id] = sanitizeProfile(id, p); } catch (e) { /* ignora */ } }
+  if (!np.normal) np.normal = profiles.normal;
+  profiles = np; saveProfiles();
+
+  const ns = {};
+  for (const [id, p] of Object.entries(pj.presets || {})) { try { ns[id] = sanitizePreset(id, p); } catch (e) { /* ignora */ } }
+  presets = ns; savePresets();
+
+  const nq = {};
+  for (const [id, p] of Object.entries(pj.productions || {})) { try { nq[id] = sanitizeProduction(id, p, true); } catch (e) { /* ignora */ } }
+  productions = nq; saveProductions();
+
+  if (pj.config && typeof pj.config === 'object') {
+    const raw = readJson(FILES.config, {});
+    if (pj.config.groups && typeof pj.config.groups === 'object') {
+      const g = {};
+      for (const [name, list] of Object.entries(pj.config.groups)) if (Array.isArray(list)) g[name] = list.filter((e) => S.ELEMENTS.includes(e));
+      config.groups = { ...S.DEFAULT_GROUPS, ...g }; raw.groups = g;
+    }
+    if (pj.config.stagger !== undefined) { config.stagger = Math.max(0, Number(pj.config.stagger) || 0); raw.stagger = config.stagger; }
+    if (pj.config.defaultProfile && profiles[pj.config.defaultProfile]) { config.defaultProfile = pj.config.defaultProfile; raw.defaultProfile = config.defaultProfile; }
+    writeJson(FILES.config, raw);
+  }
+
+  const look = pj.look || {};
+  state.look = { profile: profiles[look.profile] ? look.profile : 'normal', overrides: {} };
+  for (const scope of S.LAYOUT_SCOPES) {
+    const st = S.toStyle((look.overrides || {})[scope]);
+    if (Object.keys(st).length) state.look.overrides[scope] = st;
+  }
+  state.saved = { logo: pj.saved && pj.saved.logo ? logoPos(pj.saved.logo) : null, effects: sanitizeEffects(pj.saved && pj.saved.effects) };
+  state.takeover = null; state.suspended = null; clearTimeout(timers.takeover);
+  state.elements = freshElements();
+  for (const el of S.ELEMENTS) {
+    const d = S.normalizeData(el, (pj.elements || {})[el] || {}, { internal: true });
+    if (el === 'countdown') Object.assign(d, { running: false, startedAt: 0 });
+    state.elements[el].data = S.mergeData(state.elements[el].data, d);
+  }
+  persist();
+  broadcast('sync', publicState());
+  broadcast('look', effectiveLook());
+  broadcast('production', { id: '*', reloaded: true });
+  addLog(source, { note: 'projeto carregado de arquivo' });
+  return { profiles: Object.keys(profiles).length, presets: Object.keys(presets).length, productions: Object.keys(productions).length, profile: state.look.profile };
 }
 
 /* ================================================================ HTTP */
@@ -511,7 +745,7 @@ function readBody(req) {
     let size = 0; const chunks = [];
     req.on('data', (c) => {
       size += c.length;
-      if (size > 1024 * 1024) { reject(new ApiError(413, 'corpo da requisição muito grande')); req.destroy(); return; }
+      if (size > 20 * 1024 * 1024) { reject(new ApiError(413, 'corpo da requisição muito grande')); req.destroy(); return; }
       chunks.push(c);
     });
     req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
@@ -587,7 +821,14 @@ async function handleApi(req, res, url) {
     return json(res, 200, { ok: true, ...status() });
   }
   if (p0 === 'config' && req.method === 'GET') return json(res, 200, { ok: true, groups: config.groups, defaults: config.defaults, stagger: config.stagger, defaultProfile: config.defaultProfile });
-  if (p0 === 'effects' && req.method === 'GET') return json(res, 200, { ok: true, effects: S.EFFECTS, swaps: S.SWAPS });
+  if (p0 === 'effects' && req.method === 'GET') {
+    const current = {};
+    for (const el of S.ELEMENTS) { const d = state.elements[el].data; current[el] = { effectIn: d.effectIn, effectOut: d.effectOut, effectSwap: d.effectSwap, fixed: !!state.saved.effects[el] }; }
+    return json(res, 200, { ok: true, effects: S.EFFECTS, swaps: S.SWAPS, fixed: state.saved.effects, current });
+  }
+  if ((p0 === 'takeover' || p0 === 'commercial' || p0 === 'field') && req.method === 'GET' && parts.length === 1) {
+    return json(res, 200, { ok: true, takeover: takeoverInfo() });
+  }
   if (p0 === 'log' && req.method === 'GET') {
     const limit = Math.min(LOG_SIZE, Math.max(1, Number(url.searchParams.get('limit')) || 50));
     return json(res, 200, { ok: true, log: log.slice(-limit).reverse() });
@@ -604,6 +845,17 @@ async function handleApi(req, res, url) {
       if (!p) throw new ApiError(404, `perfil inexistente: "${parts[1]}"`);
       return json(res, 200, { ok: true, profile: p });
     }
+  }
+  if (p0 === 'logo' && parts[1] === 'position' && req.method === 'GET') {
+    return json(res, 200, { ok: true, saved: state.saved.logo, current: logoPos(state.elements.logo.data) });
+  }
+  if (p0 === 'project' && parts[1] === 'export' && req.method === 'GET') {
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
+      'Content-Disposition': `attachment; filename="rc-headline-projeto-${stamp}.json"`,
+    });
+    return res.end(JSON.stringify(exportProject(), null, 2));
   }
   if (p0 === 'productions' && req.method === 'GET') {
     if (!parts[1]) {
@@ -639,9 +891,71 @@ async function handleApi(req, res, url) {
     return json(res, 200, { ok: true });
   }
 
+  /* ---------------------------------- Exibição externa (VT / campo) */
+  if (p0 === 'commercial' || p0 === 'field') {
+    const kindToken = p0 === 'commercial' ? config.commercialToken : config.fieldToken;
+    const h = req.headers;
+    const given = [params.token, url.searchParams.get('token'), h['x-api-key'], String(h.authorization || '').replace(/^Bearer\s+/i, '')];
+    const ok = kindToken ? given.includes(kindToken) || (config.token && given.includes(config.token)) : authorized(req, url, params);
+    if (!ok) return json(res, 401, { ok: false, error: 'token inválido ou ausente' });
+    const src = `${clientIp(req)}`;
+    const op = parts[1];
+    if (op === 'start' || op === 'update') {
+      if (op === 'update' && (!state.takeover || state.takeover.kind !== p0)) throw new ApiError(400, 'não há exibição externa deste tipo ativa; use /start');
+      const executed = takeoverStart(p0, splitParams(params), src);
+      return json(res, 200, { ok: true, takeover: takeoverInfo(), executed });
+    }
+    if (op === 'end') {
+      if (!state.takeover || state.takeover.kind !== p0) throw new ApiError(400, 'não há exibição externa deste tipo ativa');
+      const executed = takeoverEnd(p0 === 'commercial' ? 'fim do VT' : 'fim pela equipe de campo', src, { cut: S.toBool(params.cut || false) });
+      return json(res, 200, { ok: true, takeover: takeoverInfo(), executed });
+    }
+    throw new ApiError(404, `use /api/${p0}/start, /update ou /end`);
+  }
+
   /* ------------------------------------------------- Comandos (token) */
   if (!authorized(req, url, params)) return json(res, 401, { ok: false, error: 'token inválido ou ausente' });
   const source = clientIp(req);
+
+  // ----- Controle da exibição externa pelo operador
+  if (p0 === 'takeover') {
+    if (parts[1] === 'end') {
+      const executed = takeoverEnd(params.reason || 'encerrado pelo operador', source, { cut: S.toBool(params.cut || false) });
+      return json(res, 200, { ok: true, takeover: takeoverInfo(), executed });
+    }
+    if (parts[1] === 'field-block') {
+      state.fieldBlocked = S.toBool(params.blocked === undefined ? true : params.blocked);
+      persist(); broadcast('takeover', takeoverInfo()); broadcastState();
+      addLog(source, { note: state.fieldBlocked ? 'disparos da equipe de campo bloqueados' : 'disparos da equipe de campo liberados' });
+      return json(res, 200, { ok: true, takeover: takeoverInfo() });
+    }
+    throw new ApiError(404, 'use /api/takeover/end ou /api/takeover/field-block');
+  }
+  // ----- Bloqueio enquanto há exibição externa
+  if (state.takeover && isLockedRoute(p0, parts)) {
+    const t = state.takeover;
+    return json(res, 423, { ok: false, locked: true, takeover: takeoverInfo(), error: `Playout suspenso: ${TAKEOVER_LABEL[t.kind]}${t.client ? ' (' + t.client + ')' : ''} está no ar. Encerre a exibição externa para retomar.` });
+  }
+  // ----- Animações fixadas pelo operador
+  if (p0 === 'effects') {
+    const list = params.element === 'all' || params.all ? S.ELEMENTS : [String(params.element || '')];
+    if (list.some((el) => !S.ELEMENTS.includes(el))) throw new ApiError(404, `elemento inexistente: "${params.element}"`);
+    const cmds = [];
+    for (const el of list) {
+      if (parts[1] === 'set') {
+        const fx = sanitizeEffects({ [el]: params })[el] || {};
+        if (!Object.keys(fx).length) throw new ApiError(400, 'informe effectIn, effectOut e/ou effectSwap');
+        state.saved.effects[el] = { ...(state.saved.effects[el] || {}), ...fx };
+        cmds.push({ element: el, action: 'update', data: fx, cut: true });
+      } else if (parts[1] === 'clear') {
+        delete state.saved.effects[el];
+        const pd = ((profiles[state.look.profile] || {}).data || {})[el] || {};
+        cmds.push({ element: el, action: 'update', data: { effectIn: pd.effectIn || '', effectOut: pd.effectOut || '', effectSwap: pd.effectSwap || '' }, cut: true });
+      } else throw new ApiError(404, 'use /api/effects/set ou /api/effects/clear');
+    }
+    run(cmds, source);
+    return json(res, 200, { ok: true, fixed: state.saved.effects });
+  }
   const common = { cut: params.cut, delay: params.delay, stagger: params.stagger };
   let cmds;
 
@@ -701,6 +1015,27 @@ async function handleApi(req, res, url) {
     throw new ApiError(404, 'operação de perfil inválida (apply, delete, capture)');
   }
 
+  // ----- Posição da logo
+  if (p0 === 'logo' && parts[1] === 'position') {
+    if (parts[2] === 'save') {
+      state.saved.logo = logoPos(params.anchor !== undefined ? { ...state.elements.logo.data, ...params } : state.elements.logo.data);
+      persist(); addLog(source, { note: 'posição da logo salva' });
+      return json(res, 200, { ok: true, saved: state.saved.logo });
+    }
+    if (parts[2] === 'restore') {
+      if (!state.saved.logo) throw new ApiError(400, 'nenhuma posição salva');
+      const executed = run([{ element: 'logo', action: 'update', data: state.saved.logo }], source);
+      return json(res, 200, { ok: true, saved: state.saved.logo, executed });
+    }
+    throw new ApiError(404, 'use /api/logo/position/save ou /restore');
+  }
+
+  // ----- Projeto (arquivo)
+  if (p0 === 'project' && parts[1] === 'import') {
+    const summary = importProject(params.project || params, source);
+    return json(res, 200, { ok: true, imported: summary });
+  }
+
   // ----- Produções
   if (p0 === 'productions' && parts[1]) {
     const id = parts[1];
@@ -743,7 +1078,7 @@ async function handleApi(req, res, url) {
       if (!p.items.length) throw new ApiError(400, 'o espelho está vazio');
       const idx = p.items.findIndex((i) => i.id === p.lastTaken);
       const item = p.items[(idx + 1) % p.items.length];
-      const executed = run(P.takeCommands(item), source);
+      const executed = run(withProfile(P.takeCommands(item), params.profile), source);
       p.lastTaken = item.id; productionChanged(p);
       return json(res, 200, { ok: true, taken: item.id, executed });
     }
@@ -791,7 +1126,7 @@ async function handleApi(req, res, url) {
     if (c === 'take' || c === 'out' || c === 'toggle') {
       let op = c;
       if (op === 'toggle') op = (isGroup ? P.groupState(item, state.elements) !== 'off' : P.isOnAir(item, state.elements)) ? 'out' : 'take';
-      const executed = run(op === 'take' ? P.takeCommands(item) : P.outCommands(item), source);
+      const executed = run(op === 'take' ? withProfile(P.takeCommands(item), params.profile) : P.outCommands(item), source);
       if (op === 'take' && !isGuest && !isGroup) { p.lastTaken = item.id; productionChanged(p); }
       else broadcast('production', { id: p.id, updatedAt: p.updatedAt });
       return json(res, 200, { ok: true, action: op, executed });
@@ -827,11 +1162,14 @@ async function handleApi(req, res, url) {
     if (!Array.isArray(list)) throw new ApiError(400, 'envie { "commands": [ ... ] }');
     cmds = list.map((c) => (c && (c.element || c.group || c.elements) ? { ...c, data: c.data || splitParams(c) } : c));
   } else if (p0 === 'clear') {
+    if (state.takeover) { clearTimeout(timers.takeover); state.takeover = null; state.suspended = null; broadcast('takeover', takeoverInfo()); addLog(source, { note: 'LIMPAR TUDO encerrou a exibição externa' }); }
     cmds = [{ group: 'all', action: 'out', cut: true }];
   } else if (p0 === 'reset') {
     run([{ group: 'all', action: 'out', cut: true }], source);
     state.elements = freshElements();
     state.look = { profile: profiles[config.defaultProfile] ? config.defaultProfile : 'normal', overrides: {} };
+    if (state.saved.logo) state.elements.logo.data = S.mergeData(state.elements.logo.data, state.saved.logo);
+    for (const [el, fx] of Object.entries(state.saved.effects)) state.elements[el].data = S.mergeData(state.elements[el].data, fx);
     for (const t of Object.values(timers)) clearTimeout(t);
     persist();
     broadcast('sync', publicState());
@@ -888,6 +1226,9 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(config.port, config.host, () => {
+  if (state.takeover && state.takeover.endsAt) {
+    timers.takeover = setTimeout(() => { try { takeoverEnd('tempo esgotado', 'timer'); } catch (e) { /* ok */ } }, Math.max(1000, state.takeover.endsAt - Date.now()));
+  }
   const base = `http://localhost:${config.port}`;
   console.log('');
   console.log(`  RC HEADLINE — Playout GC v${S.VERSION}`);

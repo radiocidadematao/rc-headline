@@ -298,10 +298,9 @@
       v('--pad-x', 'Margem interna', 'px', PX(0, 80)),
       v('--prefix-weight', 'Peso do prefixo', 'weight'),
     ] }],
+    // posição e escala da logo ficam nos dados (painel da logo / API anchor, x, y, scale)
     logo: [{ group: 'Logo do programa', vars: [
-      v('--offset-x', 'Deslocamento horizontal', 'px', PX(-1920, 1920)),
-      v('--offset-y', 'Deslocamento vertical', 'px', PX(-1080, 1080)),
-      v('--height', 'Altura', 'px', PX(10, 600)),
+      v('--height', 'Altura base (multiplicada pela escala)', 'px', PX(10, 600)),
       v('--opacity', 'Opacidade', 'number', { min: 0, max: 1, step: 0.01 }),
       v('--logo-filter', 'Filtro (CSS)', 'text'),
     ] }],

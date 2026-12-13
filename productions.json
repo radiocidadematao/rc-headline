@@ -15,7 +15,8 @@
           "sub": "",
           "headline": "Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março",
           "mode": "auto",
-          "urgent": false
+          "urgent": false,
+          "profile": ""
         }
       },
       {
@@ -28,7 +29,8 @@
           "sub": "",
           "headline": "Incêndio atinge depósito no bairro Industrial | Bombeiros controlam as chamas",
           "mode": "auto",
-          "urgent": true
+          "urgent": true,
+          "profile": ""
         }
       },
       {
@@ -55,7 +57,8 @@
           "sub": "",
           "headline": "Campanha de vacinação é ampliada para todas as idades",
           "mode": "auto",
-          "urgent": false
+          "urgent": false,
+          "profile": ""
         }
       },
       {
@@ -78,7 +81,8 @@
           "sub": "Ao vivo",
           "headline": "Moradores cobram semáforo no cruzamento da Rua 7 | Prefeitura promete estudo",
           "mode": "auto",
-          "urgent": false
+          "urgent": false,
+          "profile": ""
         }
       },
       {
@@ -250,7 +254,88 @@
         ]
       }
     ],
-    "lastTaken": "it-ryaamx7",
-    "updatedAt": 1796925527569
+    "lastTaken": "it-pums4wf",
+    "updatedAt": 1796956264838
+  },
+  "a-voz-da-cidade-teste": {
+    "id": "a-voz-da-cidade-teste",
+    "name": "A Voz da Cidade - Teste",
+    "notes": "",
+    "profile": "avozdacidade",
+    "items": [
+      {
+        "id": "it-dor60bg",
+        "kind": "manchete",
+        "label": "Assunto 1 - Obras da Prefeitura",
+        "notes": "",
+        "data": {
+          "title": "homologado",
+          "sub": "hoje",
+          "headline": "HS Junior retoma obra de duplicação da via joão marchesan|\nobras estavam paradas desde março",
+          "mode": "auto",
+          "urgent": false,
+          "profile": ""
+        }
+      },
+      {
+        "id": "it-hzm02b8",
+        "kind": "credit",
+        "label": "Crédito Acidente Araraquara",
+        "notes": "",
+        "data": {
+          "prefix": "REPRODUÇÃO",
+          "text": "Flávio Fernandes (Fala Araraquara)"
+        }
+      },
+      {
+        "id": "it-4pej1qa",
+        "kind": "manchete",
+        "label": "Incêndio em mata",
+        "notes": "",
+        "data": {
+          "title": "PARQUE DOS IPÊS É ATINGIDO POR ",
+          "sub": "INCÊNDIO",
+          "headline": "AGORA: INCÊNDIO DE GRANDES PROPORÇÕES",
+          "mode": "auto",
+          "urgent": false,
+          "profile": ""
+        }
+      },
+      {
+        "id": "it-jk06mem",
+        "kind": "ticker",
+        "label": "tccc",
+        "notes": "",
+        "data": {
+          "items": [
+            "asdasd",
+            "xxxx",
+            "cccc"
+          ],
+          "speed": 150
+        }
+      }
+    ],
+    "guests": [
+      {
+        "id": "gc-dityprc",
+        "kind": "gc",
+        "notes": "",
+        "name": "Carla Kamel",
+        "role": "Apresentadora",
+        "duration": 8
+      },
+      {
+        "id": "gc-di9evr5",
+        "kind": "gc",
+        "notes": "",
+        "name": "Rita Gonçalves",
+        "role": "Policial Civil",
+        "duration": 8
+      }
+    ],
+    "groups": [],
+    "lastTaken": "it-jk06mem",
+    "updatedAt": 1796959748902
   }
 }

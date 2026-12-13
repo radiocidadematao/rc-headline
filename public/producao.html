@@ -33,9 +33,11 @@
   input[type=range] { padding:0; accent-color:var(--sel); }
 
   header { height:44px; flex:none; display:flex; align-items:center; gap:8px; padding:0 10px; background:var(--p1); border-bottom:1px solid var(--line); }
-  .brand { font:800 13px "Segoe UI", system-ui, sans-serif; letter-spacing:.14em; color:#fff; padding-right:10px; border-right:1px solid var(--line); margin-right:2px; }
+  .brand { white-space:nowrap; font:800 13px "Segoe UI", system-ui, sans-serif; letter-spacing:.14em; color:#fff; padding-right:10px; border-right:1px solid var(--line); margin-right:2px; }
   .brand b { color:var(--air2); }
-  header select { width:auto; min-width:200px; }
+  header select { width:auto; min-width:150px; max-width:220px; }
+  header { overflow:hidden; }
+  header > * { flex-shrink:0; }
   .sp { flex:1; }
   .clock { font:700 18px "Consolas", ui-monospace, monospace; letter-spacing:.04em; color:#fff; padding:0 8px; }
   .conn { display:flex; align-items:center; gap:5px; color:var(--mut); font-size:11px; }
@@ -106,14 +108,17 @@
 
   .quick { flex:none; display:grid; grid-template-columns: 1fr 1fr 50px auto; gap:4px; padding:6px 10px; border-bottom:1px solid var(--line); background:var(--p1); }
 
-  .monitors { flex:none; display:flex; flex-direction:column; gap:1px; background:var(--line); border-bottom:1px solid var(--line); }
-  .mon { position:relative; aspect-ratio:16/9; background:#000; }
-  .mon iframe { position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none; }
-  .mon .tag { position:absolute; left:6px; top:6px; z-index:2; font:800 9px "Segoe UI", sans-serif; letter-spacing:.14em; color:#fff; padding:2px 6px; border-radius:2px; }
-  .mon.pv .tag { background:var(--pv); }
-  .mon.pgm .tag { background:var(--air); }
-  .mon .what { position:absolute; left:6px; bottom:6px; right:80px; z-index:2; font-size:10px; color:#ddd; background:rgba(0,0,0,.55); padding:2px 6px; border-radius:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .mon .take { position:absolute; right:6px; bottom:6px; z-index:2; }
+  .monitors { flex:none; display:flex; flex-direction:column; gap:8px; padding:8px 10px 10px; border-bottom:1px solid var(--line); background:var(--p1); }
+  .mon .cap { display:flex; align-items:center; gap:8px; height:20px; margin-bottom:4px; font-size:10.5px; }
+  .mon .cap .lbl { font:700 10px "Segoe UI", sans-serif; letter-spacing:.16em; text-transform:uppercase; }
+  .mon.pv .cap .lbl { color:#4ade80; }
+  .mon.pgm .cap .lbl { color:#ff5a68; }
+  .mon .cap .what { flex:1; min-width:0; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mon .cap button { padding:2px 8px; font-size:10px; }
+  .mon .screen { position:relative; aspect-ratio:16/9; background:#000; border-radius:3px; }
+  .mon.pv .screen { box-shadow:0 0 0 2px #16a34a, 0 0 14px rgba(22,163,74,.25); }
+  .mon.pgm .screen { box-shadow:0 0 0 2px #e3122b, 0 0 14px rgba(227,18,43,.28); }
+  .mon iframe { position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none; border-radius:3px; }
   .editor { flex:1; min-height:0; overflow:auto; padding:10px; }
   .editor h3 { margin:0 0 8px; font:700 11px "Segoe UI", sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); display:flex; align-items:center; gap:6px; }
   .editor h3 .pill { display:inline-flex; }
@@ -131,6 +136,47 @@
   .slider { display:grid; grid-template-columns: 1fr 64px; gap:6px; align-items:center; }
   kbd { font:700 10px "Consolas", monospace; background:#252932; border:1px solid #343a46; border-bottom-width:2px; border-radius:3px; padding:0 4px; color:#cfd3db; }
   .foot { flex:none; padding:6px 10px; border-top:1px solid var(--line); background:var(--p1); }
+
+  /* filtro do espelho */
+  .filter { flex:none; display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:6px 10px; border-bottom:1px solid var(--line); background:#111317; }
+  .filter input { flex:1 1 180px; width:auto; }
+  .filter select { width:auto; }
+  .fk { padding:3px 7px; font-size:10px; border-radius:10px; background:#1b1f26; color:var(--mut); }
+  .fk.on { background:#3a2f0f; border-color:var(--sel); color:#ffd877; }
+  .fcount { color:var(--dim); font-size:10.5px; margin-left:auto; }
+  .filter.active { box-shadow: inset 3px 0 0 var(--sel); }
+  .row .themep { background:#3b1d5e; color:#e9d5ff; font-size:9px; padding:2px 5px; display:inline-block; }
+
+  /* exibição externa */
+  .takeover { flex:none; display:none; align-items:center; gap:12px; padding:8px 12px; border-bottom:1px solid #000; color:#fff; }
+  .takeover.on { display:flex; }
+  .takeover.commercial { background:linear-gradient(90deg,#4c1d95,#2e1065); }
+  .takeover.field { background:linear-gradient(90deg,#9a3412,#7c2d12); }
+  .takeover .ext { font:900 11px "Segoe UI", sans-serif; letter-spacing:.18em; background:#fff; color:#111; padding:4px 8px; border-radius:3px; animation:blink 1s steps(2, jump-none) infinite; }
+  .takeover .info { flex:1; min-width:0; }
+  .takeover .info b { font-size:13px; letter-spacing:.04em; }
+  .takeover .info div { font-size:11.5px; opacity:.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .takeover .tm { font:700 16px Consolas, monospace; }
+  .takeover button { background:rgba(0,0,0,.35); border-color:rgba(255,255,255,.35); }
+  .takeover button.stop { background:#fff; color:#111; border-color:#fff; }
+  body.locked .acts .take, body.locked .acts .out, body.locked .acts .tmenu, body.locked .chip, body.locked #takeNext, body.locked #pvTake, body.locked #clearContent, body.locked #profBtns button, body.locked #profSel { opacity:.3; pointer-events:none; }
+  .fieldsw { display:flex; align-items:center; gap:5px; }
+  .fieldsw.blocked { color:#ff8a94; }
+
+  /* menu "no ar com tema" */
+  .menu { position:fixed; z-index:200; min-width:230px; background:#1c2027; border:1px solid #363c48; border-radius:6px; box-shadow:0 14px 40px rgba(0,0,0,.5); padding:4px; }
+  .menu .mt { font:700 10px "Segoe UI", sans-serif; letter-spacing:.12em; color:var(--dim); text-transform:uppercase; padding:6px 8px 4px; }
+  .menu button { display:flex; width:100%; justify-content:space-between; background:transparent; border:0; padding:7px 8px; font-weight:600; text-align:left; }
+  .menu button:hover, .menu button:focus { background:#2a303a; outline:none; }
+  .menu button small { color:var(--dim); font-weight:400; }
+  .acts .tmenu { padding:5px 5px; background:#0f5132; border-color:#1d7a4d; }
+
+  /* painel de animações */
+  .fxrow { display:grid; grid-template-columns: 92px 1fr 1fr 1fr auto auto; gap:4px; align-items:center; padding:4px 0; border-bottom:1px dashed #23272f; }
+  .fxrow .n { font-weight:700; font-size:11px; }
+  .fxrow.fixed .n { color:#ffd877; }
+  .fxrow select { padding:3px 4px; font-size:11px; }
+  .fxhead { color:var(--dim); font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
 
   .toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:#22262e; border:1px solid #3a404c; padding:7px 14px; border-radius:4px; opacity:0; transition:opacity .15s; pointer-events:none; z-index:50; }
   .toast.show { opacity:1; }
@@ -150,13 +196,26 @@
   <button class="ghost" id="prodDel" title="Excluir produção">🗑</button>
   <div class="sepv"></div>
   <div class="profiles" id="profBtns"></div>
-  <select id="profSel" title="Todos os perfis" style="min-width:120px;width:150px"></select>
+  <select id="profSel" title="Todos os perfis" style="min-width:110px;width:130px"></select>
+  <button class="ghost" id="fxBtn" title="Estilo das animações de entrada/saída">✦ Animações</button>
   <span class="sp"></span>
+  <label class="fieldsw" id="fieldSw" title="Permite ou bloqueia disparos remotos da equipe de campo"><input type="checkbox" id="fieldAllow" checked> Campo</label>
   <div class="conn"><span class="led" id="led"></span><span id="connTxt">offline</span></div>
   <div class="clock" id="clock">--:--:--</div>
+  <button class="ghost" id="projSave" title="Salvar projeto: baixa um arquivo com perfis, presets, produções, layout, animações e posição da logo">⬇ Salvar</button>
+  <button class="ghost" id="projLoad" title="Abrir projeto: carrega um arquivo salvo (substitui as configurações atuais)">⬆ Abrir</button>
+  <input type="file" id="projFile" accept=".json,application/json" hidden>
   <button class="warn" id="clearContent" title="Tira do ar tudo, menos os grupos fixos (estruturais)">LIMPAR CONTEÚDO</button>
   <button class="danger" id="panic" title="Tira TUDO do ar instantaneamente (Shift+Esc)">LIMPAR TUDO</button>
 </header>
+
+<div class="takeover" id="takeover">
+  <span class="ext">EXTERNO</span>
+  <div class="info"><b id="toTitle"></b><div id="toSub"></div></div>
+  <span class="tm" id="toTime"></span>
+  <button id="toBlock" hidden>Bloquear novos disparos do campo</button>
+  <button class="stop" id="toEnd"></button>
+</div>
 
 <div class="fixed">
   <span class="lbl">Fixos</span>
@@ -179,6 +238,16 @@
     <div class="colhead"><h2>Espelho</h2><span class="count" id="itemCount"></span><span class="sp"></span>
       <button class="take" id="takeNext" title="Coloca no ar o próximo item (Espaço)">▶▶ PRÓXIMO</button></div>
     <div class="tools" id="addBtns"></div>
+    <div class="filter" id="filter">
+      <input id="fText" placeholder="Buscar em textos, rótulos e notas…  ( / )" autocomplete="off">
+      <select id="fState" title="Estado">
+        <option value="">Todos os estados</option><option value="on">No ar</option><option value="off">Fora do ar</option>
+        <option value="next">Próximo</option><option value="urgent">Urgentes</option><option value="theme">Com tema</option><option value="notes">Com notas</option>
+      </select>
+      <button class="ghost" id="fClear" title="Limpar filtros">✕</button>
+      <div id="fKinds" style="display:flex;flex-wrap:wrap;gap:3px;width:100%"></div>
+      <span class="fcount" id="fCount"></span>
+    </div>
     <div class="list" id="items"></div>
     <div class="foot hint">
       <kbd>↑</kbd><kbd>↓</kbd> selecionar · <kbd>←</kbd><kbd>→</kbd> trocar de lista · <kbd>Enter</kbd> no ar · <kbd>Esc</kbd> tirar · <kbd>Espaço</kbd> próximo · <kbd>E</kbd> editar · <kbd>Del</kbd> excluir · <kbd>1</kbd>–<kbd>9</kbd> GC · <kbd>N</kbd> novo convidado · <kbd>Shift</kbd>+<kbd>Esc</kbd> limpar tudo
@@ -203,19 +272,24 @@
   <!-- ================= MONITORES / EDITOR -->
   <section class="col">
     <div class="monitors">
-      <div class="mon pv"><span class="tag">PREVIEW</span><iframe id="pvw" src="playout.html?standalone=1&fit=1&noreport=1&bg=161616"></iframe>
-        <span class="what" id="pvWhat">nada selecionado</span><button class="take" id="pvTake">▶ NO AR</button></div>
-      <div class="mon pgm"><span class="tag">PROGRAMA</span><iframe src="playout.html?fit=1&noreport=1&bg=161616"></iframe></div>
+      <div class="mon pv">
+        <div class="cap"><span class="lbl">Preview</span><span class="what" id="pvWhat">nada selecionado</span><button class="take" id="pvTake">▶ NO AR</button></div>
+        <div class="screen"><iframe id="pvw" src="playout.html?standalone=1&fit=1&noreport=1&bg=161616"></iframe></div>
+      </div>
+      <div class="mon pgm">
+        <div class="cap"><span class="lbl">Programa</span><span class="what" id="pgmWhat"></span></div>
+        <div class="screen"><iframe src="playout.html?fit=1&noreport=1&bg=161616"></iframe></div>
+      </div>
     </div>
     <div class="editor" id="editor"></div>
   </section>
 </main>
 
 <div class="toast" id="toast"></div>
-<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 
 <script src="js/gc-schema.js"></script>
 <script src="js/gc-production.js"></script>
+<script src="js/gc-ui.js"></script>
 <script>
 (function () {
   'use strict';
@@ -271,20 +345,34 @@
   // JavaScript: mostra só o item selecionado, com o perfil ativo.
   const pvFrame = $('#pvw');
   let pvReady = false, pvQueue = null, pvT = null;
-  pvFrame.addEventListener('load', () => { pvReady = true; if (look) pvGC().applyLook(look); if (pvQueue) showPreview(pvQueue.item, pvQueue.label); });
+  pvFrame.addEventListener('load', () => { pvReady = true; if (look) pvGC().applyLook(look); if (pvQueue) showPreview(pvQueue.item, pvQueue.label, pvQueue.themeId); });
   const pvGC = () => pvFrame.contentWindow && pvFrame.contentWindow.GC;
-  function showPreview(item, label) {
-    pvQueue = { item, label };
-    $('#pvWhat').textContent = label || 'nada selecionado';
+  const profCache = {};
+  async function profileLook(id) {
+    if (!id || !look || id === look.profile) return look;
+    if (!profCache[id]) { const r = await api('GET', `/api/profiles/${id}`); if (!r.ok) return look; profCache[id] = r.profile; }
+    const pr = profCache[id], vars = {};
+    for (const sc of S.LAYOUT_SCOPES) {
+      const m = { ...((pr.vars || {})[sc] || {}), ...((look.overrides || {})[sc] || {}) };
+      if (Object.keys(m).length) vars[sc] = m;
+    }
+    return { profile: id, vars };
+  }
+  function showPreview(item, label, themeId) {
+    pvQueue = { item, label, themeId };
+    const theme = themeId !== undefined ? themeId : (item && item.data && item.data.profile) || '';
+    const tname = theme ? ((profiles.find((p) => p.id === theme) || {}).name || theme) : '';
+    $('#pvWhat').textContent = (label || 'nada selecionado') + (tname ? `  ·  tema: ${tname}` : '');
     if (!pvReady || !pvGC()) return;
     clearTimeout(pvT);
     pvT = setTimeout(async () => {
       const gc = pvGC();
+      gc.applyLook(await profileLook(theme));
       await gc.exec({ group: 'all', action: 'out', cut: true });
       if (!item) return;
       const cmds = item.kind === 'gc' ? P.takeCommands(item) : P.takeCommands(item);
       for (const c of cmds) {
-        if (c.action === 'out') continue;
+        if (c.action === 'out' || c.profile) continue;
         await gc.exec({ ...c, delay: 0, cut: true });
       }
     }, 60);
@@ -327,24 +415,11 @@
 
   function slug(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'producao'; }
   function uniqueId(name) { let id = slug(name); let n = 2; while ([...$('#prodSel').options].some((o) => o.value === id)) id = slug(name).slice(0, 36) + '-' + n++; return id; }
-  function ask(title, fields) {
-    return new Promise((resolve) => {
-      const dlg = $('#dlg'), f = $('#dlgForm');
-      f.innerHTML = '';
-      f.append(h('h3', {}, title));
-      const inputs = fields.map((x) => {
-        let inp;
-        if (x.options) { inp = h('select', {}, x.options.map((o) => h('option', { value: o.value }, o.label))); inp.value = x.value || ''; }
-        else inp = h('input', { value: x.value || '', placeholder: x.placeholder || '' });
-        f.append(h('label', { style: 'display:block;color:var(--mut);font-size:11px;margin:8px 0 2px' }, x.label), inp);
-        return inp;
-      });
-      f.append(h('div', { style: 'display:flex;gap:6px;justify-content:flex-end;margin-top:14px' },
-        h('button', { value: 'cancel', type: 'submit' }, 'Cancelar'), h('button', { value: 'ok', type: 'submit', class: 'take' }, 'OK')));
-      dlg.onclose = () => resolve(dlg.returnValue === 'ok' ? inputs.map((i) => i.value.trim()) : null);
-      dlg.showModal();
-      inputs[0] && inputs[0].focus();
-    });
+  /** Formulário em diálogo (GCUI). Devolve a lista de valores ou null. */
+  async function ask(title, fields, opts = {}) {
+    const r = await GCUI.prompt({ title, message: opts.message, confirmText: opts.confirmText || 'Salvar', tone: 'info',
+      fields: fields.map((f, i) => ({ key: 'f' + i, label: f.label, value: f.value, placeholder: f.placeholder, options: f.options })) });
+    return r ? fields.map((f, i) => r['f' + i]) : null;
   }
   const profileOptions = () => [{ value: '', label: '(nenhum)' }].concat(profiles.map((p) => ({ value: p.id, label: p.name })));
   $('#prodNew').addEventListener('click', async () => {
@@ -370,7 +445,10 @@
     if (r.ok) loadProductionList(prodId);
   });
   $('#prodDel').addEventListener('click', async () => {
-    if (!prod || !confirm(`Excluir a produção "${prod.name}"?`)) return;
+    if (!prod) return;
+    const ok = await GCUI.confirm({ title: 'Excluir produção?', message: `"${prod.name}" será excluída permanentemente.`, tone: 'danger', confirmText: 'Excluir',
+      details: [`${prod.items.length} itens no espelho`, `${prod.groups.length} grupos`, `${prod.guests.length} convidados`] });
+    if (!ok) return;
     const r = await post(`${base()}/delete`);
     if (r.ok) { prodId = ''; loadProductionList(); }
   });
@@ -426,35 +504,108 @@
         (s.sub || (isGuest && it.duration)) ? h('div', { class: 'sub' }, [s.sub, isGuest && it.duration ? `${it.duration}s` : ''].filter(Boolean).join(' · ')) : null),
       h('div', { class: 'badges' },
         isGroup && it.structural ? h('span', { class: 'pill fixo' }, 'FIXO') : null,
+        it.data && it.data.profile ? h('span', { class: 'pill themep', title: 'Entra no ar com este tema' }, themeShort(it.data.profile)) : null,
         h('span', { class: 'pill onair' }, 'ON AIR'), h('span', { class: 'pill partial' }, 'PARCIAL'), h('span', { class: 'pill cue' }, 'PRÓXIMO')),
       h('div', { class: 'acts' },
-        h('button', { class: 'take', title: 'Colocar no ar', onclick: (e) => { e.stopPropagation(); take(list, it); } }, '▶'),
+        h('button', { class: 'take', title: 'Colocar no ar' + (it.data && it.data.profile ? ' (com o tema do item)' : ''), onclick: (e) => { e.stopPropagation(); take(list, it); } }, '▶'),
+        h('button', { class: 'tmenu', title: 'Colocar no ar trocando o tema (Shift+Enter)', onclick: (e) => { e.stopPropagation(); select(list, it.id); themeMenu(list, it, e.currentTarget); } }, '▾'),
         h('button', { class: 'out', title: 'Tirar do ar', onclick: (e) => { e.stopPropagation(); out(list, it); } }, '■'),
         h('button', { class: 'ghost', title: 'Editar', onclick: (e) => { e.stopPropagation(); select(list, it.id); startEdit(list, it.id); } }, '✎'),
         h('button', { class: 'ghost', title: 'Excluir', onclick: (e) => { e.stopPropagation(); removeItem(list, it); } }, '✕')));
     dragify(row);
     return row;
   }
+  function themeShort(id) {
+    const fam = prod && prod.profile ? prod.profile.split('-')[0] : '';
+    if (fam && id === fam) return 'TEMA PADRÃO';
+    if (fam && id.startsWith(fam + '-')) return id.slice(fam.length + 1).toUpperCase();
+    return ((profiles.find((p) => p.id === id) || {}).name || id).toUpperCase().slice(0, 14);
+  }
   const EMPTY = {
     items: 'Espelho vazio. Use os botões “＋” acima para adicionar manchetes e widgets.',
     groups: 'Nenhum grupo. Crie grupos de itens (ex.: tag + ticker + hora) para disparar juntos. Marque como "fixo" para aparecer no topo.',
     guests: 'Nenhum convidado. Cadastre nome e função acima — o GC fica salvo para disparo rápido.',
   };
+  /* --------------------------------------------------------- Filtro */
+  const FKEY = 'gc-prod-filter';
+  let filt = { text: '', kinds: [], state: '' };
+  try { filt = Object.assign(filt, JSON.parse(localStorage.getItem(FKEY) || '{}')); } catch (e) { /* padrão */ }
+  const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const filterActive = () => !!(filt.text || filt.kinds.length || filt.state);
+  function haystack(it) {
+    const d = it.data || {};
+    return norm([it.label, it.notes, it.name, it.role, ...Object.values(d).map((v) => (Array.isArray(v) ? v.join(' ') : v)),
+      ...((it.items || []).map((m) => Object.values(m.data || {}).join(' ')))].join(' '));
+  }
+  function matches(list, it) {
+    if (filt.text) {
+      const words = norm(filt.text).split(/\s+/).filter(Boolean);
+      const hs = haystack(it);
+      if (!words.every((w) => hs.includes(w))) return false;
+    }
+    if (list !== 'items') return true;
+    if (filt.kinds.length && !filt.kinds.includes(it.kind)) return false;
+    const st = stateOf(list, it);
+    switch (filt.state) {
+      case 'on': return st === 'on';
+      case 'off': return st !== 'on';
+      case 'next': return it.id === nextId();
+      case 'urgent': return !!(it.data && it.data.urgent) || /urgent/i.test(it.label || '');
+      case 'theme': return !!(it.data && it.data.profile);
+      case 'notes': return !!clean(it.notes);
+      default: return true;
+    }
+  }
+  const visibleList = (list) => (prod ? prod[list].filter((it) => matches(list, it)) : []);
+  function renderFilter() {
+    $('#fText').value = filt.text; $('#fState').value = filt.state;
+    const box = $('#fKinds'); box.innerHTML = '';
+    box.append(h('button', { class: 'fk' + (filt.kinds.length ? '' : ' on'), onclick: () => setFilter({ kinds: [] }) }, 'Todos'));
+    for (const [k, def] of Object.entries(P.KINDS)) {
+      const n = prod ? prod.items.filter((i) => i.kind === k).length : 0;
+      if (!n && !filt.kinds.includes(k)) continue;
+      box.append(h('button', { class: 'fk' + (filt.kinds.includes(k) ? ' on' : ''), title: 'Ctrl+clique: só este tipo', onclick: (e) => {
+        const ks = e.ctrlKey || e.metaKey ? [k] : filt.kinds.includes(k) ? filt.kinds.filter((x) => x !== k) : filt.kinds.concat(k);
+        setFilter({ kinds: ks });
+      } }, `${def.label} ${n}`));
+    }
+    $('#filter').classList.toggle('active', filterActive());
+  }
+  function setFilter(patch) {
+    Object.assign(filt, patch);
+    try { localStorage.setItem(FKEY, JSON.stringify(filt)); } catch (e) { /* sem storage */ }
+    renderFilter(); LISTS.forEach(renderList); updateCounts();
+  }
+  let fT;
+  $('#fText').addEventListener('input', () => { clearTimeout(fT); fT = setTimeout(() => setFilter({ text: $('#fText').value }), 120); });
+  $('#fState').addEventListener('change', () => setFilter({ state: $('#fState').value }));
+  $('#fClear').addEventListener('click', () => setFilter({ text: '', kinds: [], state: '' }));
+  function updateCounts() {
+    if (!prod) return;
+    const v = visibleList('items').length;
+    $('#itemCount').textContent = filterActive() ? `${v} de ${prod.items.length}` : `${prod.items.length} itens`;
+    $('#fCount').textContent = filterActive() ? `${v} de ${prod.items.length} itens` : '';
+    $('#groupCount').textContent = `${prod.groups.length}`;
+    $('#guestCount').textContent = `${prod.guests.length}`;
+  }
+
   function renderList(list) {
     const box = $('#' + list);
     const scroll = box.scrollTop;
     box.innerHTML = '';
     const arr = prod ? prod[list] : [];
     if (!arr.length) box.append(h('div', { class: 'empty' }, EMPTY[list]));
-    arr.forEach((it, i) => box.append(rowFor(list, it, i)));
+    let shown = 0;
+    arr.forEach((it, i) => { if (matches(list, it)) { box.append(rowFor(list, it, i)); shown++; } });
+    if (arr.length && !shown) box.append(h('div', { class: 'empty' }, 'Nenhum item corresponde ao filtro. ', h('button', { class: 'ghost', onclick: () => setFilter({ text: '', kinds: [], state: '' }) }, 'Limpar filtro')));
     box.scrollTop = scroll;
   }
   function renderAll() {
     LISTS.forEach(renderList);
-    $('#itemCount').textContent = prod ? `${prod.items.length} itens` : '';
-    $('#groupCount').textContent = prod ? `${prod.groups.length}` : '';
-    $('#guestCount').textContent = prod ? `${prod.guests.length}` : '';
+    renderFilter();
+    updateCounts();
     renderChips();
+    renderProgramCaption();
   }
 
   /* -------------------------------------------- Seleção e disparos */
@@ -466,13 +617,50 @@
     if (!editing || editing.id !== id) startEdit(list, id, true);
     previewSelection();
   }
-  async function take(list, it) { const r = await post(`${base()}/${list}/${it.id}/take`); if (r.ok) flash(it.id); }
+  async function take(list, it, profile) {
+    const r = await post(`${base()}/${list}/${it.id}/take`, profile !== undefined ? { profile } : {});
+    if (r.ok) flash(it.id);
+  }
+  /* Menu "▾": coloca no ar já trocando o tema (o tema muda antes do item entrar) */
+  let menuEl = null;
+  function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; previewSelection(); } }
+  function themeMenu(list, it, anchor) {
+    closeMenu();
+    const fam = prod && prod.profile ? prod.profile.split('-')[0] : '';
+    const famP = profiles.filter((p) => fam && (p.id === fam || p.id.startsWith(fam + '-')));
+    const others = profiles.filter((p) => !famP.includes(p));
+    const entry = (p, sub) => h('button', {
+      onclick: () => { closeMenu(); take(list, it, p ? p.id : ''); },
+      onmouseenter: () => showPreview(it, P.summary(it).main, p ? p.id : ''),
+      onfocus: () => showPreview(it, P.summary(it).main, p ? p.id : ''),
+    }, p ? p.name : 'Tema atual (sem trocar)', h('small', {}, sub || (p && p.id === activeProfile ? 'ativo' : '')));
+    menuEl = h('div', { class: 'menu' },
+      h('div', { class: 'mt' }, 'Colocar no ar com tema'),
+      entry(null, look ? (profiles.find((p) => p.id === look.profile) || {}).name : ''),
+      famP.map((p) => entry(p)),
+      others.length ? h('div', { class: 'mt' }, 'Outros perfis') : null,
+      others.map((p) => entry(p)));
+    document.body.append(menuEl);
+    const r = anchor.getBoundingClientRect();
+    menuEl.style.left = Math.min(innerWidth - menuEl.offsetWidth - 8, r.right - menuEl.offsetWidth) + 'px';
+    menuEl.style.top = Math.min(innerHeight - menuEl.offsetHeight - 8, r.bottom + 4) + 'px';
+    const first = menuEl.querySelector('button'); if (first) first.focus();
+    menuEl.addEventListener('keydown', (e) => {
+      const b = [...menuEl.querySelectorAll('button')]; const i = b.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); b[(i + 1) % b.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); b[(i + b.length - 1) % b.length].focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(); }
+      else if (e.key === 'Enter') { e.stopPropagation(); }
+    });
+  }
+  document.addEventListener('mousedown', (e) => { if (menuEl && !menuEl.contains(e.target)) closeMenu(); });
   async function out(list, it) { await post(`${base()}/${list}/${it.id}/out`); }
   function flash(id) { const r = $(`.row[data-id="${id}"]`); if (r) r.animate([{ filter: 'brightness(1.8)' }, { filter: 'none' }], 350); }
   $('#takeNext').addEventListener('click', takeNext);
   async function takeNext() { const r = await post(`${base()}/next`); if (r.ok) { select('items', r.taken); flash(r.taken); } }
   async function removeItem(list, it) {
-    if (!confirm(`Excluir "${P.summary(it).main}"?`)) return;
+    const what = list === 'guests' ? 'convidado' : list === 'groups' ? 'grupo' : 'item';
+    if (!(await GCUI.confirm({ title: `Excluir ${what}?`, message: P.summary(it).main || '(vazio)', tone: 'danger', confirmText: 'Excluir' }))) return;
     const r = await post(`${base()}/${list}/${it.id}/delete`);
     if (r.ok && editing && editing.id === it.id) { editing = null; renderEditor(); previewSelection(); }
   }
@@ -480,7 +668,9 @@
   /* ------------------------------------------------------ Arrastar */
   let dragRow = null;
   function dragify(row) {
-    row.addEventListener('dragstart', (e) => { dragRow = row; row.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
+    row.addEventListener('dragstart', (e) => {
+      if (filterActive() && row.dataset.list === 'items') { e.preventDefault(); toast('Limpe o filtro para reordenar o espelho', true); return; }
+      dragRow = row; row.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
     row.addEventListener('dragend', () => { row.classList.remove('drag'); $$('.dropt,.dropb').forEach((x) => x.classList.remove('dropt', 'dropb')); dragRow = null; });
     row.addEventListener('dragover', (e) => {
       if (!dragRow || dragRow.dataset.list !== row.dataset.list || dragRow === row) return;
@@ -511,6 +701,7 @@
     else if (f.type === 'number') inp = h('input', { type: 'number', min: f.min, max: f.max, step: f.step || 1 });
     else if (f.type === 'variant') inp = h('select', {}, (S.VARIANTS[f.element] || [{ id: '', label: 'Padrão' }]).map((o) => h('option', { value: o.id }, o.label)));
     else if (f.type === 'enum') inp = h('select', {}, f.options.map((o) => h('option', { value: o }, f.key === 'kind' && S.LIVE_KINDS[o] ? S.LIVE_KINDS[o] : o)));
+    else if (f.type === 'profile') inp = h('select', {}, h('option', { value: '' }, '(mantém o tema atual)'), profiles.map((p) => h('option', { value: p.id }, p.name)));
     else inp = h('input', f.type === 'tz' ? { placeholder: 'America/Sao_Paulo' } : {});
     inp.dataset.key = f.key; inp.dataset.type = f.type;
     if (f.type === 'bool') inp.checked = !!value;
@@ -547,6 +738,7 @@
     const box = $('#editor'); box.innerHTML = '';
     if (!editing) { box.append(h('div', { class: 'hint' }, 'Clique em um item para vê-lo no PREVIEW e editá-lo. Duplo clique ou Enter coloca no ar.')); return; }
     if (editing.list === 'logo') return renderLogoPanel(box);
+    if (editing.list === 'effects') return renderEffectsPanel(box);
     if (editing.list === 'groups') return renderGroupEditor(box);
     const isGuest = editing.list === 'guests';
     const it = editing.id ? findItem(editing.list, editing.id) : null;
@@ -557,7 +749,7 @@
     const form = h('div', {});
     if (!isGuest) form.append(fieldInput({ key: '__label', type: 'string', label: 'Rótulo interno (ex.: VT 3 — Incêndio)' }, it ? it.label : ''));
     const g = h('div', { class: fields.length > 3 ? 'g2' : '' });
-    fields.forEach((f) => { const el = fieldInput(f, values[f.key]); if (f.type === 'text' || f.type === 'list' || f.type === 'variant') form.append(el); else g.append(el); });
+    fields.forEach((f) => { const el = fieldInput(f, values[f.key]); if (['text', 'list', 'variant', 'profile'].includes(f.type)) form.append(el); else g.append(el); });
     form.append(g);
     form.append(fieldInput({ key: '__notes', type: 'text', label: 'Notas da produção (não vão ao ar)' }, it ? it.notes : ''));
     box.append(form);
@@ -666,17 +858,153 @@
   function groupPreview() { const g = groupDraft; if (g) showPreview({ kind: 'group', name: g.name, stagger: 0, items: g.items }, 'grupo: ' + (g.name || '')); }
   let lastItemSel = null;
 
+  /* ---------------------------------------------- Projeto em arquivo */
+  $('#projSave').addEventListener('click', async () => {
+    const r = await fetch('/api/project/export');
+    const blob = await r.blob();
+    const name = (r.headers.get('content-disposition') || '').match(/filename="([^"]+)"/);
+    const a = h('a', { href: URL.createObjectURL(blob), download: name ? name[1] : 'rc-headline-projeto.json' });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Projeto salvo em arquivo');
+  });
+  $('#projLoad').addEventListener('click', () => $('#projFile').click());
+  $('#projFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    let pj;
+    try { pj = JSON.parse(await f.text()); } catch (err) { return toast('Arquivo inválido', true); }
+    if (pj.format !== 'rc-headline-project') return toast('Este arquivo não é um projeto do RC Headline', true);
+    const ok = await GCUI.confirm({ title: 'Abrir projeto?', message: `Arquivo: ${f.name}`, tone: 'warn', confirmText: 'Abrir projeto',
+      details: ['Tira tudo do ar agora', `Substitui ${Object.keys(pj.productions || {}).length} produções, ${Object.keys(pj.profiles || {}).length} perfis e os presets`, 'Restaura layout, animações e posição da logo do arquivo', `Salvo em ${String(pj.exportedAt || '').slice(0, 16).replace('T', ' ')}`] });
+    if (!ok) return;
+    const r = await post('/api/project/import', { project: pj });
+    if (r.ok) { toast(`Projeto carregado: ${r.imported.productions} produções, ${r.imported.profiles} perfis`); await loadProfiles(); await loadProductionList(); }
+  });
+
+  /* ------------------------------------------------- Painel de animações */
+  // Escolhas feitas aqui ficam "fixadas": valem em todos os perfis e vão
+  // junto no arquivo do projeto. ↺ devolve o elemento ao padrão do perfil.
+  let fixedFx = {};
+  const FX_SAMPLE = {
+    tag: { text: 'URGENTE' }, title: { text: 'Título de exemplo', sub: 'Complemento' }, name: { name: 'Nome do convidado', role: 'Função' },
+    headline: { text: 'Manchete de exemplo | Segunda linha da manchete' }, ticker: { items: ['Primeiro item do ticker', 'Segundo item do ticker'] },
+    clock: {}, live: { kind: 'aovivo', location: 'Local do link', detail: 'Repórter' }, credit: { text: 'Cinegrafista' },
+    countdown: { label: 'Ao vivo em', duration: 60 }, logo: { src: 'img/a-voz-da-cidade.png' },
+  };
+  $('#fxBtn').addEventListener('click', () => { editing = { list: 'effects' }; renderEditor(); });
+  const fxOptions = (sel) => S.EFFECTS.map((e) => { const o = h('option', { value: e.id }, e.label); if (e.id === sel) o.selected = true; return o; });
+  const swapOptions = (sel) => S.SWAPS.map((e) => { const o = h('option', { value: e.id }, e.label); if (e.id === sel) o.selected = true; return o; });
+  async function testFx(el, fx) {
+    const gc = pvGC(); if (!gc) return;
+    const d = (elements && elements[el] && elements[el].data) || {};
+    const data = { ...d, ...(S.hasContent(el, d) ? {} : FX_SAMPLE[el]), ...(fx || {}) };
+    if (el === 'name') data.duration = 0;
+    $('#pvWhat').textContent = `teste de animação · ${S.ELEMENT_LABELS[el]}`;
+    gc.applyLook(look);
+    await gc.exec({ group: 'all', action: 'out', cut: true });
+    await gc.exec({ element: el, action: 'update', data, cut: true });
+    setTimeout(() => gc.exec({ element: el, action: 'in' }), 150);
+    setTimeout(() => gc.exec({ element: el, action: 'out' }), 2300);
+  }
+  function renderEffectsPanel(box) {
+    box.append(h('h3', {}, 'Animações de entrada e saída'));
+    box.append(h('p', { class: 'hint', style: 'margin:0 0 8px' }, 'Vale na hora e em todos os perfis (A Voz da Cidade, Urgente, Dark…). Elementos em amarelo estão fixados por você; ↺ volta ao padrão do perfil. ▶ testa no PREVIEW. Tudo vai junto ao salvar o projeto.'));
+    const allIn = h('select', {}, fxOptions('')), allOut = h('select', {}, fxOptions(''));
+    box.append(h('div', { class: 'fxrow', style: 'border-bottom:1px solid var(--line2);padding-bottom:8px;margin-bottom:4px' },
+      h('span', { class: 'n' }, 'TODOS'), allIn, allOut, h('span'),
+      h('button', { class: 'take', title: 'Aplica entrada e saída a todos os elementos', onclick: async () => {
+        if (!(await GCUI.confirm({ title: 'Aplicar a todos os elementos?', message: `Entrada: ${allIn.selectedOptions[0].text}\nSaída: ${allOut.selectedOptions[0].text}`, tone: 'info', confirmText: 'Aplicar' }))) return;
+        post('/api/effects/set', { element: 'all', effectIn: allIn.value, effectOut: allOut.value });
+      } }, 'Aplicar'),
+      h('button', { class: 'ghost', title: 'Todos voltam ao padrão do perfil', onclick: () => post('/api/effects/clear', { element: 'all' }) }, '↺')));
+    box.append(h('div', { class: 'fxrow fxhead' }, h('span', {}, 'Elemento'), h('span', {}, 'Entrada'), h('span', {}, 'Saída'), h('span', {}, 'Troca de texto'), h('span'), h('span')));
+    for (const el of S.ELEMENTS) {
+      const d = (elements && elements[el] && elements[el].data) || {};
+      const fixed = !!fixedFx[el];
+      const mk = (key, opts) => { const sel = h('select', {}, opts(d[key] || '')); sel.addEventListener('change', () => post('/api/effects/set', { element: el, [key]: sel.value })); return sel; };
+      const sIn = mk('effectIn', fxOptions), sOut = mk('effectOut', fxOptions), sSw = mk('effectSwap', swapOptions);
+      box.append(h('div', { class: 'fxrow' + (fixed ? ' fixed' : '') },
+        h('span', { class: 'n', title: fixed ? 'Fixado pelo operador' : 'Padrão do perfil' }, S.ELEMENT_LABELS[el].replace(/ \(.*\)/, '')),
+        sIn, sOut, sSw,
+        h('button', { title: 'Testar no PREVIEW', onclick: () => testFx(el, { effectIn: sIn.value, effectOut: sOut.value }) }, '▶'),
+        h('button', { class: 'ghost', title: 'Voltar ao padrão do perfil', disabled: fixed ? null : true, onclick: () => post('/api/effects/clear', { element: el }) }, '↺')));
+    }
+  }
+
+  /* ---------------------------------------------- Exibição externa */
+  let takeover = null;
+  function renderTakeover() {
+    const t = takeover;
+    const active = !!(t && t.active);
+    document.body.classList.toggle('locked', active);
+    $('#fieldAllow').checked = !(t && t.fieldBlocked);
+    $('#fieldSw').classList.toggle('blocked', !!(t && t.fieldBlocked));
+    $('#fieldSw').title = t && t.fieldBlocked ? 'Disparos da equipe de campo BLOQUEADOS — clique para liberar' : 'Disparos da equipe de campo liberados — clique para bloquear';
+    const bar = $('#takeover');
+    if (!active) { bar.className = 'takeover'; renderProgramCaption(); return; }
+    bar.className = 'takeover on ' + t.kind;
+    const who = t.client ? ' — ' + t.client : '';
+    $('#toTitle').textContent = t.kind === 'commercial' ? 'VT COMERCIAL NO AR' + who : 'EQUIPE DE CAMPO NO CONTROLE' + who;
+    $('#toSub').textContent = (t.kind === 'commercial'
+      ? 'Gráficos do cliente enviados via API. Seu playout está suspenso e volta sozinho ao fim do VT.'
+      : 'Disparo remoto da equipe de campo. Seu playout está suspenso; retome quando quiser.') + (t.headline ? '   ·   ' + t.headline : '');
+    $('#toEnd').textContent = t.kind === 'commercial' ? 'Forçar encerramento' : 'Suspender campo e retomar meu playout';
+    $('#toBlock').hidden = t.kind !== 'field' || t.fieldBlocked;
+    renderProgramCaption();
+  }
+  const mmss = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+  setInterval(() => {
+    if (!takeover || !takeover.active) return;
+    const now = Date.now();
+    $('#toTime').textContent = mmss(now - takeover.startedAt) + (takeover.endsAt ? '  ·  resta ' + mmss(takeover.endsAt - now) : '');
+  }, 500);
+  $('#toEnd').addEventListener('click', async () => {
+    const t = takeover; if (!t || !t.active) return;
+    const ok = await GCUI.confirm(t.kind === 'commercial'
+      ? { title: 'Encerrar o VT comercial?', message: 'Os gráficos do cliente saem do ar agora e o seu playout volta.', details: ['Use só se o VT já terminou e o sistema externo não enviou o comando de fim.'], tone: 'danger', confirmText: 'Encerrar VT' }
+      : { title: 'Suspender a equipe de campo?', message: 'Os gráficos da equipe de campo saem do ar e o seu playout volta exatamente como estava.', tone: 'warn', confirmText: 'Retomar meu playout' });
+    if (ok) post('/api/takeover/end', { reason: 'encerrado pelo operador' });
+  });
+  $('#toBlock').addEventListener('click', () => post('/api/takeover/field-block', { blocked: true }));
+  $('#fieldAllow').addEventListener('change', async (e) => {
+    const allow = e.target.checked;
+    if (!allow && !(await GCUI.confirm({ title: 'Bloquear a equipe de campo?', message: 'Novos disparos remotos da equipe de campo serão recusados até você liberar de novo.', tone: 'warn', confirmText: 'Bloquear' }))) { e.target.checked = true; return; }
+    post('/api/takeover/field-block', { blocked: !allow });
+  });
+  function renderProgramCaption() {
+    const c = $('#pgmWhat'); if (!c) return;
+    if (takeover && takeover.active) { c.textContent = `EXTERNO · ${takeover.label}${takeover.client ? ' — ' + takeover.client : ''}`; c.style.color = '#ffb3ba'; return; }
+    c.style.color = '';
+    if (!elements) { c.textContent = ''; return; }
+    const on = S.ELEMENTS.filter((e) => elements[e].visible);
+    c.textContent = elements.headline.visible ? S.summaryText('headline', elements.headline.data) : on.length ? on.map((e) => S.ELEMENT_LABELS[e]).join(' · ') : 'nada no ar';
+  }
+
   /* ------------------------------------------------------ Painel da logo */
-  $('#logoGear').addEventListener('click', () => { editing = { list: 'logo' }; renderEditor(); });
+  let savedLogo = null;
+  async function refreshSavedLogo() { const r = await api('GET', '/api/logo/position'); savedLogo = r.ok ? r.saved : null; if (editing && editing.list === 'logo') renderEditor(); }
+  $('#logoGear').addEventListener('click', () => { editing = { list: 'logo' }; renderEditor(); refreshSavedLogo(); });
   let logoT;
-  function setLogo(patch) { clearTimeout(logoT); logoT = setTimeout(() => post('/api/logo/update', patch), 90); }
+  let logoPatch = {};
+  function setLogo(patch) {
+    Object.assign(logoPatch, patch);            // acumula: nenhum ajuste se perde
+    clearTimeout(logoT);
+    logoT = setTimeout(() => { const p = logoPatch; logoPatch = {}; post('/api/logo/update', p); }, 90);
+  }
   function renderLogoPanel(box) {
     const d = (elements && elements.logo && elements.logo.data) || S.DEFAULT_DATA.logo;
     const vis = !!(elements && elements.logo && elements.logo.visible);
     box.append(h('h3', {}, 'Logo do programa', vis ? h('span', { class: 'pill onair' }, 'ON AIR') : null));
     box.append(h('div', { class: 'btns', style: 'margin-top:0' },
       h('button', { class: vis ? 'out' : 'take', onclick: () => post('/api/logo/toggle') }, vis ? '■ DESLIGAR' : '▶ LIGAR'),
-      h('button', { class: 'ghost', onclick: () => post('/api/logo/update', { anchor: 'lowerthird', x: 0, y: 0, scale: 1 }).then(() => setTimeout(renderEditor, 200)) }, 'Restaurar posição')));
+      h('button', { class: 'take', title: 'Guarda esta posição e escala', onclick: async () => { const r = await post('/api/logo/position/save'); if (r.ok) { savedLogo = r.saved; toast('Posição da logo salva'); renderEditor(); } } }, '💾 SALVAR POSIÇÃO'),
+      h('button', { disabled: savedLogo ? null : true, title: savedLogo ? `Salva: ${savedLogo.anchor}, x ${savedLogo.x}, y ${savedLogo.y}, escala ${savedLogo.scale}` : 'Nenhuma posição salva', onclick: () => post('/api/logo/position/restore').then(() => setTimeout(renderEditor, 200)) }, '↺ Posição salva'),
+      h('button', { class: 'ghost', onclick: () => post('/api/logo/update', { anchor: 'lowerthird', x: 0, y: 0, scale: 1 }).then(() => setTimeout(renderEditor, 200)) }, 'Padrão')));
+    if (savedLogo) {
+      const same = ['anchor', 'x', 'y', 'scale'].every((k) => String(savedLogo[k]) === String(d[k]));
+      box.append(h('div', { class: 'hint', style: 'margin-top:6px;color:' + (same ? 'var(--ok)' : 'var(--part)') }, same ? '✓ Posição atual = posição salva' : '● Posição alterada (não salva)'));
+    }
     const src = h('input', { value: d.src || '', placeholder: 'img/a-voz-da-cidade.png' });
     src.addEventListener('change', () => post('/api/logo/update', { src: src.value }));
     box.append(h('label', { class: 'f' }, 'Imagem (arquivo em public/img ou URL)'), src);
@@ -748,9 +1076,11 @@
     const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
     if (e.key === 'Escape' && e.shiftKey) { e.preventDefault(); post('/api/clear'); return; }
     if (typing) { if (e.key === 'Escape') e.target.blur(); return; }
-    if ($('#dlg').open) return;
+    if (document.querySelector('.gcui-back')) return;
+    if (menuEl) return;
+    if (e.key === '/') { e.preventDefault(); $('#fText').focus(); $('#fText').select(); return; }
     const list = LISTS.includes(sel.list) ? sel.list : 'items';
-    const arr = prod ? prod[list] : [];
+    const arr = visibleList(list);
     const idx = arr.findIndex((i) => i.id === sel.id);
     const cur = arr[idx];
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -762,8 +1092,12 @@
       let li = LISTS.indexOf(list);
       for (let k = 0; k < LISTS.length; k++) {
         li = (li + (e.key === 'ArrowRight' ? 1 : LISTS.length - 1)) % LISTS.length;
-        if (prod && prod[LISTS[li]].length) { e.preventDefault(); select(LISTS[li], prod[LISTS[li]][0].id); break; }
+        const vl = visibleList(LISTS[li]);
+        if (vl.length) { e.preventDefault(); select(LISTS[li], vl[0].id); break; }
       }
+    } else if (e.key === 'Enter' && e.shiftKey && cur) {
+      e.preventDefault();
+      const b = $(`.row[data-list="${list}"][data-id="${cur.id}"] .tmenu`); if (b) themeMenu(list, cur, b);
     } else if (e.key === 'Enter' && cur) { e.preventDefault(); take(list, cur); }
     else if (e.key === 'Escape' && cur) { e.preventDefault(); out(list, cur); }
     else if (e.key === ' ') { e.preventDefault(); takeNext(); }
@@ -786,6 +1120,9 @@
     const onState = (e) => {
       const st = JSON.parse(e.data);
       elements = st.elements;
+      fixedFx = st.effects || {};
+      if (st.takeover) { takeover = st.takeover; renderTakeover(); }
+      if (editing && editing.list === 'effects' && !$('#editor').contains(document.activeElement)) renderEditor();
       const lookChanged = !look || JSON.stringify(look) !== JSON.stringify(st.look);
       look = st.look;
       if (lookChanged && pvReady && pvGC()) pvGC().applyLook(look);
@@ -800,8 +1137,14 @@
         }
       }
     };
-    es.addEventListener('sync', onState);
+    es.addEventListener('sync', (e) => { onState(e); if (prod) { loadProfiles(); refreshSavedLogo(); } });
     es.addEventListener('state', onState);
+    es.addEventListener('takeover', (e) => {
+      const prev = takeover && takeover.active;
+      takeover = JSON.parse(e.data); renderTakeover();
+      if (!prev && takeover.active) toast(`${takeover.label} assumiu o playout`, true);
+      if (prev && !takeover.active) toast('Exibição externa encerrada — seu playout foi restaurado');
+    });
     es.addEventListener('look', (e) => { look = Object.assign({}, look || {}, JSON.parse(e.data)); if (pvReady && pvGC()) pvGC().applyLook(look); });
     es.addEventListener('production', (e) => {
       const d = JSON.parse(e.data);
@@ -814,6 +1157,7 @@
   renderAddButtons();
   renderEditor();
   loadProfiles().then(() => loadProductionList()).then(connect);
+  refreshSavedLogo();
 })();
 </script>
 </body>

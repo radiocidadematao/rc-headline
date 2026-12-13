@@ -1,25 +1,25 @@
 {
   "elements": {
     "tag": {
-      "visible": true,
+      "visible": false,
       "data": {
         "text": "URGENTE",
-        "variant": "pulse",
-        "effectIn": "",
-        "effectOut": "",
+        "variant": "",
+        "effectIn": "push",
+        "effectOut": "skew",
         "effectSwap": "",
         "style": {}
       },
       "until": 0
     },
     "title": {
-      "visible": true,
+      "visible": false,
       "data": {
-        "text": "Urgente",
-        "sub": "",
+        "text": "PARQUE DOS IPÊS É ATINGIDO POR ",
+        "sub": "INCÊNDIO",
         "variant": "",
-        "effectIn": "",
-        "effectOut": "",
+        "effectIn": "skew",
+        "effectOut": "skew",
         "effectSwap": "",
         "style": {}
       },
@@ -28,26 +28,26 @@
     "name": {
       "visible": false,
       "data": {
-        "name": "João Mendes",
-        "role": "Secretário de Obras",
+        "name": "Rita Gonçalves",
+        "role": "Policial Civil",
         "duration": 8,
         "duckTitle": true,
         "variant": "",
-        "effectIn": "",
-        "effectOut": "",
+        "effectIn": "skew",
+        "effectOut": "wipe",
         "effectSwap": "",
         "style": {}
       },
       "until": 0
     },
     "headline": {
-      "visible": true,
+      "visible": false,
       "data": {
-        "text": "Incêndio atinge depósito no bairro Industrial | Bombeiros controlam as chamas",
+        "text": "AGORA: INCÊNDIO DE GRANDES PROPORÇÕES",
         "mode": "auto",
         "variant": "",
-        "effectIn": "",
-        "effectOut": "",
+        "effectIn": "diagonal",
+        "effectOut": "diagonal",
         "effectSwap": "",
         "style": {}
       },
@@ -57,11 +57,12 @@
       "visible": true,
       "data": {
         "items": [
-          "Incêndio atinge depósito no bairro Industrial",
-          "Bombeiros pedem que moradores evitem a região"
+          "asdasd",
+          "xxxx",
+          "cccc"
         ],
         "separator": "|",
-        "speed": 170,
+        "speed": 150,
         "apply": "now",
         "variant": "",
         "effectIn": "",
@@ -72,7 +73,7 @@
       "until": 0
     },
     "clock": {
-      "visible": true,
+      "visible": false,
       "data": {
         "format": "HH:mm A",
         "timezone": "America/Sao_Paulo",
@@ -95,8 +96,8 @@
         "timezone": "America/Sao_Paulo",
         "dot": true,
         "variant": "",
-        "effectIn": "",
-        "effectOut": "",
+        "effectIn": "skew",
+        "effectOut": "skew",
         "effectSwap": "",
         "style": {}
       },
@@ -105,8 +106,8 @@
     "credit": {
       "visible": false,
       "data": {
-        "prefix": "IMAGENS",
-        "text": "",
+        "prefix": "REPRODUÇÃO",
+        "text": "Flávio Fernandes (Fala Araraquara)",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -139,15 +140,15 @@
     "logo": {
       "visible": false,
       "data": {
-        "src": "",
-        "alt": "",
-        "anchor": "lowerthird",
-        "x": 0,
+        "src": "img/a-voz-da-cidade.png",
+        "alt": "A Voz da Cidade",
+        "anchor": "bottom-right",
+        "x": 32,
         "y": 0,
-        "scale": 1,
+        "scale": 0.7,
         "variant": "",
-        "effectIn": "",
-        "effectOut": "",
+        "effectIn": "pop",
+        "effectOut": "fade",
         "effectSwap": "",
         "style": {}
       },
@@ -155,8 +156,22 @@
     }
   },
   "look": {
-    "profile": "normal",
+    "profile": "avozdacidade",
     "overrides": {}
   },
-  "updatedAt": 1796925536384
+  "saved": {
+    "logo": null,
+    "effects": {
+      "name": {
+        "effectOut": "wipe"
+      },
+      "tag": {
+        "effectIn": "push"
+      }
+    }
+  },
+  "takeover": null,
+  "suspended": null,
+  "fieldBlocked": false,
+  "updatedAt": 1796959748902
 }

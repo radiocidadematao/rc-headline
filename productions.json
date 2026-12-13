@@ -152,134 +152,53 @@
         "duration": 6
       }
     ],
-    "lastTaken": "it-msglvoc",
-    "updatedAt": 1796919336638
-  },
-  "a-voz-da-cidade-teste1": {
-    "id": "a-voz-da-cidade-teste1",
-    "name": "A Voz da Cidade - Teste1",
-    "notes": "",
-    "profile": "avozdacidade",
-    "items": [
+    "groups": [
       {
-        "id": "it-gy51exc",
-        "kind": "ticker",
-        "label": "Ticker Geral",
+        "id": "gr-och2kuo",
+        "kind": "group",
+        "name": "Base",
+        "structural": true,
+        "stagger": 120,
         "notes": "",
-        "data": {
-          "items": [
-            "Nos siga nas redes sociais: @tvcidadematao",
-            "Participe da promoção: MINHA CASA ILUMINADA - Envie a foto da sua casa para nosso WhatsApp (16) 99767-1065 e concorra a prêmios"
-          ],
-          "speed": 150
-        }
-      },
-      {
-        "id": "it-06jje6d",
-        "kind": "manchete",
-        "label": "POLICIA 1",
-        "notes": "Operação da policia de hoje",
-        "data": {
-          "title": "OPERAÇÃO DA POLÍCIA CIVIL",
-          "sub": "EM MATÃO",
-          "headline": "POLÍCIA CIVIL REALIZA OPERAÇÃO CONTRA TRÁFICO DE DROGAS|5 PESSOAS FORAM DETIDAS",
-          "mode": "auto",
-          "urgent": false
-        }
-      },
-      {
-        "id": "it-tc87ld6",
-        "kind": "manchete",
-        "label": "DOBRADA",
-        "notes": "",
-        "data": {
-          "title": "TENSÃO",
-          "sub": "Em Dobrada",
-          "headline": "MORADORES DE DOBRADA RECEBEM ORDEM",
-          "mode": "auto",
-          "urgent": false
-        }
-      },
-      {
-        "id": "it-7sbkbyv",
-        "kind": "credit",
-        "label": "VT 3 - Incêndio",
-        "notes": "imagens que o maury mandou",
-        "data": {
-          "prefix": "IMAGENS",
-          "text": "Matão Urgente"
-        }
-      },
-      {
-        "id": "it-g0w8in6",
-        "kind": "live",
-        "label": "Externo - Ao vivo",
-        "notes": "",
-        "data": {
-          "kind": "aovivo",
-          "label": "",
-          "location": "",
-          "detail": "Deyvi Souza",
-          "showTime": false,
-          "timezone": ""
-        }
-      },
-      {
-        "id": "it-ihqbver",
-        "kind": "tag",
-        "label": "Exclusivo",
-        "notes": "",
-        "data": {
-          "text": "EXCLUSIVO",
-          "variant": "exclusivo"
-        }
-      },
-      {
-        "id": "it-e3zx9sv",
-        "kind": "manchete",
-        "label": "torre mortos",
-        "notes": "",
-        "data": {
-          "title": "6 TRABALHADORES MORRERAM APÓS TORRE CAIR",
-          "sub": "",
-          "headline": "Eles estavam a uma altura entre 30 e 35 metros quando a estrutura da torre caiu.",
-          "mode": "auto",
-          "urgent": false
-        }
-      },
-      {
-        "id": "it-0ezc10k",
-        "kind": "manchete",
-        "label": "GCM",
-        "notes": "",
-        "data": {
-          "title": "GCM",
-          "sub": "Em Acão",
-          "headline": "GCM encontra veículo furtado em Araraquara",
-          "mode": "auto",
-          "urgent": false
-        }
+        "items": [
+          {
+            "id": "it-nffczr1",
+            "kind": "ticker",
+            "label": "",
+            "notes": "",
+            "data": {
+              "items": [
+                "Nos Siga na Rádio Cidade de Matão Caralho",
+                "Participe dos sorteios aqui e ganhe as paradas",
+                "Operação da Polícia Civil fode com vagabundos e acaba com plantação de maconha",
+                "torre cai lá no caralho e mata uns par"
+              ],
+              "speed": 150
+            }
+          },
+          {
+            "id": "it-u519ssg",
+            "kind": "clock",
+            "label": "",
+            "notes": "",
+            "data": {
+              "format": "HH:mm A",
+              "timezone": ""
+            }
+          },
+          {
+            "id": "it-s4erpof",
+            "kind": "logo",
+            "label": "",
+            "notes": "",
+            "data": {
+              "src": "img/a-voz-da-cidade.png"
+            }
+          }
+        ]
       }
     ],
-    "guests": [
-      {
-        "id": "gc-yyfjzj4",
-        "kind": "gc",
-        "notes": "",
-        "name": "Deyvi Souza",
-        "role": "Repórter",
-        "duration": 2
-      },
-      {
-        "id": "gc-guu3tn5",
-        "kind": "gc",
-        "notes": "",
-        "name": "CARLA KAMEL",
-        "role": "Apresentadora",
-        "duration": 2
-      }
-    ],
-    "lastTaken": "it-06jje6d",
-    "updatedAt": 1796922893165
+    "lastTaken": "it-na6r4s6",
+    "updatedAt": 1796924841458
   }
 }

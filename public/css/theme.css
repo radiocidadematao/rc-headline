@@ -65,6 +65,10 @@
   --title-height:     33px;
   --stack-gap:         3px;   /* espaço entre ticker e headline */
 
+  /* Título/GC quando NÃO há manchete no ar: ficam acima do ticker, maiores */
+  --title-solo-height: 46px;
+  --title-solo-size:   35px;
+
   /* calculados (não editar): base de cada linha                        */
   --row-ticker:   var(--safe-bottom);
   --row-headline: calc(var(--safe-bottom) + var(--ticker-height) + var(--stack-gap));
@@ -287,10 +291,11 @@
 }
 
 /* ================================================================ 13 */
-/* CRÉDITO DE IMAGENS — à direita, na altura do título                  */
+/* CRÉDITO DE IMAGENS — à direita, apoiado na manchete (ou no ticker,    */
+/* quando não há manchete); desvia da logo quando ela está ao lado        */
 #gc-credit {
-  --right:      var(--safe-right);
-  --bottom:     calc(var(--row-title) + 4px);
+  --right:      calc(var(--safe-right) + var(--credit-shift, 0px));
+  --bottom:     calc(var(--lt-top) + 6px);
   --height:     28px;
   --pad-x:      10px;
   --bg:         var(--c-credit);
@@ -334,11 +339,11 @@
 }
 
 /* ================================================================ 14b */
-/* LOGO DO PROGRAMA — "bug" apoiado sobre a ponta direita do headline   */
+/* LOGO DO PROGRAMA — posição (âncora), deslocamento e escala vêm da API  */
+/* (anchor, x, y, scale). Âncora "lowerthird" = apoiada sobre o lower third */
 #gc-logo {
   --right:      calc(var(--safe-right) + 6px);
-  --bottom:     calc(var(--row-title) - 4px);
-  --height:     84px;
+  --height:     84px;              /* altura base; multiplicada pela escala */
   --opacity:    1;
   --logo-filter: none;
 

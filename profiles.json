@@ -263,9 +263,6 @@
       "live": {
         "--font-style": "italic"
       },
-      "credit": {
-        "--bottom": "calc(var(--row-title) + 100px)"
-      },
       "countdown": {
         "--label-bg": "#D5041A"
       }
@@ -275,7 +272,11 @@
         "src": "img/a-voz-da-cidade.png",
         "alt": "A Voz da Cidade",
         "effectIn": "pop",
-        "effectOut": "fade"
+        "effectOut": "fade",
+        "anchor": "lowerthird",
+        "scale": 1,
+        "x": 0,
+        "y": 0
       },
       "tag": {
         "text": "URGENTE",
@@ -362,9 +363,6 @@
         "--font-style": "italic",
         "--label-fg": "#0A0B7F"
       },
-      "credit": {
-        "--bottom": "calc(var(--row-title) + 100px)"
-      },
       "countdown": {
         "--label-bg": "#D5041A"
       }
@@ -374,7 +372,11 @@
         "src": "img/a-voz-da-cidade.png",
         "alt": "A Voz da Cidade",
         "effectIn": "pop",
-        "effectOut": "fade"
+        "effectOut": "fade",
+        "anchor": "lowerthird",
+        "scale": 1,
+        "x": 0,
+        "y": 0
       },
       "tag": {
         "text": "URGENTE",
@@ -460,9 +462,6 @@
       "live": {
         "--font-style": "italic"
       },
-      "credit": {
-        "--bottom": "calc(var(--row-title) + 100px)"
-      },
       "countdown": {
         "--label-bg": "#3A3A44"
       },
@@ -476,7 +475,11 @@
         "src": "img/a-voz-da-cidade.png",
         "alt": "A Voz da Cidade",
         "effectIn": "fade",
-        "effectOut": "fade"
+        "effectOut": "fade",
+        "anchor": "lowerthird",
+        "scale": 1,
+        "x": 0,
+        "y": 0
       },
       "tag": {
         "text": "ATENÇÃO",

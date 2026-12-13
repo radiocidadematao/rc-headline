@@ -1,4 +1,4 @@
-# RC Headline — Playout de GC para vMix (v2.1)
+# RC Headline — Playout de GC para vMix (v2.2)
 
 Playout em HTML5 (fundo transparente, 1920×1080) com API de controle própria,
 pensada para ser usada por um controlador externo (ex.: programa Windows em
@@ -18,7 +18,7 @@ animadas, e podem ser disparados individualmente, em grupo ou por presets.
 | `live`      | Participação externa: AO VIVO / POR TELEFONE / VIDEOCHAMADA… + local, repórter e hora local | |
 | `credit`    | Crédito de imagens ("IMAGENS: CINEGRAFISTA AMADOR")        |                         |
 | `countdown` | Contagem regressiva, progressiva ou até um horário         | `start`, `pause`, `reset` |
-| `logo`      | Logo do programa ("bug" apoiado sobre a faixa); campo `src` = `img/arquivo.png` ou URL |  |
+| `logo`      | Logo do programa: `src` (`img/arquivo.png` ou URL), `anchor` (posição), `x`/`y` (deslocamento em px), `scale` |  |
 
 Ações válidas para todos: `in`, `out`, `toggle`, `update`.
 
@@ -112,23 +112,45 @@ de texto na hora.
 Interface compacta para operar o programa ao vivo. Tudo fica salvo no servidor
 (`productions.json`) e sincronizado entre todas as telas abertas.
 
+- **Monitores PREVIEW e PROGRAMA**: o PREVIEW mostra só o item clicado (com o
+  perfil ativo) e acompanha a edição em tempo real; "▶ NO AR" no preview dispara
+  o item. O PROGRAMA é a saída real.
 - **Produções**: um espelho por programa/dia. Crie, renomeie, defina o perfil
-  padrão (vira atalhos PADRÃO / URGENTE / DARK no topo), duplique para o dia
-  seguinte e exclua.
+  padrão (vira atalhos PADRÃO / URGENTE / DARK no topo), duplique e exclua.
 - **Espelho**: manchetes (título + manchete, com opção de tag URGENTE), ao vivo,
-  crédito, título, tag, ticker e contagem. Rótulo interno e notas da produção
-  (não vão ao ar). Arraste para reordenar. O próximo item fica marcado
-  **PRÓXIMO**; `Espaço` ou "▶▶ PRÓXIMO" o coloca no ar.
-- **Convidados (GCs)**: cadastro rápido (nome, função, tempo em tela + Enter).
-  Os 9 primeiros disparam pelas teclas `1`–`9` (aperte de novo para tirar).
-- **ON AIR**: o selo vermelho aparece ao lado de cada item que está no ar,
-  calculado a partir do estado real — vale também para disparos feitos pelo
-  painel, pela API ou pelo controlador C++.
-- **Fixos**: logo, ticker + relógio, relógio, tag; e botões para tirar
-  rapidamente manchete, GC, ao vivo, crédito e contagem. "LIMPAR TUDO"
-  (`Shift+Esc`) tira tudo instantaneamente.
-- Teclado: `↑↓` seleciona, `←→` troca entre espelho e convidados, `Enter` põe
-  no ar, `Esc` tira, `E` edita, `Del` exclui, `N` novo convidado, `Ctrl+S` salva.
+  crédito, título, tag, ticker, relógio, logo e contagem. Rótulo interno e notas.
+  Arraste para reordenar; o próximo fica marcado **PRÓXIMO** (`Espaço`).
+- **Grupos**: conjuntos de itens disparados (▶) e desligados (■) juntos, na
+  ordem da lista e com intervalo configurável — ex.: "Ticker + hora",
+  "Plantão (tag + ticker + hora)". Monte com "＋ Item" ou "＋ Do espelho".
+  O selo mostra **ON AIR** (todos no ar) ou **PARCIAL**.
+- **Grupos fixos (estruturais)**: viram botões na barra "Fixos" e não saem com
+  **LIMPAR CONTEÚDO** (que tira todo o resto). **LIMPAR TUDO** (`Shift+Esc`)
+  tira absolutamente tudo.
+- **Botões com memória** (barra superior): clicar com o elemento no ar tira;
+  clicar de novo reexibe exatamente o último conteúdo (o texto aparece no botão).
+- **Logo (⚙)**: liga/desliga, imagem, posição em 9 âncoras ou "sobre o lower
+  third", deslocamento X/Y e escala — tudo ao vivo.
+- **Convidados (GCs)**: cadastro rápido (nome, função, tempo + Enter); teclas
+  `1`–`9` disparam/tiram os 9 primeiros.
+- **ON AIR**: calculado pelo estado real — vale para disparos feitos de qualquer
+  lugar (painel, API, controlador C++).
+- **Estilo alternativo**: campos de "estilo" (antes "variante") são uma lista de
+  visuais prontos do tema, ex.: tag *Pulsante*, *Amarelo (exclusivo)*. Para criar
+  um novo: regra `#gc-ELEMENTO.is-variant-ID` no theme.css + entrada em
+  `VARIANTS` no `js/gc-schema.js`.
+- Teclado: `↑↓` seleciona, `←→` troca entre espelho, grupos e convidados,
+  `Enter` no ar, `Esc` tira, `E` edita, `Del` exclui, `N` novo convidado,
+  `Ctrl+S` salva.
+
+## 6.0 Ancoragem automática
+
+- **Sem manchete no ar**, título e GC de convidado descem para logo acima do
+  ticker (mesma posição mesmo com o ticker fora) e ficam maiores
+  (`--title-solo-height`, `--title-solo-size`). Quando a manchete entra, eles
+  sobem suavemente para a posição normal.
+- **Crédito de imagens** fica à direita, apoiado na manchete (ou acima do ticker
+  sem manchete) e desvia da logo quando ela está "sobre o lower third".
 
 ## 6.1 Regras de comportamento
 
@@ -212,6 +234,7 @@ Exemplo de `GET /api/status` (resumido):
 
 Parâmetros comuns: `cut` (sem animação), `delay` (ms), `variant`, `effectIn`,
 `effectOut`, `effect`, `effectSwap`, `style` (objeto de variáveis CSS, só JSON).
+`variant` aceita os estilos listados em `GET /api/schema` → `variants`.
 
 Campos por elemento (tipos completos em `/api/schema`):
 
@@ -226,6 +249,7 @@ Campos por elemento (tipos completos em `/api/schema`):
 | `live` | `kind`, `label`, `location`, `detail`, `showTime`, `timezone`, `dot` |
 | `credit` | `prefix`, `text` |
 | `countdown` | `label`, `mode`, `duration`, `target`, `endText`, `endAction`, `autostart` |
+| `logo` | `src`, `alt`, `anchor` (`lowerthird`, `top-left`, `top-center`, `top-right`, `middle-left`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`), `x`, `y` (px), `scale` |
 
 ### 7.3 Grupos, lote e presets
 
@@ -273,9 +297,12 @@ Escopos: `global`, `tag`, `title`, `name`, `headline`, `ticker`, `clock`,
 | `/api/productions/{id}/items/{itemId}/delete` | Exclui |
 | `POST /api/productions/{id}/items/order` | `{"order":["it-...","it-..."]}` |
 | `/api/productions/{id}/guests...` | Mesmas rotas para convidados: `{"name","role","duration"}` |
+| `/api/productions/{id}/groups...` | Mesmas rotas para grupos: `{"name","structural":true,"stagger":120,"items":[{"kind":"ticker","data":{...}},{"kind":"clock"}]}`; `take`/`out`/`toggle` agem em todos os itens |
+| `/api/productions/{id}/clear` | Tira do ar tudo que não pertence a grupos fixos |
 
 Tipos de item (`kind`): `manchete`, `live`, `credit`, `title`, `tag`, `ticker`,
-`countdown` — campos completos em `GET /api/schema` → `production.kinds`.
+`clock`, `logo`, `countdown`. Grupos trazem `state` (`on`/`partial`/`off`) e a
+produção traz `structuralElements` — campos completos em `GET /api/schema` → `production.kinds`.
 O SSE envia o evento `production` (`{"id"}`) a cada mudança.
 
 ### 7.5 Token

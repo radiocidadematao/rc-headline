@@ -13,10 +13,10 @@
       "until": 0
     },
     "title": {
-      "visible": true,
+      "visible": false,
       "data": {
-        "text": "OPERAÇÃO DA POLÍCIA CIVIL",
-        "sub": "EM MATÃO",
+        "text": "Saúde",
+        "sub": "",
         "variant": "",
         "effectIn": "skew",
         "effectOut": "skew",
@@ -28,9 +28,9 @@
     "name": {
       "visible": false,
       "data": {
-        "name": "Deyvi Souza",
-        "role": "Repórter",
-        "duration": 2,
+        "name": "Carla Abu Câmbio",
+        "role": "Apresentadora",
+        "duration": 8,
         "duckTitle": true,
         "variant": "",
         "effectIn": "skew",
@@ -41,9 +41,9 @@
       "until": 0
     },
     "headline": {
-      "visible": true,
+      "visible": false,
       "data": {
-        "text": "POLÍCIA CIVIL REALIZA OPERAÇÃO CONTRA TRÁFICO DE DROGAS|5 PESSOAS FORAM DETIDAS",
+        "text": "Campanha de vacinação é ampliada para todas as idades",
         "mode": "auto",
         "variant": "",
         "effectIn": "diagonal",
@@ -57,8 +57,10 @@
       "visible": true,
       "data": {
         "items": [
-          "Nos siga nas redes sociais: @tvcidadematao",
-          "Participe da promoção: MINHA CASA ILUMINADA - Envie a foto da sua casa para nosso WhatsApp (16) 99767-1065 e concorra a prêmios"
+          "Nos Siga na Rádio Cidade de Matão Caralho",
+          "Participe dos sorteios aqui e ganhe as paradas",
+          "Operação da Polícia Civil fode com vagabundos e acaba com plantação de maconha",
+          "torre cai lá no caralho e mata uns par"
         ],
         "separator": "|",
         "speed": 150,
@@ -85,12 +87,12 @@
       "until": 0
     },
     "live": {
-      "visible": true,
+      "visible": false,
       "data": {
-        "kind": "video",
+        "kind": "aovivo",
         "label": "",
-        "location": "",
-        "detail": "Deyvi Souza",
+        "location": "Praça da Matriz",
+        "detail": "Repórter Ana Lima",
         "showTime": true,
         "timezone": "America/Sao_Paulo",
         "dot": true,
@@ -103,10 +105,10 @@
       "until": 0
     },
     "credit": {
-      "visible": true,
+      "visible": false,
       "data": {
-        "prefix": "IMAGENS",
-        "text": "Matão Urgente",
+        "prefix": "Imagens",
+        "text": "Cinegrafista amador",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -131,7 +133,7 @@
         "effectSwap": "",
         "style": {},
         "running": true,
-        "startedAt": 1796919327940,
+        "startedAt": 1796924685969,
         "accumulated": 0
       },
       "until": 0
@@ -141,9 +143,13 @@
       "data": {
         "src": "img/a-voz-da-cidade.png",
         "alt": "A Voz da Cidade",
+        "anchor": "bottom-right",
+        "x": 0,
+        "y": 0,
+        "scale": 1,
         "variant": "",
-        "effectIn": "flip",
-        "effectOut": "zoom",
+        "effectIn": "pop",
+        "effectOut": "fade",
         "effectSwap": "",
         "style": {}
       },
@@ -154,5 +160,5 @@
     "profile": "avozdacidade",
     "overrides": {}
   },
-  "updatedAt": 1796923113658
+  "updatedAt": 1796925793377
 }

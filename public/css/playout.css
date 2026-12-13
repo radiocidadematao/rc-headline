@@ -17,6 +17,7 @@ html, body {
 
 #gc-stage {
   position: relative;
+  --lt-top: var(--row-title);      /* topo do lower third: muda sem manchete no ar */
   width: 1920px;
   height: 1080px;
   overflow: hidden;
@@ -28,7 +29,7 @@ html, body {
   position: absolute;
   visibility: hidden;
   overflow: hidden;                   /* mascara slides/pushes na própria caixa */
-  transform: translate(var(--offset-x, 0px), var(--offset-y, 0px));
+  transform: translate(calc(var(--tx, 0%) + var(--offset-x, 0px)), calc(var(--ty, 0%) + var(--offset-y, 0px)));
   color: var(--fg);
   font-family: var(--font);
   font-size: var(--size);
@@ -78,7 +79,17 @@ html, body {
 #gc-tag .gc-bar { height: 100%; display: flex; align-items: center; padding: 0 var(--pad-x); }
 
 /* ---------------------------------------------- TÍTULO e ENTREVISTADO */
-.gc-label { left: var(--left); bottom: var(--bottom); height: var(--height); }
+.gc-label {
+  left: var(--left); bottom: var(--bottom); height: var(--height);
+  transition: bottom var(--resize-dur) var(--ease-in), height var(--resize-dur) var(--ease-in), font-size var(--resize-dur) var(--ease-in);
+}
+/* Sem manchete no ar: título/GC ancorados logo acima do ticker e maiores */
+#gc-stage.no-headline .gc-label {
+  bottom: var(--row-headline);
+  height: var(--solo-height, var(--title-solo-height));
+  font-size: var(--solo-size, var(--title-solo-size));
+}
+#gc-stage.no-headline .gc-label .gc-label__sub { font-size: var(--solo-size, var(--title-solo-size)); }
 #gc-title { z-index: 30; }
 #gc-name  { z-index: 31; }
 .gc-label .gc-duck { height: 100%; }
@@ -157,7 +168,7 @@ html, body {
 #gc-live [hidden] { display: none !important; }
 
 /* --------------------------------------------------------------- CRÉDITO */
-#gc-credit { right: var(--right); bottom: var(--bottom); height: var(--height); z-index: 25; }
+#gc-credit { right: var(--right); bottom: var(--bottom); height: var(--height); z-index: 25; transition: bottom var(--resize-dur) var(--ease-in), right var(--resize-dur) var(--ease-in); }
 #gc-credit .gc-bar { height: 100%; }
 #gc-credit .gc-text, .gc-credit__content { height: 100%; }
 .gc-credit__content { display: flex; align-items: center; padding: 0 var(--pad-x); gap: 0.35em; }
@@ -176,7 +187,16 @@ html, body {
 #gc-countdown[data-ended="1"] .gc-countdown__value { animation: gc-pulse 0.8s ease-in-out infinite; }
 
 /* ------------------------------------------------------------------ LOGO */
-#gc-logo { right: var(--right); bottom: var(--bottom); height: var(--height); z-index: 36; opacity: var(--opacity, 1); }
+#gc-logo { height: calc(var(--height) * var(--logo-scale, 1)); z-index: 36; opacity: var(--opacity, 1); transition: bottom var(--resize-dur) var(--ease-in); }
+#gc-logo[data-anchor="lowerthird"]    { right: var(--right); bottom: calc(var(--lt-top) - 4px); }
+#gc-logo[data-anchor="top-left"]      { left: var(--safe-left); top: var(--safe-top); }
+#gc-logo[data-anchor="top-center"]    { left: 50%; top: var(--safe-top); --tx: -50%; }
+#gc-logo[data-anchor="top-right"]     { right: var(--safe-right); top: var(--safe-top); }
+#gc-logo[data-anchor="middle-left"]   { left: var(--safe-left); top: 50%; --ty: -50%; }
+#gc-logo[data-anchor="middle-right"]  { right: var(--safe-right); top: 50%; --ty: -50%; }
+#gc-logo[data-anchor="bottom-left"]   { left: var(--safe-left); bottom: var(--safe-bottom); }
+#gc-logo[data-anchor="bottom-center"] { left: 50%; bottom: var(--safe-bottom); --tx: -50%; }
+#gc-logo[data-anchor="bottom-right"]  { right: var(--safe-right); bottom: var(--safe-bottom); }
 #gc-logo .gc-bar { height: 100%; background: transparent; }
 #gc-logo .gc-text { height: 100%; }
 .gc-logo__img { display: block; height: 100%; width: auto; filter: var(--logo-filter, none); }
@@ -191,6 +211,8 @@ body[data-bg="checker"] {
   background-position: 0 0, 0 20px, 20px -20px, -20px 0;
 }
 html.is-fit, html.is-fit body { width: 100vw; height: 100vh; }
+
+#gc-stage.no-headline { --lt-top: var(--row-headline); }
 
 .gc-guides { position: absolute; inset: 0; pointer-events: none; z-index: 100; }
 .gc-guides > div { position: absolute; border: 1px solid rgba(255, 255, 255, 0.4); }

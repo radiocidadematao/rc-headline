@@ -266,8 +266,12 @@
     if (f.type === 'text' || f.type === 'list') input = h('textarea', { id, rows: f.type === 'list' ? 4 : 2 });
     else if (f.type === 'bool') input = h('input', { id, type: 'checkbox' });
     else if (f.type === 'number') input = h('input', { id, type: 'number', min: f.min, max: f.max, step: f.step || 1 });
+    else if (f.type === 'variant') {
+      input = h('select', { id }, (schema.variants[el] || [{ id: '', label: 'Padrão' }]).map((o) => h('option', { value: o.id }, o.label)));
+    }
     else if (f.type === 'enum') {
-      const lab = f.key === 'effectIn' || f.key === 'effectOut' ? effectLabel : f.key === 'effectSwap' ? swapLabel : (x) => x;
+      const anchorLabel = (x) => ((schema.logoAnchors || []).find((a) => a.id === x) || {}).label || x;
+      const lab = f.key === 'effectIn' || f.key === 'effectOut' ? effectLabel : f.key === 'effectSwap' ? swapLabel : f.key === 'anchor' ? anchorLabel : (x) => x;
       input = h('select', { id }, f.options.map((o) => h('option', { value: o }, lab(o) || '(padrão)')));
     } else if (f.type === 'tz') input = h('input', { id, list: 'tzlist', placeholder: 'America/Sao_Paulo' });
     else input = h('input', { id });
@@ -318,7 +322,7 @@
         h('h2', {}, info.label, h('span', { class: 'badge', id: 'badge-' + el }, 'fora')),
         h('div', { class: main.length > 2 ? 'grid2' : '' }, main),
         extra,
-        h('details', {}, h('summary', {}, 'Efeitos e variante'), h('div', { class: 'grid2' }, fx)),
+        h('details', {}, h('summary', {}, 'Efeitos e estilo alternativo'), h('div', { class: 'grid2' }, fx)),
         h('div', { class: 'btns' }, btns));
       box.append(card);
     }

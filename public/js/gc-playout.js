@@ -41,6 +41,7 @@
     setState(s) {
       this.state = s;
       this.el.dataset.state = s;
+      updateAnchors();
       GC._emit('state', { element: this.id, state: s });
       reportSoon();
     }
@@ -461,7 +462,19 @@
 
   /* =============================================================== LOGO */
   class Logo extends GCElement {
-    constructor() { super('logo'); this.img = this.el.querySelector('.gc-logo__img'); }
+    constructor() {
+      super('logo');
+      this.img = this.el.querySelector('.gc-logo__img');
+      this.img.addEventListener('load', () => updateAnchors());
+    }
+    applyStyles() {
+      super.applyStyles();
+      const d = this.data;
+      const set = { '--offset-x': (Number(d.x) || 0) + 'px', '--offset-y': (Number(d.y) || 0) + 'px', '--logo-scale': String(Number(d.scale) || 1) };
+      for (const [k, v] of Object.entries(set)) { this.el.style.setProperty(k, v); this.appliedStyle.push(k); }
+      this.el.dataset.anchor = d.anchor || 'lowerthird';
+      updateAnchors();
+    }
     render() {
       const src = this.data.src || '';
       if (src) { if (this.img.getAttribute('src') !== src) this.img.setAttribute('src', src); this.img.hidden = false; }
@@ -469,6 +482,28 @@
       this.img.alt = this.data.alt || '';
     }
     async update(patch) { this.setData(patch); this.render(); }
+  }
+
+  /* ================================================ Ancoragem dinâmica */
+  // Sem manchete no ar, o "topo do lower third" desce para cima do ticker:
+  // título/GC ficam ancorados ali (e maiores) e o crédito acompanha.
+  let lastNoHeadline = null, anchorT = null;
+  function updateAnchors() {
+    let els;
+    try { els = GC.elements; } catch (e) { return; }   // GC ainda não criado
+    if (!els || !els.headline) return;
+    const noHl = els.headline.state === 'out';
+    stage.classList.toggle('no-headline', noHl);
+    const logo = els.logo;
+    const shift = logo && logo.visible && (logo.data.anchor || 'lowerthird') === 'lowerthird' ? logo.el.offsetWidth + 14 : 0;
+    stage.style.setProperty('--credit-shift', shift + 'px');
+    if (lastNoHeadline !== null && lastNoHeadline !== noHl) {
+      clearTimeout(anchorT);
+      const refit = () => ['title', 'name'].forEach((id) => els[id] && els[id].fit(els[id].visible));
+      refit();
+      anchorT = setTimeout(refit, 420);
+    }
+    lastNoHeadline = noHl;
   }
 
   /* ========================================================= Controlador */
@@ -694,6 +729,7 @@
     new Promise((r) => setTimeout(r, 3000)),
   ]).then(() => {
     Object.values(GC.elements).forEach((el) => { el.setData({}); el.render({ fresh: true }); });
+    updateAnchors();
     readyResolve();
     reportSoon();
   });

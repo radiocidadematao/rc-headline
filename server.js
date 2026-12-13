@@ -128,7 +128,10 @@ const savePresets = () => writeJson(FILES.presets, presets);
 function sanitizeProduction(id, p, keepIds) {
   if (!ID_RE.test(id)) throw new ApiError(400, 'id inválido: use letras minúsculas, números, "-" ou "_" (até 40)');
   p = p && typeof p === 'object' ? p : {};
-  const items = [], guests = [];
+  const items = [], guests = [], groups = [];
+  for (const g of (Array.isArray(p.groups) ? p.groups : []).slice(0, 100)) {
+    try { groups.push(P.normalizeGroup(g, keepIds)); } catch (e) { if (!keepIds) throw new ApiError(400, e.message); }
+  }
   for (const it of (Array.isArray(p.items) ? p.items : []).slice(0, 500)) {
     try { items.push(P.normalizeItem(it, keepIds)); } catch (e) { if (!keepIds) throw new ApiError(400, e.message); }
   }
@@ -140,7 +143,7 @@ function sanitizeProduction(id, p, keepIds) {
     name: String(p.name || id).slice(0, 80),
     notes: String(p.notes || '').slice(0, 1000),
     profile: p.profile && ID_RE.test(String(p.profile)) ? String(p.profile) : '',
-    items, guests,
+    items, guests, groups,
     lastTaken: String(p.lastTaken || ''),
     updatedAt: Number(p.updatedAt) || Date.now(),
   };
@@ -164,7 +167,9 @@ function productionView(p) {
   const els = state.elements;
   const deco = (it) => ({ ...it, onAir: P.isOnAir(it, els), summary: P.summary(it) });
   const items = p.items.map(deco), guests = p.guests.map(deco);
-  return { ...p, items, guests, onAir: items.filter((i) => i.onAir).map((i) => i.id).concat(guests.filter((g) => g.onAir).map((g) => g.id)) };
+  const groups = p.groups.map((g) => ({ ...g, state: P.groupState(g, els), onAir: P.groupState(g, els) === 'on', elements: [...new Set(P.elementsOf(g))], summary: P.summary(g) }));
+  const structural = [...new Set([].concat(...p.groups.filter((g) => g.structural).map((g) => P.elementsOf(g))))];
+  return { ...p, items, guests, groups, structuralElements: structural, onAir: items.filter((i) => i.onAir).map((i) => i.id).concat(guests.filter((g) => g.onAir).map((g) => g.id)) };
 }
 function findProduction(id) {
   const p = productions[id];
@@ -599,11 +604,11 @@ async function handleApi(req, res, url) {
   }
   if (p0 === 'productions' && req.method === 'GET') {
     if (!parts[1]) {
-      return json(res, 200, { ok: true, productions: Object.values(productions).map((p) => ({ id: p.id, name: p.name, notes: p.notes, profile: p.profile, items: p.items.length, guests: p.guests.length, updatedAt: p.updatedAt })) });
+      return json(res, 200, { ok: true, productions: Object.values(productions).map((p) => ({ id: p.id, name: p.name, notes: p.notes, profile: p.profile, items: p.items.length, guests: p.guests.length, groups: p.groups.length, updatedAt: p.updatedAt })) });
     }
     const p = findProduction(parts[1]);
     const view = productionView(p);
-    if (parts[2] === 'items' || parts[2] === 'guests') return json(res, 200, { ok: true, [parts[2]]: view[parts[2]] });
+    if (['items', 'guests', 'groups'].includes(parts[2])) return json(res, 200, { ok: true, [parts[2]]: view[parts[2]] });
     return json(res, 200, { ok: true, production: view });
   }
   if (p0 === 'presets' && req.method === 'GET' && parts.length <= 2) {
@@ -703,6 +708,7 @@ async function handleApi(req, res, url) {
       for (const k of ['name', 'notes', 'profile']) if (params[k] !== undefined) base[k] = params[k];
       if (Array.isArray(params.items)) base.items = params.items;     // importação
       if (Array.isArray(params.guests)) base.guests = params.guests;
+      if (Array.isArray(params.groups)) base.groups = params.groups;
       productions[id] = sanitizeProduction(id, base, true);
       productionChanged(productions[id]);
       return json(res, 200, { ok: true, production: productionView(productions[id]) });
@@ -723,6 +729,13 @@ async function handleApi(req, res, url) {
       productionChanged(productions[nid]);
       return json(res, 200, { ok: true, production: productionView(productions[nid]) });
     }
+    if (a === 'clear' && !b) {
+      // tira do ar tudo que não pertence a grupos estruturais
+      const keep = new Set([].concat(...p.groups.filter((g) => g.structural).map((g) => P.elementsOf(g))));
+      const els = S.ELEMENTS.filter((e) => state.elements[e].visible && !keep.has(e));
+      const executed = els.length ? run([{ elements: els, action: 'out', stagger: 60, cut: params.cut }], source) : [];
+      return json(res, 200, { ok: true, kept: [...keep], executed });
+    }
     if (a === 'next' && !b) {
       if (!p.items.length) throw new ApiError(400, 'o espelho está vazio');
       const idx = p.items.findIndex((i) => i.id === p.lastTaken);
@@ -731,10 +744,11 @@ async function handleApi(req, res, url) {
       p.lastTaken = item.id; productionChanged(p);
       return json(res, 200, { ok: true, taken: item.id, executed });
     }
-    if (a !== 'items' && a !== 'guests') throw new ApiError(404, 'rota de produção inválida');
+    if (!['items', 'guests', 'groups'].includes(a)) throw new ApiError(404, 'rota de produção inválida');
     const list = p[a];
     const isGuest = a === 'guests';
-    const norm = (x, keep) => (isGuest ? P.normalizeGuest(x, keep) : P.normalizeItem(x, keep));
+    const isGroup = a === 'groups';
+    const norm = (x, keep) => (isGuest ? P.normalizeGuest(x, keep) : isGroup ? P.normalizeGroup(x, keep) : P.normalizeItem(x, keep));
     const wrapErr = (fn) => { try { return fn(); } catch (e) { throw new ApiError(e.status || 400, e.message); } };
 
     if (!b) { // adicionar
@@ -758,7 +772,7 @@ async function handleApi(req, res, url) {
     const item = list[idx];
     if (!c) { // atualizar
       const patch = params.item || params;
-      const merged = isGuest ? { ...item, ...patch, id: item.id } : { ...item, ...patch, data: { ...item.data, ...(patch.data || {}) }, id: item.id, kind: patch.kind || item.kind };
+      const merged = isGuest || isGroup ? { ...item, ...patch, id: item.id } : { ...item, ...patch, data: { ...item.data, ...(patch.data || {}) }, id: item.id, kind: patch.kind || item.kind };
       list[idx] = wrapErr(() => norm(merged, true));
       productionChanged(p);
       return json(res, 200, { ok: true, item: list[idx] });
@@ -773,9 +787,9 @@ async function handleApi(req, res, url) {
     }
     if (c === 'take' || c === 'out' || c === 'toggle') {
       let op = c;
-      if (op === 'toggle') op = P.isOnAir(item, state.elements) ? 'out' : 'take';
+      if (op === 'toggle') op = (isGroup ? P.groupState(item, state.elements) !== 'off' : P.isOnAir(item, state.elements)) ? 'out' : 'take';
       const executed = run(op === 'take' ? P.takeCommands(item) : P.outCommands(item), source);
-      if (op === 'take' && !isGuest) { p.lastTaken = item.id; productionChanged(p); }
+      if (op === 'take' && !isGuest && !isGroup) { p.lastTaken = item.id; productionChanged(p); }
       else broadcast('production', { id: p.id, updatedAt: p.updatedAt });
       return json(res, 200, { ok: true, action: op, executed });
     }

@@ -11,7 +11,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '2.1.0';
+  const VERSION = '2.2.0';
 
   /* ------------------------------------------------------------ Elementos */
   const ELEMENTS = ['tag', 'title', 'name', 'headline', 'ticker', 'clock', 'live', 'credit', 'countdown', 'logo'];
@@ -75,10 +75,39 @@
     gravado: 'GRAVADO', reprise: 'REPRISE', arquivo: 'IMAGENS DE ARQUIVO',
   };
 
+  /* ----------------------------------------------------------- Variantes */
+  // Estilos alternativos prontos por elemento (classes .is-variant-ID no
+  // theme.css). Ao criar uma variante nova no CSS, inclua-a aqui também.
+  const VARIANTS = {
+    tag:       [{ id: '', label: 'Padrão do perfil' }, { id: 'pulse', label: 'Pulsante (chama atenção)' }, { id: 'aovivo', label: 'Vermelho escuro' }, { id: 'exclusivo', label: 'Amarelo (exclusivo)' }],
+    title:     [{ id: '', label: 'Padrão do perfil' }, { id: 'plantao', label: 'Vermelho (plantão)' }],
+    name:      [{ id: '', label: 'Padrão do perfil' }, { id: 'destaque', label: 'Branco (destaque)' }, { id: 'reporter', label: 'Escuro (repórter)' }],
+    headline:  [{ id: '', label: 'Padrão do perfil' }, { id: 'plantao', label: 'Vermelho (plantão)' }, { id: 'escuro', label: 'Escuro' }],
+    ticker:    [{ id: '', label: 'Padrão do perfil' }, { id: 'alerta', label: 'Vermelho (alerta)' }],
+    clock:     [{ id: '', label: 'Padrão do perfil' }],
+    live:      [{ id: '', label: 'Padrão do perfil' }, { id: 'escuro', label: 'Escuro' }],
+    credit:    [{ id: '', label: 'Padrão do perfil' }, { id: 'claro', label: 'Claro' }],
+    countdown: [{ id: '', label: 'Padrão do perfil' }, { id: 'alerta', label: 'Vermelho (alerta)' }],
+    logo:      [{ id: '', label: 'Padrão do perfil' }],
+  };
+
+  /** Âncoras da logo. "lowerthird" acompanha o topo do lower third. */
+  const LOGO_ANCHORS = [
+    { id: 'lowerthird',    label: 'Sobre o lower third (direita)' },
+    { id: 'top-left',      label: 'Topo · esquerda' },
+    { id: 'top-center',    label: 'Topo · centro' },
+    { id: 'top-right',     label: 'Topo · direita' },
+    { id: 'middle-left',   label: 'Meio · esquerda' },
+    { id: 'middle-right',  label: 'Meio · direita' },
+    { id: 'bottom-left',   label: 'Base · esquerda' },
+    { id: 'bottom-center', label: 'Base · centro' },
+    { id: 'bottom-right',  label: 'Base · direita' },
+  ];
+
   /* --------------------------------------------------------------- Campos */
   // type: string | text | number | bool | enum | list | tz | object
   const COMMON_FIELDS = [
-    { key: 'variant',    type: 'string', label: 'Variante (classe CSS do tema)', max: 64 },
+    { key: 'variant',    type: 'variant', label: 'Estilo alternativo', max: 64 },
     { key: 'effectIn',   type: 'enum',   label: 'Efeito de entrada', options: EFFECT_IDS },
     { key: 'effectOut',  type: 'enum',   label: 'Efeito de saída', options: EFFECT_IDS },
     { key: 'effectSwap', type: 'enum',   label: 'Efeito de troca de texto', options: SWAP_IDS },
@@ -129,6 +158,10 @@
     logo: [
       { key: 'src', type: 'path', label: 'Imagem (img/arquivo.png ou URL)', max: 300 },
       { key: 'alt', type: 'string', label: 'Descrição', max: 120 },
+      { key: 'anchor', type: 'enum', label: 'Posição (âncora)', options: LOGO_ANCHORS.map((a) => a.id), default: 'lowerthird' },
+      { key: 'x', type: 'number', label: 'Deslocamento X', unit: 'px', min: -1920, max: 1920, step: 1, default: 0 },
+      { key: 'y', type: 'number', label: 'Deslocamento Y', unit: 'px', min: -1080, max: 1080, step: 1, default: 0 },
+      { key: 'scale', type: 'number', label: 'Escala', min: 0.1, max: 5, step: 0.05, default: 1 },
     ],
     countdown: [
       { key: 'label',     type: 'string', label: 'Rótulo', max: 80, default: 'AO VIVO EM' },
@@ -186,6 +219,8 @@
         v('--headline-height', 'Altura do headline', 'px', PX(30, 400)),
         v('--title-height', 'Altura do título', 'px', PX(14, 150)),
         v('--stack-gap', 'Espaço entre ticker e headline', 'px', PX(0, 60)),
+        v('--title-solo-height', 'Título/GC sem manchete: altura', 'px', PX(14, 150)),
+        v('--title-solo-size', 'Título/GC sem manchete: texto', 'px', PX(8, 120)),
       ] },
       { group: 'Paleta', vars: [
         v('--c-text', 'Texto', 'color'),
@@ -390,6 +425,7 @@
       case 'tz': { const s = toStr(x, 64).trim(); return isValidTimezone(s) ? s : undefined; }
       case 'object': return toStyle(x);
       case 'path': return toPath(x);
+      case 'variant': return toVariant(x);
       default: return undefined;
     }
   }
@@ -432,7 +468,7 @@
       case 'name': return !!(data.name || data.role);
       case 'headline': return !!data.text;
       case 'ticker': return Array.isArray(data.items) && data.items.length > 0;
-      case 'live': return !!(data.location || data.detail || data.label || data.kind);
+      case 'live': return !!(data.location || data.detail);
       case 'credit': return !!data.text;
       case 'logo': return !!data.src;
       default: return true;
@@ -605,13 +641,15 @@
       effects: EFFECTS,
       swaps: SWAPS,
       liveKinds: LIVE_KINDS,
+      variants: VARIANTS,
+      logoAnchors: LOGO_ANCHORS,
       layout: { scopes: LAYOUT_SCOPES, vars: LAYOUT_VARS, fontSuggestions: FONT_SUGGESTIONS },
     };
   }
 
   return {
     VERSION, ELEMENTS, ELEMENT_LABELS, ACTIONS, BASE_ACTIONS, ELEMENT_ACTIONS, TRANSIENT,
-    EFFECTS, EFFECT_IDS, SWAPS, SWAP_IDS, LIVE_KINDS, FIELDS, COMMON_FIELDS, RUNTIME,
+    EFFECTS, EFFECT_IDS, SWAPS, SWAP_IDS, LIVE_KINDS, VARIANTS, LOGO_ANCHORS, FIELDS, COMMON_FIELDS, RUNTIME,
     LAYOUT_VARS, LAYOUT_SCOPES, FONT_SUGGESTIONS, DEFAULT_DATA, DEFAULT_GROUPS,
     clone, toBool, toNum, toStyle, toVariant, normalizeData, mergeData, hasContent,
     actionsFor, resolveAction, SchemaError, countdownValue, formatDuration, parseTarget,

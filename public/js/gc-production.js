@@ -38,7 +38,14 @@
     ] },
     tag: { label: 'Tag', icon: 'TG', fields: [
       { key: 'text',    type: 'string', label: 'Texto', max: 120, default: 'URGENTE' },
-      { key: 'variant', type: 'string', label: 'Variante (ex.: pulse)', max: 64 },
+      { key: 'variant', type: 'variant', element: 'tag', label: 'Estilo', max: 64 },
+    ] },
+    clock: { label: 'Relógio', icon: 'RL', fields: [
+      { key: 'format',   type: 'string', label: 'Formato (HH mm ss A)', max: 40, default: 'HH:mm A' },
+      { key: 'timezone', type: 'tz',     label: 'Fuso horário' },
+    ] },
+    logo: { label: 'Logo', icon: 'LG', fields: [
+      { key: 'src', type: 'string', label: 'Imagem (img/arquivo.png ou URL)', max: 300, default: 'img/a-voz-da-cidade.png' },
     ] },
     ticker: { label: 'Ticker', icon: 'TK', fields: [
       { key: 'items', type: 'list',   label: 'Itens (um por linha)' },
@@ -75,6 +82,7 @@
         case 'bool': out[f.key] = S.toBool(v); break;
         case 'number': { const n = S.toNum(v, f.min, f.max); out[f.key] = n === undefined ? (f.default || 0) : n; break; }
         case 'enum': { const s = String(v).toLowerCase(); out[f.key] = f.options.includes(s) ? s : (f.default || f.options[0]); break; }
+        case 'variant': out[f.key] = S.toVariant(v); break;
         case 'list': out[f.key] = (Array.isArray(v) ? v : String(v).split(/\r?\n/)).map(clean).filter(Boolean).slice(0, 200); break;
         default: out[f.key] = String(v).slice(0, f.max || 500);
       }
@@ -104,6 +112,49 @@
     return { id: keepId && input.id ? String(input.id).slice(0, 40) : newId('gc'), kind: 'gc', notes: String(input.notes || '').slice(0, 500), ...g };
   }
 
+  /* ---------------------------------------------------------- Grupos */
+  /** Grupo: conjunto de itens disparados/desligados juntos. */
+  function normalizeGroup(input, keepId) {
+    input = input || {};
+    const name = clean(input.name);
+    if (!name) throw Object.assign(new Error('informe o nome do grupo'), { status: 400 });
+    const items = [];
+    for (const it of (Array.isArray(input.items) ? input.items : []).slice(0, 30)) items.push(normalizeItem(it, true));
+    return {
+      id: keepId && input.id ? String(input.id).slice(0, 40) : newId('gr'),
+      kind: 'group',
+      name: name.slice(0, 80),
+      structural: S.toBool(input.structural || false),
+      stagger: S.toNum(input.stagger === undefined ? 120 : input.stagger, 0, 3000),
+      notes: String(input.notes || '').slice(0, 500),
+      items,
+    };
+  }
+  function groupCommands(g, op) {
+    const out = [];
+    const members = op === 'take' ? g.items : g.items.slice().reverse();
+    members.forEach((m, i) => {
+      const cmds = op === 'take' ? takeCommands(m) : outCommands(m);
+      cmds.forEach((c) => out.push({ ...c, delay: (c.delay || 0) + i * (g.stagger || 0) }));
+    });
+    return out;
+  }
+  /** 'on' (todos no ar) | 'partial' | 'off' */
+  function groupState(g, elements) {
+    if (!g.items || !g.items.length) return 'off';
+    const n = g.items.filter((m) => isOnAir(m, elements)).length;
+    return n === 0 ? 'off' : n === g.items.length ? 'on' : 'partial';
+  }
+  /** Elementos do playout que um item usa. */
+  function elementsOf(item) {
+    switch (item.kind) {
+      case 'manchete': return ['headline', 'title'].concat(item.data && item.data.urgent ? ['tag'] : []);
+      case 'gc': return ['name'];
+      case 'group': return [].concat(...(item.items || []).map(elementsOf));
+      default: return [item.kind];
+    }
+  }
+
   /** Comandos para colocar o item no ar. */
   function takeCommands(item) {
     const d = item.data || item;
@@ -111,7 +162,7 @@
       case 'manchete': {
         const cmds = [{ element: 'headline', action: 'in', data: { text: d.headline, mode: d.mode || 'auto' } }];
         if (clean(d.title) || clean(d.sub)) cmds.push({ element: 'title', action: 'in', data: { text: d.title, sub: d.sub }, delay: 150 });
-        else cmds.push({ element: 'title', action: 'out' });
+        else cmds.push({ element: 'title', action: 'out', data: { text: '', sub: '' } });
         if (d.urgent) cmds.push({ element: 'tag', action: 'in', data: { text: 'URGENTE' }, delay: 250 });
         return cmds;
       }
@@ -121,6 +172,9 @@
       case 'title': return [{ element: 'title', action: 'in', data: { text: d.text, sub: d.sub } }];
       case 'tag': return [{ element: 'tag', action: 'in', data: { text: d.text, variant: d.variant } }];
       case 'ticker': return [{ element: 'ticker', action: 'in', data: { items: d.items, speed: d.speed, apply: 'now' } }];
+      case 'clock': return [{ element: 'clock', action: 'in', data: { format: d.format, timezone: d.timezone || undefined } }];
+      case 'logo': return [{ element: 'logo', action: 'in', data: d.src ? { src: d.src } : {} }];
+      case 'group': return groupCommands(item, 'take');
       case 'countdown': return [
         { element: 'countdown', action: 'update', data: { label: d.label, mode: d.mode, duration: d.duration, target: d.target, endText: d.endText, endAction: d.endAction } },
         { element: 'countdown', action: 'reset' },
@@ -139,6 +193,7 @@
         return c;
       }
       case 'gc': return [{ element: 'name', action: 'out' }];
+      case 'group': return groupCommands(item, 'out');
       default: return [{ element: item.kind, action: 'out' }];
     }
   }
@@ -157,6 +212,9 @@
       case 'tag': return el('tag').visible && eq(el('tag').data.text, d.text);
       case 'ticker': return el('ticker').visible && (el('ticker').data.items || []).join('|') === (d.items || []).join('|');
       case 'countdown': return el('countdown').visible && eq(el('countdown').data.label, d.label) && Number(el('countdown').data.duration) === Number(d.duration);
+      case 'clock': return el('clock').visible;
+      case 'logo': return el('logo').visible && (!d.src || el('logo').data.src === d.src);
+      case 'group': return groupState(item, elements) === 'on';
       default: return false;
     }
   }
@@ -173,9 +231,12 @@
       case 'tag': return { main: d.text, sub: d.variant };
       case 'ticker': return { main: (d.items || []).join(' | '), sub: `${(d.items || []).length} itens` };
       case 'countdown': return { main: d.label, sub: d.mode === 'target' ? `até ${d.target}` : `${d.duration}s` };
+      case 'clock': return { main: 'Relógio', sub: d.format };
+      case 'logo': return { main: 'Logo', sub: d.src };
+      case 'group': return { main: item.name, sub: (item.items || []).map((m) => (KINDS[m.kind] || {}).label).join(' + ') };
       default: return { main: '', sub: '' };
     }
   }
 
-  return { KINDS, GUEST_FIELDS, normalizeItem, normalizeGuest, takeCommands, outCommands, isOnAir, summary, newId };
+  return { KINDS, GUEST_FIELDS, normalizeItem, normalizeGuest, normalizeGroup, takeCommands, outCommands, isOnAir, groupState, elementsOf, summary, newId };
 });

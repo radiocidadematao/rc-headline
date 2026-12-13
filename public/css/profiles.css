@@ -1,58 +1,81 @@
 /* ==========================================================================
-   RC HEADLINE — AJUSTES DE CSS POR PERFIL
-   Cores, fontes, tamanhos e efeitos de cada perfil ficam em profiles.json
-   (editáveis pela API e pelo painel). Use este arquivo apenas para o que
-   variáveis não resolvem, com o seletor html[data-profile="ID"].
+   RC HEADLINE — AJUSTES DE CSS POR PERFIL E VARIAÇÃO
+   Cores, fontes, tamanhos e efeitos de cada perfil (e das variações
+   URGENTE / CRÍTICO) ficam em profiles.json — editáveis pela API e pelo
+   painel. Use este arquivo só para o que variáveis não resolvem:
+
+     html[data-profile="ID"]                          qualquer variação
+     html[data-profile="ID"][data-variation="urgente"] só a variação URGENTE
+     html[data-variation="critico"]                    CRÍTICO de todos os perfis
+     html[data-variation-src="default"]                perfil sem variação própria
    ========================================================================== */
 
-/* Notícia extraordinária: filete amarelo no topo da faixa principal */
-html[data-profile="extraordinaria"] #gc-headline .gc-bar { box-shadow: inset 0 6px 0 #FFD400; }
+/* --------------------------------------------------------------------------
+   Regras de todas as variações
+   -------------------------------------------------------------------------- */
+/* CRÍTICO: nada pisca ou pulsa, sem sombras de texto */
+html[data-variation="critico"] #gc-tag[data-state="in"] .gc-bar,
+html[data-variation="critico"] .gc-live__dot,
+html[data-variation="critico"] .gc-breaking__dot { animation: none !important; }
+html[data-variation="critico"] .gc-el { text-shadow: none !important; }
 
-/* Acidentes: nada pisca ou pulsa */
-html[data-profile="acidente"] #gc-tag[data-state="in"] .gc-bar,
-html[data-profile="acidente"] .gc-live__dot { animation: none !important; }
+/* CRÍTICO de um perfil sem variação própria: tudo em tons de cinza */
+html[data-variation="critico"][data-variation-src="default"] #gc-stage { filter: grayscale(1) contrast(1.02); }
 
-/* Comercial: cantos levemente arredondados */
+/* URGENTE de um perfil sem variação própria: filete de alerta na faixa */
+html[data-variation="urgente"][data-variation-src="default"] #gc-headline .gc-bar { box-shadow: inset 0 5px 0 #E10600; }
+
+/* --------------------------------------------------------------------------
+   RC Padrão (normal)
+   -------------------------------------------------------------------------- */
+/* URGENTE (plantão): filete amarelo no topo da faixa principal */
+html[data-profile="normal"][data-variation="urgente"] #gc-headline .gc-bar { box-shadow: inset 0 6px 0 #FFD400; }
+
+/* --------------------------------------------------------------------------
+   Temática / comercial
+   -------------------------------------------------------------------------- */
 html[data-profile="comercial"] #gc-headline .gc-bar,
 html[data-profile="comercial"] .gc-label .gc-bar,
 html[data-profile="comercial"] #gc-tag .gc-bar { border-radius: 4px; }
 
 /* ==========================================================================
-   A VOZ DA CIDADE — avozdacidade, avozdacidade-urgente, avozdacidade-dark
+   A VOZ DA CIDADE — avozdacidade (NORMAL, URGENTE e CRÍTICO/dark)
    Moldura dourada (--avc-frame), pontas inclinadas como a logo e sombra
-   de texto. As cores ficam nas variáveis dos perfis (profiles.json).
+   de texto. As cores ficam nas variáveis do perfil (profiles.json).
    ========================================================================== */
-html[data-profile^="avozdacidade"] #gc-headline .gc-bar {
+html[data-profile="avozdacidade"] #gc-headline .gc-bar {
   background:
     var(--avc-frame) top / 100% var(--avc-frame-w, 5px) no-repeat,
     var(--avc-frame) bottom / 100% var(--avc-frame-w, 5px) no-repeat,
     var(--bg);
 }
-html[data-profile^="avozdacidade"] #gc-headline { clip-path: polygon(0 0, 100% 0, calc(100% - 44px) 100%, 0 100%); }
+html[data-profile="avozdacidade"] #gc-headline { clip-path: polygon(0 0, 100% 0, calc(100% - 44px) 100%, 0 100%); }
 
-html[data-profile^="avozdacidade"] .gc-label { clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%); }
-html[data-profile^="avozdacidade"] .gc-label__content { padding-right: calc(var(--pad-x) + 12px); }
+html[data-profile="avozdacidade"] .gc-label { clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%); }
+html[data-profile="avozdacidade"] .gc-label__content { padding-right: calc(var(--pad-x) + 12px); }
 
-html[data-profile^="avozdacidade"] #gc-ticker .gc-bar {
+html[data-profile="avozdacidade"] #gc-ticker .gc-bar {
   background: var(--avc-frame) top / 100% 3px no-repeat, var(--bg);
 }
-html[data-profile^="avozdacidade"] #gc-clock { clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
+html[data-profile="avozdacidade"] #gc-clock { clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
 
-html[data-profile^="avozdacidade"] #gc-tag { clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
-html[data-profile^="avozdacidade"] .gc-live__label { clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding-right: calc(var(--pad-x) + 8px) !important; }
+html[data-profile="avozdacidade"] #gc-tag { clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+html[data-profile="avozdacidade"] .gc-live__label { clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding-right: calc(var(--pad-x) + 8px) !important; }
 
-html[data-profile^="avozdacidade"] #gc-headline,
-html[data-profile^="avozdacidade"] #gc-title,
-html[data-profile^="avozdacidade"] #gc-clock,
-html[data-profile^="avozdacidade"] #gc-live { text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
-html[data-profile^="avozdacidade"] #gc-logo .gc-logo__img { filter: var(--logo-filter, none) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
-
-/* Dark (fatais/policiais): sem sombras, sem pulsos */
-html[data-profile="avozdacidade-dark"] .gc-el { text-shadow: none !important; }
-html[data-profile="avozdacidade-dark"] #gc-tag[data-state="in"] .gc-bar,
-html[data-profile="avozdacidade-dark"] .gc-live__dot { animation: none !important; }
+html[data-profile="avozdacidade"] #gc-headline,
+html[data-profile="avozdacidade"] #gc-title,
+html[data-profile="avozdacidade"] #gc-clock,
+html[data-profile="avozdacidade"] #gc-live { text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+html[data-profile="avozdacidade"] #gc-logo .gc-logo__img { filter: var(--logo-filter, none) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
 /* texto não entra na ponta inclinada da faixa */
-html[data-profile^="avozdacidade"] #gc-headline .gc-hl { padding-right: calc(var(--pad-x) + 34px); }
+html[data-profile="avozdacidade"] #gc-headline .gc-hl { padding-right: calc(var(--pad-x) + 34px); }
+
+/* stinger: painel azul com textura diagonal */
+html[data-profile="avozdacidade"] #gc-stinger .st-a {
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 2px, transparent 2px 46px), var(--st-a);
+}
+html[data-profile="avozdacidade"] #gc-stinger .st-b { box-shadow: -18px 0 0 #D5041A; }
+html[data-profile="avozdacidade"][data-variation="critico"] #gc-stinger .st-b { box-shadow: -18px 0 0 #2A2A33; }
 
 /* ==========================================================================
    PERFIS TEMÁTICOS (cores nas variáveis de profiles.json)
@@ -61,30 +84,38 @@ html[data-profile^="avozdacidade"] #gc-headline .gc-hl { padding-right: calc(var
 html[data-profile="redacao"] #gc-headline .gc-bar { box-shadow: inset 12px 0 0 #CC0000; }
 html[data-profile="redacao"] #gc-ticker .gc-bar { box-shadow: inset 0 3px 0 #CC0000; }
 html[data-profile="redacao"] #gc-breaking .gc-bar { box-shadow: inset 0 -6px 0 rgba(0,0,0,.25); }
+html[data-profile="redacao"][data-variation="urgente"] #gc-headline .gc-bar { box-shadow: inset 12px 0 0 #FFFFFF; }
+html[data-profile="redacao"][data-variation="critico"] #gc-headline .gc-bar { box-shadow: inset 12px 0 0 #4A4A4A; }
+html[data-profile="redacao"][data-variation="critico"] #gc-ticker .gc-bar { box-shadow: inset 0 3px 0 #4A4A4A; }
 
-/* Estúdio Grafite: filetes laranja finos, nada de sombras */
-html[data-profile="grafite"] #gc-headline .gc-bar { box-shadow: inset 0 3px 0 #FF5A1F; }
-html[data-profile="grafite"] .gc-label .gc-bar { box-shadow: inset 3px 0 0 #FF5A1F; }
+/* Estúdio Grafite: filetes finos na cor de destaque, nada de sombras */
+html[data-profile="grafite"] { --pf-line: #FF5A1F; }
+html[data-profile="grafite"][data-variation="urgente"] { --pf-line: #E8112D; }
+html[data-profile="grafite"][data-variation="critico"] { --pf-line: #6A6B70; }
+html[data-profile="grafite"] #gc-headline .gc-bar { box-shadow: inset 0 3px 0 var(--pf-line); }
+html[data-profile="grafite"] .gc-label .gc-bar { box-shadow: inset 3px 0 0 var(--pf-line); }
 html[data-profile="grafite"] #gc-ticker .gc-bar { box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
 html[data-profile="grafite"] #gc-infobox .gc-bar,
-html[data-profile="grafite"] #gc-quote .gc-bar { box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 3px 0 #FF5A1F; }
+html[data-profile="grafite"] #gc-quote .gc-bar { box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 3px 0 var(--pf-line); }
 
-/* Global News: brilho sutil no topo das faixas */
+/* Global News: brilho sutil no topo das faixas e filete inferior */
+html[data-profile="global"] { --pf-line: #B80F2E; }
+html[data-profile="global"][data-variation="urgente"] { --pf-line: #FFFFFF; }
+html[data-profile="global"][data-variation="critico"] { --pf-line: #6A6D75; }
 html[data-profile="global"] #gc-headline .gc-bar,
-html[data-profile="global"] #gc-breaking .gc-bar { box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -4px 0 #B80F2E; }
+html[data-profile="global"] #gc-breaking .gc-bar { box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -4px 0 var(--pf-line); }
 
 /* Claro institucional: contorno leve para separar do vídeo */
 html[data-profile="claro"] #gc-headline .gc-bar,
 html[data-profile="claro"] #gc-ticker .gc-bar,
 html[data-profile="claro"] #gc-infobox .gc-bar,
 html[data-profile="claro"] #gc-quote .gc-bar { box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+html[data-profile="claro"][data-variation="urgente"] #gc-headline .gc-bar { box-shadow: inset 12px 0 0 #E30613, inset 0 0 0 1px rgba(0,0,0,.12); }
+html[data-profile="claro"][data-variation="urgente"] #gc-headline .gc-hl { padding-left: calc(var(--pad-x) + 12px); }
 
-/* Eleições: listra ciano na ponta da faixa */
-html[data-profile="eleicoes"] #gc-headline .gc-bar { box-shadow: inset -14px 0 0 #00B8D9; }
+/* Eleições: listra na ponta da faixa */
+html[data-profile="eleicoes"] { --pf-line: #00B8D9; }
+html[data-profile="eleicoes"][data-variation="urgente"] { --pf-line: #FF2D55; }
+html[data-profile="eleicoes"][data-variation="critico"] { --pf-line: #6A6E78; }
+html[data-profile="eleicoes"] #gc-headline .gc-bar { box-shadow: inset -14px 0 0 var(--pf-line); }
 html[data-profile="eleicoes"] #gc-headline .gc-hl { padding-right: calc(var(--pad-x) + 14px); }
-
-/* A Voz da Cidade: painel azul do stinger com textura diagonal */
-html[data-profile^="avozdacidade"] #gc-stinger .st-a {
-  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 2px, transparent 2px 46px), var(--st-a);
-}
-html[data-profile^="avozdacidade"] #gc-stinger .st-b { box-shadow: -18px 0 0 #D5041A; }

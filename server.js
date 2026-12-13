@@ -27,6 +27,9 @@ const FILES = {
   presets: path.join(ROOT, 'presets.json'),
   productions: path.join(ROOT, 'productions.json'),
 };
+const USERS_FILE = path.join(ROOT, 'users.json'); // usuários da página de campo
+const ASRUN_DIR = path.join(ROOT, 'asrun');     // relatório as-run (CSV por dia)
+const BACKUP_DIR = path.join(ROOT, 'backups');  // backups automáticos do projeto
 const NAME_ANIM_MARGIN_MS = 800;
 const PLAYOUT_STALE_MS = 15000;
 const LOG_SIZE = 300;
@@ -88,18 +91,69 @@ function sanitizeProfile(id, p) {
     const d = S.normalizeData(el, (p.data || {})[el]);
     if (Object.keys(d).length) out.data[el] = d;
   }
+  out.variations = {};
+  for (const v of ['urgente', 'critico']) {
+    const src = (p.variations || {})[v];
+    if (src && typeof src === 'object') out.variations[v] = sanitizeLayer(src);
+  }
   return out;
+}
+/** Camada de variação (URGENTE / CRÍTICO) de um perfil. */
+function sanitizeLayer(src) {
+  const layer = { name: String(src.name || '').slice(0, 80), description: String(src.description || '').slice(0, 300), vars: {}, data: {} };
+  for (const scope of S.LAYOUT_SCOPES) {
+    const st = S.toStyle((src.vars || {})[scope]);
+    if (Object.keys(st).length) layer.vars[scope] = st;
+  }
+  for (const el of S.ELEMENTS) {
+    const d = S.normalizeData(el, (src.data || {})[el]);
+    if (el === 'logo') ['anchor', 'x', 'y', 'scale'].forEach((k) => delete d[k]);
+    if (Object.keys(d).length) layer.data[el] = d;
+  }
+  return layer;
+}
+/**
+ * Perfis antigos (v2.4) com variação no id — "avozdacidade-urgente",
+ * "avozdacidade-dark", "extraordinaria", "acidente" — viram variações do
+ * perfil base (se ele não tiver a sua).
+ */
+function foldLegacyProfiles(raw) {
+  raw = { ...(raw || {}) };
+  const exists = (id) => !!raw[id] && !S.LEGACY_PROFILES[id];
+  for (const id of Object.keys(raw)) {
+    if (exists(id) && !/-/.test(id)) continue;
+    const sp = S.splitProfileId(id, (x) => x !== id && exists(x));
+    if (!sp || !sp.variation || sp.variation === 'normal') continue;
+    const base = raw[sp.profile] = { ...raw[sp.profile] };
+    base.variations = { ...(base.variations || {}) };
+    if (!base.variations[sp.variation]) {
+      const src = raw[id] || {};
+      base.variations[sp.variation] = { name: src.name || '', description: src.description || '', vars: src.vars, data: src.data };
+    }
+    delete raw[id];
+    console.log(`[perfis] "${id}" convertido em variação ${S.VARIATION_LABELS[sp.variation]} de "${sp.profile}"`);
+  }
+  return raw;
 }
 
 let profiles = {};
 (function loadProfiles() {
-  const raw = readJson(FILES.profiles, {});
+  const raw = foldLegacyProfiles(readJson(FILES.profiles, {}));
   for (const [id, p] of Object.entries(raw)) {
     try { profiles[id] = sanitizeProfile(id, p); } catch (e) { console.error('[perfis]', id, e.message); }
   }
   if (!profiles.normal) profiles.normal = sanitizeProfile('normal', { name: 'Normal', description: 'Tema padrão do theme.css' });
 })();
-const saveProfiles = () => writeJson(FILES.profiles, profiles);
+const saveProfiles = () => { writeJson(FILES.profiles, profiles); scheduleBackup(); };
+/** Resumo de um perfil para listas (com as três variações). */
+function profileInfo(p) {
+  const variations = {};
+  for (const v of S.VARIATIONS) {
+    const own = v !== 'normal' && p.variations[v];
+    variations[v] = { label: S.VARIATION_LABELS[v], name: v === 'normal' ? 'Normal' : (own ? own.name : '') || S.DEFAULT_VARIATIONS[v].name, custom: v === 'normal' || !!own };
+  }
+  return { id: p.id, name: p.name, description: p.description, active: p.id === state.look.profile, variations };
+}
 
 /* ============================================================= Presets */
 function sanitizePreset(id, p) {
@@ -121,7 +175,7 @@ let presets = {};
     try { presets[id] = sanitizePreset(id, p); } catch (e) { console.error('[presets]', id, e.message); }
   }
 })();
-const savePresets = () => writeJson(FILES.presets, presets);
+const savePresets = () => { writeJson(FILES.presets, presets); scheduleBackup(); };
 
 /* ============================================================ Produções */
 // Espelhos de programa: manchetes e widgets pré-programados + GCs de convidados.
@@ -157,7 +211,7 @@ let productions = {};
 })();
 // grava já com ids fixos (itens importados sem id recebem um agora)
 if (Object.keys(productions).length) writeJson(FILES.productions, productions);
-const saveProductions = () => writeJson(FILES.productions, productions);
+const saveProductions = () => { writeJson(FILES.productions, productions); scheduleBackup(); };
 function productionChanged(p) {
   p.updatedAt = Date.now();
   saveProductions();
@@ -175,15 +229,43 @@ function productionView(p) {
 function withStinger(cmds, on) {
   if (!S.toBool(on || false)) return cmds;
   const cutAt = Math.round((Number(state.elements.stinger.data.duration) || 1600) * 0.5);
-  return [{ element: 'stinger', action: 'in' }].concat(cmds.map((c) => ({ ...c, delay: (Number(c.delay) || 0) + cutAt, cut: c.profile ? undefined : true })));
+  return [{ element: 'stinger', action: 'in' }].concat(cmds.map((c) => ({ ...c, delay: (Number(c.delay) || 0) + cutAt, cut: c.profile || c.variation ? undefined : true })));
 }
 /** Tema escolhido no disparo (vence o tema gravado no item; "" = não muda). */
-function withProfile(cmds, profile) {
-  if (profile === undefined || profile === null) return cmds;
-  const rest = cmds.filter((c) => !c.profile);
-  if (!profile) return rest;
-  if (!profiles[profile]) throw new ApiError(404, `perfil inexistente: "${profile}"`);
-  return [{ profile: String(profile), keepOverrides: true }].concat(rest);
+function withProfile(cmds, profile, variation) {
+  const hasP = profile !== undefined && profile !== null;
+  const hasV = variation !== undefined && variation !== null && variation !== '';
+  if (!hasP && !hasV) return cmds;
+  const own = cmds.find((c) => c.profile || c.variation) || {};
+  const rest = cmds.filter((c) => !(c.profile || c.variation));
+  if (hasP && !profile && !hasV) return rest;           // profile="" → não troca o tema
+  const prof = hasP ? String(profile) : (own.profile || '');
+  const vari = hasV ? String(variation) : (own.variation || '');
+  if (!prof && !vari) return rest;
+  resolveTarget(prof, vari);                             // valida antes de disparar
+  return [{ profile: prof || undefined, variation: vari || undefined, keepOverrides: true }].concat(rest);
+}
+/** Perfil + variação de destino ("perfil-variação" e ids antigos são aceitos). */
+function resolveTarget(pid, variation) {
+  let profile = state.look.profile, v = state.look.variation || 'normal';
+  if (pid) {
+    const sp = S.splitProfileId(String(pid), (id) => !!profiles[id]);
+    if (!sp) throw new ApiError(404, `perfil inexistente: "${pid}". Perfis: ${Object.keys(profiles).join(', ')}`);
+    profile = sp.profile;
+    if (sp.variation) v = sp.variation;
+  }
+  if (variation !== undefined && variation !== null && variation !== '') {
+    const tv = S.toVariation(variation);
+    if (!tv) throw new ApiError(400, `variação inválida: "${variation}". Use: ${S.VARIATIONS.join(', ')}`);
+    v = tv;
+  }
+  return { profile, variation: v };
+}
+/** Camada da variação v do perfil p (null em NORMAL). */
+function variationLayer(p, v) {
+  if (!v || v === 'normal') return null;
+  const own = p && p.variations && p.variations[v];
+  return { layer: own || S.DEFAULT_VARIATIONS[v], custom: !!own };
 }
 function findProduction(id) {
   const p = productions[id];
@@ -199,7 +281,7 @@ function freshElements() {
 }
 let state = {
   elements: freshElements(),
-  look: { profile: profiles[config.defaultProfile] ? config.defaultProfile : 'normal', overrides: {} },
+  look: { profile: profiles[config.defaultProfile] ? config.defaultProfile : 'normal', variation: 'normal', overrides: {} },
   saved: { logo: null, effects: {} },   // posição da logo e animações fixadas pelo operador
   takeover: null,       // exibição externa ativa (VT comercial / equipe de campo)
   suspended: null,      // playout do operador guardado durante a exibição externa
@@ -237,7 +319,8 @@ if (config.persistState) {
       state.elements[el].visible = el === 'name' || el === 'stinger' ? false : !!s.visible;
     }
     if (saved.look) {
-      if (profiles[saved.look.profile]) state.look.profile = saved.look.profile;
+      const sp = S.splitProfileId(saved.look.profile, (id) => !!profiles[id]);
+      if (sp) { state.look.profile = sp.profile; state.look.variation = sp.variation || S.toVariation(saved.look.variation) || 'normal'; }
       for (const scope of S.LAYOUT_SCOPES) {
         const st = S.toStyle((saved.look.overrides || {})[scope]);
         if (Object.keys(st).length) state.look.overrides[scope] = st;
@@ -257,13 +340,42 @@ function persist() {
 
 /** Layout efetivo: variáveis do perfil + ajustes ao vivo. */
 function effectiveLook() {
-  const p = profiles[state.look.profile] || profiles.normal;
+  return computeLook(profiles[state.look.profile] || profiles.normal, state.look.variation, state.look.overrides);
+}
+/** Visual de um perfil + variação + ajustes (também usado na prévia). */
+function computeLook(p, v, overrides) {
+  v = S.toVariation(v) || 'normal';
+  const L = variationLayer(p, v);
   const vars = {};
   for (const scope of S.LAYOUT_SCOPES) {
-    const merged = { ...((p && p.vars[scope]) || {}), ...(state.look.overrides[scope] || {}) };
+    const merged = { ...((p && p.vars[scope]) || {}), ...((L && L.layer.vars[scope]) || {}), ...((overrides || {})[scope] || {}) };
     if (Object.keys(merged).length) vars[scope] = merged;
   }
-  return { profile: p.id, profileName: p.name, overrides: state.look.overrides, vars };
+  return {
+    profile: p.id, profileName: p.name,
+    variation: v, variationLabel: S.VARIATION_LABELS[v],
+    variationName: L ? (L.layer.name || S.DEFAULT_VARIATIONS[v].name) : 'Normal',
+    variationSource: !L ? 'base' : L.custom ? 'profile' : 'default',
+    overrides: overrides || {}, vars,
+  };
+}
+/** Dados padrão (efeitos, textos de tag...) de um perfil + variação. */
+function profileData(p, v) {
+  const L = variationLayer(p, v);
+  const layers = [p.data].concat(['urgente', 'critico'].map((x) => ((p.variations || {})[x] || S.DEFAULT_VARIATIONS[x]).data));
+  const out = {};
+  for (const el of S.ELEMENTS) {
+    const keys = new Set();
+    layers.forEach((d) => Object.keys((d || {})[el] || {}).forEach((k) => keys.add(k)));
+    if (!keys.size) continue;
+    // campos que alguma variação altera voltam ao padrão antes de aplicar
+    const patch = {};
+    keys.forEach((k) => { if (config.defaults[el][k] !== undefined) patch[k] = S.clone(config.defaults[el][k]); });
+    Object.assign(patch, S.normalizeData(el, (p.data || {})[el] || {}), L ? S.normalizeData(el, (L.layer.data || {})[el] || {}) : {});
+    if (el === 'logo') ['anchor', 'x', 'y', 'scale'].forEach((k) => delete patch[k]);
+    out[el] = patch;
+  }
+  return out;
 }
 
 function publicState() {
@@ -272,6 +384,7 @@ function publicState() {
     look: effectiveLook(),
     groups: config.groups,
     takeover: takeoverInfo(),
+    rotation: rotationInfo(),
     effects: state.saved.effects,
     updatedAt: state.updatedAt,
     serverTime: Date.now(),
@@ -362,10 +475,14 @@ function applyElementCommand(element, action, input, opts) {
 
   let act = resolved.action;
   if (act === 'toggle') act = st.visible ? 'out' : 'in';
+  const before = S.summaryText(element, st.data, now);
   if (Object.keys(resolved.patch).length) st.data = S.mergeData(st.data, resolved.patch);
 
   const delay = Math.max(0, Number(opts.delay) || 0);
   const cut = !!opts.cut;
+  // "no ar desde": zera quando entra ou quando o conteúdo no ar muda
+  if (act === 'in' && (!st.visible || before !== S.summaryText(element, st.data, now))) st.since = now + delay;
+  if (act === 'out') st.since = 0;
   if (act === 'in') st.visible = true;
   if (act === 'out') st.visible = false;
   updateTimers(element, act, delay, cut);
@@ -392,7 +509,8 @@ function resolveGroupList(cmd) {
  * Formatos aceitos:
  *   { element, action, data, cut, delay }
  *   { group | elements, action, data:{elemento:{...}}, stagger, cut, delay }
- *   { profile: "id", keepOverrides }
+ *   { profile: "id", variation: "normal|urgente|critico", keepOverrides }
+ *   { variation: "urgente" }   (variação do perfil atual)
  *   { layout: { escopo: { "--var": "valor" } } }
  *   { preset: "id" }
  */
@@ -407,14 +525,13 @@ function execute(cmd, depth = 0) {
     for (const c of p.commands) out.push(...execute(c, depth + 1));
     return out;
   }
-  if (cmd.profile) {
-    const pid = String(cmd.profile);
-    if (!profiles[pid]) throw new ApiError(404, `perfil inexistente: "${pid}"`);
+  if (cmd.profile || cmd.variation) {
+    const t = resolveTarget(cmd.profile, cmd.variation);
     // por padrão os ajustes ao vivo são mantidos; keepOverrides=false limpa
     const keep = cmd.keepOverrides === undefined || cmd.keepOverrides === '' ? true : S.toBool(cmd.keepOverrides);
     const d = Math.max(0, Number(cmd.delay) || 0);
-    if (d > 0) { setTimeout(() => { try { run([{ profile: pid, keepOverrides: keep }], 'agendado'); } catch (e) { console.error(e.message); } }, d); return []; }
-    return applyProfile(pid, { keepOverrides: keep });
+    if (d > 0) { setTimeout(() => { try { run([{ profile: t.profile, variation: t.variation, keepOverrides: keep }], 'agendado'); } catch (e) { console.error(e.message); } }, d); return []; }
+    return applyProfile(t.profile, { keepOverrides: keep, variation: t.variation });
   }
   if (cmd.layout) return applyLayout(cmd.layout);
 
@@ -448,15 +565,15 @@ function execute(cmd, depth = 0) {
 function applyProfile(id, opts = {}) {
   const p = profiles[id];
   if (!p) throw new ApiError(404, `perfil inexistente: "${id}". Perfis: ${Object.keys(profiles).join(', ')}`);
+  const v = S.toVariation(opts.variation) || state.look.variation || 'normal';
   state.look.profile = id;
+  state.look.variation = v;
   if (opts.keepOverrides === false) state.look.overrides = {};
-  const events = [{ type: 'look', profile: id }];
-  // dados padrão do perfil (textos, efeitos, variantes) — sem tirar nada do ar
-  for (const [el, d] of Object.entries(p.data || {})) {
+  const events = [{ type: 'look', profile: id, variation: v }];
+  // dados padrão do perfil/variação (textos, efeitos, variantes) — sem tirar nada do ar
+  // (a posição/escala da logo é do operador: perfis nunca a alteram)
+  for (const [el, patch] of Object.entries(profileData(p, v))) {
     const st = state.elements[el];
-    const patch = S.normalizeData(el, d);
-    // a posição/escala da logo é do operador: perfis nunca a alteram
-    if (el === 'logo') ['anchor', 'x', 'y', 'scale'].forEach((k) => delete patch[k]);
     // animações fixadas pelo operador vencem as do perfil
     Object.assign(patch, state.saved.effects[el] || {});
     st.data = S.mergeData(st.data, patch);
@@ -487,15 +604,136 @@ function run(cmds, source) {
     const { type, ...cmd } = ev;
     broadcast('command', cmd);
     addLog(source, { element: cmd.element, action: cmd.action, requested: cmd.requested, delay: cmd.delay, cut: cmd.cut, text: S.summaryText(cmd.element, cmd.data) });
+    if (cmd.action === 'in' || cmd.action === 'out') asRun(source, cmd.element, cmd.action, S.summaryText(cmd.element, cmd.data), cmd.delay);
     console.log(`[cmd] ${cmd.element.padEnd(9)} ${cmd.action.padEnd(6)}${cmd.requested !== cmd.action ? ' (' + cmd.requested + ')' : ''}${cmd.delay ? ' +' + cmd.delay + 'ms' : ''}${cmd.cut ? ' cut' : ''}`);
   }
   if (lookChanged) {
     broadcast('look', effectiveLook());
-    addLog(source, { look: effectiveLook().profile, note: 'layout/perfil alterado' });
+    const lk = effectiveLook();
+    addLog(source, { look: lk.profile, variation: lk.variation, note: `layout/perfil alterado (${lk.profileName} · ${lk.variationLabel})` });
+    if (lk.profile !== lastAsRunLook.profile || lk.variation !== lastAsRunLook.variation) {
+      lastAsRunLook = { profile: lk.profile, variation: lk.variation };
+      asRun(source, 'perfil', 'look', `${lk.profileName} · ${lk.variationLabel}`, 0);
+    }
   }
   persist();
   broadcastState();
   return events.filter((e) => e.type === 'command').map(({ element, action, requested, delay, cut }) => ({ element, action, requested, delay, cut }));
+}
+
+/* ============================================================ As-run */
+// Uma linha por entrada/saída de elemento e por troca de perfil/variação,
+// em asrun/AAAA-MM-DD.csv (separador ";", UTF-8 com BOM — abre no Excel).
+const TZ = (config.defaults.clock && config.defaults.clock.timezone) || 'America/Sao_Paulo';
+let lastAsRunLook = { profile: '', variation: '' };
+function localParts(t) {
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const o = {}; for (const x of f.formatToParts(new Date(t))) o[x.type] = x.value;
+  return { date: `${o.year}-${o.month}-${o.day}`, time: `${o.hour}:${o.minute}:${o.second}` };
+}
+const csvCell = (v) => { const x = String(v == null ? '' : v).replace(/\r?\n/g, ' '); return /[;"]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+const ASRUN_HEAD = ['data', 'hora', 'origem', 'elemento', 'acao', 'texto', 'perfil', 'variacao', 'atraso_ms'];
+function asRun(source, element, action, text, delay) {
+  if (config.asRun === false) return;
+  const now = Date.now() + (Number(delay) || 0);
+  const { date, time } = localParts(now);
+  const file = path.join(ASRUN_DIR, `${date}.csv`);
+  const label = element === 'perfil' ? 'perfil' : (S.ELEMENT_LABELS[element] || element);
+  const act = { in: 'ENTROU', out: 'SAIU', look: 'TROCA' }[action] || action;
+  const row = [date, time, source, label, act, text, state.look.profile, S.VARIATION_LABELS[state.look.variation] || '', Number(delay) || 0].map(csvCell).join(';') + '\r\n';
+  try {
+    if (!fs.existsSync(ASRUN_DIR)) fs.mkdirSync(ASRUN_DIR, { recursive: true });
+    const head = fs.existsSync(file) ? '' : '\uFEFF' + ASRUN_HEAD.join(';') + '\r\n';
+    fs.appendFile(file, head + row, (err) => err && console.error('[as-run]', err.message));
+  } catch (e) { console.error('[as-run]', e.message); }
+}
+function asRunDates() {
+  try { return fs.readdirSync(ASRUN_DIR).filter((f) => /^\d{4}-\d{2}-\d{2}\.csv$/.test(f)).map((f) => f.slice(0, 10)).sort().reverse(); }
+  catch (e) { return []; }
+}
+function asRunRows(date) {
+  try {
+    const txt = fs.readFileSync(path.join(ASRUN_DIR, `${date}.csv`), 'utf8').replace(/^\uFEFF/, '');
+    const lines = txt.split(/\r?\n/).filter(Boolean);
+    const parse = (l) => { const out = []; let cur = '', q = false;
+      for (let i = 0; i < l.length; i++) { const c = l[i];
+        if (q) { if (c === '"' && l[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+        else if (c === '"') q = true; else if (c === ';') { out.push(cur); cur = ''; } else cur += c; }
+      out.push(cur); return out; };
+    const head = parse(lines[0]);
+    return lines.slice(1).map((l) => { const v = parse(l); const o = {}; head.forEach((k, i) => { o[k] = v[i]; }); return o; });
+  } catch (e) { return null; }
+}
+
+/* ============================================================ Backups */
+// Cópia completa do projeto em backups/ sempre que perfis, presets ou
+// produções mudam (no máximo a cada 10 min) e ao iniciar. Mantém os 40 últimos.
+var BACKUP_EVERY_MS = Math.max(1, Number(config.backupMinutes) || 10) * 60000;
+var BACKUP_KEEP = Math.max(3, Number(config.backupKeep) || 40);
+var lastBackup = 0, backupTimer = null;   // var: usados por saveX() antes desta linha
+function backupNow(reason) {
+  try {
+    if (!fs.existsSync(BACKUP_DIR)) fs.mkdirSync(BACKUP_DIR, { recursive: true });
+    const { date, time } = localParts(Date.now());
+    const file = `projeto-${date}_${time.replace(/:/g, '')}.json`;
+    fs.writeFileSync(path.join(BACKUP_DIR, file), JSON.stringify({ ...exportProject(), backupReason: reason || '' }));
+    lastBackup = Date.now();
+    const all = backupList();
+    all.slice(BACKUP_KEEP).forEach((b) => { try { fs.unlinkSync(path.join(BACKUP_DIR, b.file)); } catch (e) { /* ok */ } });
+    return file;
+  } catch (e) { console.error('[backup]', e.message); return null; }
+}
+function scheduleBackup() {
+  if (config.backups === false || backupTimer) return;
+  const wait = Math.max(5000, lastBackup + BACKUP_EVERY_MS - Date.now());
+  backupTimer = setTimeout(() => { backupTimer = null; backupNow('automático'); }, wait);
+}
+function backupList() {
+  try {
+    return fs.readdirSync(BACKUP_DIR).filter((f) => /^projeto-[\d_-]+\.json$/.test(f)).sort().reverse()
+      .map((file) => { const st = fs.statSync(path.join(BACKUP_DIR, file)); return { file, size: st.size, date: st.mtime.toISOString() }; });
+  } catch (e) { return []; }
+}
+
+/* ============================================================ Rodízio */
+// Coloca no ar, em ciclo, uma lista de itens do espelho (ex.: manchetes)
+// a cada N segundos. Roda no servidor: continua mesmo com a página fechada.
+let rotation = null;
+function rotationInfo() {
+  if (!rotation) return { active: false };
+  return { active: true, production: rotation.production, items: rotation.ids, interval: rotation.interval, index: rotation.index,
+    current: rotation.ids[rotation.index] || null, nextAt: rotation.nextAt, startedAt: rotation.startedAt, paused: !!state.takeover, serverTime: Date.now() };
+}
+function rotationStart(p, ids, interval, source) {
+  ids = ids.filter((id) => p.items.some((i) => i.id === id));
+  if (ids.length < 2) throw new ApiError(400, 'o rodízio precisa de pelo menos 2 itens do espelho');
+  clearTimeout(timers.rotation);
+  rotation = { production: p.id, ids, interval: Math.max(3, Math.min(3600, Number(interval) || 12)), index: -1, startedAt: Date.now(), nextAt: 0 };
+  addLog(source, { note: `rodízio iniciado: ${ids.length} itens a cada ${rotation.interval}s` });
+  rotationStep(source);
+}
+function rotationStep(source) {
+  if (!rotation) return;
+  const p = productions[rotation.production];
+  const items = p ? rotation.ids.map((id) => p.items.find((i) => i.id === id)).filter(Boolean) : [];
+  if (items.length < 2) return rotationStop('itens removidos', 'rodízio');
+  if (!state.takeover) {        // durante exibição externa o rodízio espera
+    rotation.index = (rotation.index + 1) % items.length;
+    const item = items[rotation.index];
+    try { run(P.takeCommands(item), 'rodízio'); p.lastTaken = item.id; p.updatedAt = Date.now(); saveProductions(); broadcast('production', { id: p.id, updatedAt: p.updatedAt }); }
+    catch (e) { console.error('[rodízio]', e.message); }
+  }
+  rotation.nextAt = Date.now() + rotation.interval * 1000;
+  timers.rotation = setTimeout(() => rotationStep('rodízio'), rotation.interval * 1000);
+  broadcast('rotation', rotationInfo());
+}
+function rotationStop(reason, source) {
+  if (!rotation) return false;
+  clearTimeout(timers.rotation);
+  rotation = null;
+  addLog(source || 'rodízio', { note: `rodízio encerrado${reason ? ' (' + reason + ')' : ''}` });
+  broadcast('rotation', rotationInfo());
+  return true;
 }
 
 /* ==================================================== Exibição externa */
@@ -518,8 +756,58 @@ function takeoverInfo() {
     updatedAt: t ? t.updatedAt : 0,
     endsAt: t ? t.endsAt || 0 : 0,
     source: t ? t.source : '',
+    owner: t ? t.owner || '' : '',
     fieldBlocked: state.fieldBlocked,
   };
+}
+
+/* ======================================== Usuários da página de campo */
+// users.json: [{ "name": "Ana Lima", "user": "ana", "password": "senha" }]
+// Lido a cada login: editar o arquivo vale na hora, sem reiniciar.
+const crypto = require('crypto');
+const fieldSessions = new Map();               // token → { user, name, exp }
+const loginFails = new Map();                  // ip → { count, until }
+const SESSION_MS = Math.max(1, Number(config.fieldSessionHours) || 12) * 3600000;
+function loadUsers() {
+  const raw = readJson(USERS_FILE, []);
+  const list = Array.isArray(raw) ? raw : Array.isArray(raw.users) ? raw.users : [];
+  return list.filter((u) => u && u.user && u.password !== undefined)
+    .map((u) => ({ name: String(u.name || u.user), user: String(u.user).trim().toLowerCase(), password: String(u.password) }));
+}
+function sameText(a, b) {
+  const x = crypto.createHash('sha256').update(String(a)).digest();
+  const y = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(x, y);
+}
+function fieldLogin(user, password, ip) {
+  const f = loginFails.get(ip);
+  if (f && f.until > Date.now()) throw new ApiError(429, `muitas tentativas — aguarde ${Math.ceil((f.until - Date.now()) / 1000)} s`);
+  const u = loadUsers().find((x) => x.user === String(user || '').trim().toLowerCase());
+  const ok = u && sameText(u.password, password || '');
+  if (!ok) {
+    const n = (f && f.until <= Date.now() && f.count >= 5 ? 0 : (f ? f.count : 0)) + 1;
+    loginFails.set(ip, { count: n, until: n >= 5 ? Date.now() + 60000 : 0 });
+    addLog(ip, { note: `campo: login recusado (${String(user || '').slice(0, 40)})` });
+    throw new ApiError(401, 'usuário ou senha inválidos');
+  }
+  loginFails.delete(ip);
+  const token = crypto.randomBytes(24).toString('hex');
+  const sess = { user: u.user, name: u.name, exp: Date.now() + SESSION_MS };
+  fieldSessions.set(token, sess);
+  addLog(ip, { note: `campo: ${u.name} entrou` });
+  return { token, ...sess };
+}
+/** Sessão de campo válida (renova a validade a cada uso) ou null. */
+function fieldSession(req, params) {
+  const h = req.headers;
+  const t = String(h['x-field-session'] || params.session || '');
+  if (!t) return null;
+  const s = fieldSessions.get(t);
+  if (!s || s.exp < Date.now()) { fieldSessions.delete(t); return null; }
+  // o usuário pode ter sido removido do arquivo
+  if (!loadUsers().some((u) => u.user === s.user)) { fieldSessions.delete(t); return null; }
+  s.exp = Date.now() + SESSION_MS;
+  return { token: t, ...s };
 }
 
 function takeoverGraphics(p) {
@@ -530,10 +818,17 @@ function takeoverGraphics(p) {
   let tk = p.ticker;
   if (Array.isArray(tk) || typeof tk === 'string') tk = { items: tk };
   if (!tk && p.items) tk = { items: p.items, speed: p.speed };
+  if (!tk && S.toBool(p.keepTicker || false)) {
+    // usa o ticker da redação (o que estava montado antes da exibição externa)
+    const src = (state.suspended ? state.suspended.elements : state.elements).ticker;
+    if (src && src.data && src.data.items && src.data.items.length) tk = { items: src.data.items, speed: src.data.speed, separator: src.data.separator };
+  }
   const tkData = tk ? S.normalizeData('ticker', tk) : null;
   if (tkData && tkData.items && tkData.items.length) cmds.push({ element: 'ticker', action: 'in', data: { ...tkData, apply: 'now' } });
   if (p.clock !== false && p.clock !== 'false') cmds.push({ element: 'clock', action: 'in', data: p.clock && typeof p.clock === 'object' ? p.clock : {}, delay: 100 });
-  if (p.tag) cmds.push({ element: 'tag', action: 'in', data: typeof p.tag === 'string' ? { text: p.tag } : p.tag, delay: 250 });
+  if (p.tag && p.tag !== 'false') cmds.push({ element: 'tag', action: 'in', data: typeof p.tag === 'object' ? p.tag : p.tag === true || p.tag === 'true' ? {} : { text: String(p.tag) }, delay: 250 });
+  const guest = p.guest || (p.name && typeof p.name === 'object' ? p.name : null);
+  if (guest && guest.name) cmds.push({ element: 'name', action: 'in', data: { name: guest.name, role: guest.role || '', duration: Number(guest.duration) || 8 }, delay: 700 });
   if (p.live && typeof p.live === 'object') cmds.push({ element: 'live', action: 'in', data: p.live, delay: 200 });
   if (p.credit) cmds.push({ element: 'credit', action: 'in', data: typeof p.credit === 'string' ? { text: p.credit } : p.credit, delay: 300 });
   if (S.toBool(p.logo || false)) cmds.push({ element: 'logo', action: 'in', delay: 300 });
@@ -544,7 +839,7 @@ function takeoverStart(kind, params, source) {
   const cur = state.takeover;
   if (cur && cur.kind !== kind) throw new ApiError(409, `já existe uma exibição externa ativa: ${TAKEOVER_LABEL[cur.kind]}`);
   if (kind === 'field' && state.fieldBlocked) throw new ApiError(403, 'os disparos da equipe de campo estão bloqueados pelo operador de GC');
-  if (params.profile && !profiles[params.profile]) throw new ApiError(404, `perfil inexistente: "${params.profile}"`);
+  if (params.profile || params.variation) resolveTarget(params.profile, params.variation);
   const graphics = takeoverGraphics(params);
   if (!graphics.some((c) => c.element === 'headline' || c.element === 'ticker')) throw new ApiError(400, 'informe ao menos "headline" (manchete) ou "ticker"');
   const fresh = !cur;
@@ -554,7 +849,7 @@ function takeoverStart(kind, params, source) {
     state.suspended = { elements: JSON.parse(JSON.stringify(state.elements)), look: JSON.parse(JSON.stringify(state.look)), at: now };
     cmds.push({ group: 'all', action: 'out', cut: S.toBool(params.cut || false) });
   }
-  if (params.profile) cmds.push({ profile: String(params.profile), keepOverrides: true });
+  if (params.profile || params.variation) cmds.push({ profile: params.profile ? String(params.profile) : undefined, variation: params.variation || undefined, keepOverrides: true });
   const base = fresh && !S.toBool(params.cut || false) ? 550 : 0;
   graphics.forEach((c) => cmds.push({ ...c, cut: S.toBool(params.cut || false), delay: (c.delay || 0) + base }));
   const duration = Math.max(0, Number(params.duration) || 0);
@@ -568,6 +863,7 @@ function takeoverStart(kind, params, source) {
     updatedAt: now,
     endsAt: duration ? now + duration * 1000 : (cur && !fresh ? cur.endsAt : 0),
     source,
+    owner: params._owner || (cur && !fresh ? cur.owner : '') || '',
   };
   const executed = run(cmds, `${kind}:${source}`);
   clearTimeout(timers.takeover);
@@ -618,6 +914,7 @@ function isLockedRoute(p0, parts) {
   if (['group', 'all', 'in', 'out', 'toggle', 'batch', 'reset'].includes(p0)) return true;
   if (p0 === 'presets' && parts[2] === 'run') return true;
   if (p0 === 'profiles' && parts[2] === 'apply') return true;
+  if (p0 === 'variation' && parts[1]) return true;
   if (p0 === 'logo' && parts[1] === 'position' && parts[2] === 'restore') return true;
   if (p0 === 'project' && parts[1] === 'import') return true;
   if (p0 === 'productions' && (['next', 'clear'].includes(parts[2]) || ['take', 'out', 'toggle'].includes(parts[4]))) return true;
@@ -628,6 +925,7 @@ function isLockedRoute(p0, parts) {
 function elementStatus(el, now) {
   const st = state.elements[el];
   const out = { visible: st.visible, text: S.summaryText(el, st.data, now), data: st.data };
+  if (st.visible && st.since) out.onAirMs = Math.max(0, now - st.since);
   if (el === 'name' && st.visible && st.until) out.remainingMs = Math.max(0, st.until - now);
   if (el === 'countdown') {
     const v = S.countdownValue(st.data, now);
@@ -654,7 +952,7 @@ function status() {
     version: S.VERSION,
     time: new Date(now).toISOString(),
     serverTime: now,
-    profile: { id: look.profile, name: look.profileName, hasOverrides: Object.keys(look.overrides).length > 0 },
+    profile: { id: look.profile, name: look.profileName, variation: look.variation, variationLabel: look.variationLabel, hasOverrides: Object.keys(look.overrides).length > 0 },
     onAir: S.ELEMENTS.filter((el) => state.elements[el].visible),
     takeover: takeoverInfo(),
     elements,
@@ -665,7 +963,7 @@ function status() {
 
 function lookCss() {
   const look = effectiveLook();
-  const lines = [`/* RC Headline — layout exportado (perfil: ${look.profile}) em ${new Date().toISOString()} */`];
+  const lines = [`/* RC Headline — layout exportado (perfil: ${look.profile} · variação: ${look.variation}) em ${new Date().toISOString()} */`];
   for (const [scope, vars] of Object.entries(look.vars)) {
     lines.push(`${scope === 'global' ? ':root' : '#gc-' + scope} {`);
     for (const [k, val] of Object.entries(vars)) lines.push(`  ${k}: ${val};`);
@@ -690,11 +988,12 @@ function exportProject() {
 function importProject(pj, source) {
   if (typeof pj === 'string') { try { pj = JSON.parse(pj); } catch (e) { throw new ApiError(400, 'arquivo JSON inválido'); } }
   if (!pj || pj.format !== 'rc-headline-project') throw new ApiError(400, 'o arquivo não é um projeto do RC Headline');
+  rotationStop('projeto carregado', source);
   run([{ group: 'all', action: 'out', cut: true }], source);
   for (const t of Object.values(timers)) clearTimeout(t);
 
   const np = {};
-  for (const [id, p] of Object.entries(pj.profiles || {})) { try { np[id] = sanitizeProfile(id, p); } catch (e) { /* ignora */ } }
+  for (const [id, p] of Object.entries(foldLegacyProfiles(pj.profiles))) { try { np[id] = sanitizeProfile(id, p); } catch (e) { /* ignora */ } }
   if (!np.normal) np.normal = profiles.normal;
   profiles = np; saveProfiles();
 
@@ -719,7 +1018,8 @@ function importProject(pj, source) {
   }
 
   const look = pj.look || {};
-  state.look = { profile: profiles[look.profile] ? look.profile : 'normal', overrides: {} };
+  const lsp = S.splitProfileId(look.profile, (id) => !!profiles[id]);
+  state.look = { profile: lsp ? lsp.profile : 'normal', variation: (lsp && lsp.variation) || S.toVariation(look.variation) || 'normal', overrides: {} };
   for (const scope of S.LAYOUT_SCOPES) {
     const st = S.toStyle((look.overrides || {})[scope]);
     if (Object.keys(st).length) state.look.overrides[scope] = st;
@@ -737,7 +1037,7 @@ function importProject(pj, source) {
   broadcast('look', effectiveLook());
   broadcast('production', { id: '*', reloaded: true });
   addLog(source, { note: 'projeto carregado de arquivo' });
-  return { profiles: Object.keys(profiles).length, presets: Object.keys(presets).length, productions: Object.keys(productions).length, profile: state.look.profile };
+  return { profiles: Object.keys(profiles).length, presets: Object.keys(presets).length, productions: Object.keys(productions).length, profile: state.look.profile, variation: state.look.variation };
 }
 
 /* ================================================================ HTTP */
@@ -751,7 +1051,7 @@ const MIME = {
 function setCors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-API-Key');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-API-Key, X-Field-Session');
 }
 function json(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -856,12 +1156,48 @@ async function handleApi(req, res, url) {
     return json(res, 200, { ok: true, ...effectiveLook() });
   }
   if (p0 === 'profiles' && req.method === 'GET' && parts.length <= 2) {
-    if (!parts[1]) return json(res, 200, { ok: true, active: state.look.profile, profiles: Object.values(profiles).map(({ id, name, description }) => ({ id, name, description, active: id === state.look.profile })) });
+    if (!parts[1]) return json(res, 200, { ok: true, active: state.look.profile, variation: state.look.variation, profiles: Object.values(profiles).map(profileInfo) });
     if (parts.length === 2) {
       const p = profiles[parts[1]];
       if (!p) throw new ApiError(404, `perfil inexistente: "${parts[1]}"`);
       return json(res, 200, { ok: true, profile: p });
     }
+  }
+  // prévia: visual + dados de um perfil/variação, sem aplicar
+  if (p0 === 'profiles' && parts[2] === 'look' && req.method === 'GET') {
+    const t = resolveTarget(parts[1], url.searchParams.get('variation'));
+    const p = profiles[t.profile];
+    return json(res, 200, { ok: true, look: computeLook(p, t.variation, state.look.overrides), data: profileData(p, t.variation) });
+  }
+  // ----- As-run
+  if (p0 === 'asrun' && req.method === 'GET') {
+    if (!parts[1] && !url.searchParams.get('date')) return json(res, 200, { ok: true, dates: asRunDates(), today: localParts(Date.now()).date, timezone: TZ });
+    const date = parts[1] || url.searchParams.get('date');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new ApiError(400, 'data inválida (AAAA-MM-DD)');
+    const format = (url.searchParams.get('format') || (parts[1] && parts[1].endsWith('.csv') ? 'csv' : 'json')).toLowerCase();
+    const file = path.join(ASRUN_DIR, `${date}.csv`);
+    if (!fs.existsSync(file)) throw new ApiError(404, `não há registros em ${date}`);
+    if (format === 'csv') {
+      res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="as-run-${date}.csv"` });
+      return fs.createReadStream(file).pipe(res);
+    }
+    const rows = asRunRows(date) || [];
+    return json(res, 200, { ok: true, date, count: rows.length, rows });
+  }
+  // ----- Backups
+  if (p0 === 'backups' && req.method === 'GET') {
+    if (!parts[1]) return json(res, 200, { ok: true, every: BACKUP_EVERY_MS / 60000, keep: BACKUP_KEEP, backups: backupList() });
+    const f = parts[1];
+    if (!/^projeto-[\d_-]+\.json$/.test(f) || !fs.existsSync(path.join(BACKUP_DIR, f))) throw new ApiError(404, 'backup inexistente');
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="${f}"` });
+    return fs.createReadStream(path.join(BACKUP_DIR, f)).pipe(res);
+  }
+  // ----- Rodízio
+  if (p0 === 'rotation' && req.method === 'GET' && !parts[1]) return json(res, 200, { ok: true, ...rotationInfo() });
+  if (p0 === 'variation' && req.method === 'GET' && !parts[1]) {
+    const lk = effectiveLook();
+    return json(res, 200, { ok: true, profile: lk.profile, profileName: lk.profileName, variation: lk.variation, variationLabel: lk.variationLabel, variationName: lk.variationName, source: lk.variationSource,
+      variations: S.VARIATIONS.map((id) => ({ id, label: S.VARIATION_LABELS[id], active: id === lk.variation })) });
   }
   if (p0 === 'logo' && parts[1] === 'position' && req.method === 'GET') {
     return json(res, 200, { ok: true, saved: state.saved.logo, current: logoPos(state.elements.logo.data) });
@@ -909,25 +1245,67 @@ async function handleApi(req, res, url) {
   }
 
   /* ---------------------------------- Exibição externa (VT / campo) */
+  if (p0 === 'field' && parts[1] === 'login') {
+    if (req.method !== 'POST') throw new ApiError(405, 'use POST');
+    const r = fieldLogin(params.user, params.password, clientIp(req));
+    return json(res, 200, { ok: true, session: r.token, user: r.user, name: r.name, expiresAt: r.exp });
+  }
   if (p0 === 'commercial' || p0 === 'field') {
     const kindToken = p0 === 'commercial' ? config.commercialToken : config.fieldToken;
     const h = req.headers;
     const given = [params.token, url.searchParams.get('token'), h['x-api-key'], String(h.authorization || '').replace(/^Bearer\s+/i, '')];
-    const ok = kindToken ? given.includes(kindToken) || (config.token && given.includes(config.token)) : authorized(req, url, params);
-    if (!ok) return json(res, 401, { ok: false, error: 'token inválido ou ausente' });
-    const src = `${clientIp(req)}`;
+    const sess = p0 === 'field' ? fieldSession(req, params) : null;
+    let ok;
+    if (sess) ok = true;
+    else if (kindToken) ok = given.includes(kindToken) || (config.token && given.includes(config.token));
+    else if (p0 === 'field' && config.fieldRequireLogin !== false) ok = !!config.token && given.includes(config.token);
+    else ok = authorized(req, url, params);
+    if (!ok) return json(res, 401, { ok: false, error: p0 === 'field' ? 'faça login (sessão inválida ou expirada)' : 'token inválido ou ausente', login: p0 === 'field' });
+    const src = sess ? `${sess.name} (${clientIp(req)})` : `${clientIp(req)}`;
     const op = parts[1];
+    const t = state.takeover;
+    // um repórter não mexe na exibição de outro (o operador pode encerrar qualquer uma)
+    const foreign = sess && t && t.kind === 'field' && t.owner && t.owner !== sess.user;
+    if (p0 === 'field' && op === 'me') {
+      if (!sess) throw new ApiError(400, 'rota da página de campo: envie X-Field-Session');
+      const lk = effectiveLook();
+      const mine = !!(t && t.kind === 'field' && t.owner === sess.user);
+      const nm = state.elements.name;
+      return json(res, 200, { ok: true, user: sess.user, name: sess.name, expiresAt: sess.exp, serverTime: Date.now(),
+        takeover: takeoverInfo(), mine, busy: !!t && !mine, fieldBlocked: state.fieldBlocked,
+        profile: lk.profile, profileName: lk.profileName, variation: lk.variation,
+        onAir: mine ? { headline: state.elements.headline.visible ? state.elements.headline.data.text : '', title: state.elements.title.visible ? state.elements.title.data.text : '',
+          guest: nm.visible ? { name: nm.data.name, role: nm.data.role, remainingMs: nm.until ? Math.max(0, nm.until - Date.now()) : 0 } : null } : null });
+    }
+    if (p0 === 'field' && op === 'logout') {
+      if (sess) { fieldSessions.delete(sess.token); addLog(clientIp(req), { note: `campo: ${sess.name} saiu` }); }
+      return json(res, 200, { ok: true });
+    }
+    if (p0 === 'field' && (op === 'guest' || op === 'guest-out')) {
+      if (!t || t.kind !== 'field') throw new ApiError(400, 'dispare a manchete antes de mostrar um convidado');
+      if (foreign) throw new ApiError(409, `a exibição de campo no ar é de outro usuário`);
+      const cmd = op === 'guest-out' ? { element: 'name', action: 'out' }
+        : { element: 'name', action: 'in', data: { name: String(params.name || '').slice(0, 120), role: String(params.role || '').slice(0, 160), duration: Math.max(0, Math.min(120, Number(params.duration) || 8)) } };
+      if (op === 'guest' && !cmd.data.name) throw new ApiError(400, 'informe o nome do convidado');
+      const executed = run([cmd], `field:${src}`);
+      return json(res, 200, { ok: true, takeover: takeoverInfo(), executed });
+    }
     if (op === 'start' || op === 'update') {
       if (op === 'update' && (!state.takeover || state.takeover.kind !== p0)) throw new ApiError(400, 'não há exibição externa deste tipo ativa; use /start');
-      const executed = takeoverStart(p0, splitParams(params), src);
+      if (foreign) throw new ApiError(409, 'a exibição de campo no ar é de outro usuário');
+      const prm = splitParams(params);
+      delete prm._owner; delete prm.session;
+      if (sess) { prm._owner = sess.user; if (!prm.client && !prm.reporter) prm.reporter = sess.name; }
+      const executed = takeoverStart(p0, prm, src);
       return json(res, 200, { ok: true, takeover: takeoverInfo(), executed });
     }
     if (op === 'end') {
       if (!state.takeover || state.takeover.kind !== p0) throw new ApiError(400, 'não há exibição externa deste tipo ativa');
+      if (foreign) throw new ApiError(409, 'a exibição de campo no ar é de outro usuário');
       const executed = takeoverEnd(p0 === 'commercial' ? 'fim do VT' : 'fim pela equipe de campo', src, { cut: S.toBool(params.cut || false) });
       return json(res, 200, { ok: true, takeover: takeoverInfo(), executed });
     }
-    throw new ApiError(404, `use /api/${p0}/start, /update ou /end`);
+    throw new ApiError(404, p0 === 'field' ? 'use /api/field/login, /me, /start, /update, /guest, /guest-out, /end ou /logout' : `use /api/${p0}/start, /update ou /end`);
   }
 
   /* ------------------------------------------------- Comandos (token) */
@@ -992,20 +1370,86 @@ async function handleApi(req, res, url) {
     return json(res, 200, { ok: true, ...effectiveLook() });
   }
 
+  // ----- Backups (criar / restaurar)
+  if (p0 === 'backups' && parts[1]) {
+    if (parts[1] === 'now') { const f = backupNow('manual'); if (!f) throw new ApiError(500, 'não foi possível gravar o backup'); return json(res, 200, { ok: true, file: f }); }
+    const f = parts[1];
+    if (parts[2] !== 'restore') throw new ApiError(404, 'use /api/backups/now ou /api/backups/{arquivo}/restore');
+    if (state.takeover) throw new ApiError(423, 'há uma exibição externa ativa — encerre antes de restaurar');
+    if (!/^projeto-[\d_-]+\.json$/.test(f) || !fs.existsSync(path.join(BACKUP_DIR, f))) throw new ApiError(404, 'backup inexistente');
+    const pj = readJson(path.join(BACKUP_DIR, f), null);
+    backupNow('antes de restaurar ' + f);
+    rotationStop('projeto restaurado', source);
+    const result = importProject(pj, source);
+    return json(res, 200, { ok: true, restored: f, ...result });
+  }
+  // ----- Rodízio: /api/rotation/start?production=id&items=a,b,c&interval=12 · /api/rotation/stop
+  if (p0 === 'rotation' && parts[1]) {
+    if (parts[1] === 'stop') return json(res, 200, { ok: true, stopped: rotationStop('operador', source), ...rotationInfo() });
+    if (parts[1] === 'start') {
+      if (state.takeover) throw new ApiError(423, 'há uma exibição externa ativa');
+      const p = findProduction(params.production || params.id);
+      let ids = Array.isArray(params.items) ? params.items : String(params.items || '').split(',').map((x) => x.trim()).filter(Boolean);
+      if (!ids.length) ids = p.items.filter((i) => i.kind === 'manchete').map((i) => i.id);
+      rotationStart(p, ids, params.interval, source);
+      return json(res, 200, { ok: true, ...rotationInfo() });
+    }
+    if (parts[1] === 'skip') { if (!rotation) throw new ApiError(400, 'nenhum rodízio ativo'); clearTimeout(timers.rotation); rotationStep(source); return json(res, 200, { ok: true, ...rotationInfo() }); }
+    throw new ApiError(404, 'use /api/rotation/start, /stop ou /skip');
+  }
+
   // ----- Perfis
   if (p0 === 'profiles' && parts[1]) {
     const id = parts[1];
     const op = parts[2] || (req.method === 'DELETE' ? 'delete' : 'save');
     if (op === 'apply') {
-      const executed = run([{ profile: id, keepOverrides: params.keepOverrides }], source);
-      return json(res, 200, { ok: true, profile: id, executed, look: effectiveLook() });
+      const cmd = withStinger([{ profile: id, variation: params.variation || undefined, keepOverrides: params.keepOverrides }], params.stinger);
+      const executed = run(cmd, source);
+      return json(res, 200, { ok: true, profile: state.look.profile, variation: state.look.variation, executed, look: effectiveLook() });
+    }
+    if (op === 'variations') {
+      // /api/profiles/{id}/variations[/{urgente|critico}[/save|delete]]
+      const p = profiles[id];
+      if (!p) throw new ApiError(404, `perfil inexistente: "${id}"`);
+      if (!parts[3]) return json(res, 200, { ok: true, profile: id, variations: profileInfo(p).variations });
+      const v = S.toVariation(parts[3]);
+      if (!['urgente', 'critico'].includes(v)) throw new ApiError(400, 'variação editável: urgente ou critico (NORMAL é o próprio perfil)');
+      const vop = parts[4] || (req.method === 'GET' ? 'get' : req.method === 'DELETE' ? 'delete' : 'save');
+      if (vop === 'get') return json(res, 200, { ok: true, profile: id, variation: v, custom: !!p.variations[v], layer: p.variations[v] || S.DEFAULT_VARIATIONS[v] });
+      if (vop === 'delete') { delete p.variations[v]; }
+      else if (vop === 'save') { p.variations[v] = sanitizeLayer(params); }
+      else throw new ApiError(404, 'operação de variação inválida (save, delete)');
+      saveProfiles();
+      if (state.look.profile === id) run([{ profile: id, keepOverrides: true }], source);
+      return json(res, 200, { ok: true, profile: id, variation: v, custom: !!p.variations[v] });
     }
     if (op === 'delete') {
       if (id === 'normal') throw new ApiError(400, 'o perfil "normal" não pode ser excluído');
       if (!profiles[id]) throw new ApiError(404, `perfil inexistente: "${id}"`);
       delete profiles[id]; saveProfiles();
-      if (state.look.profile === id) run([{ profile: 'normal' }], source);
+      if (state.look.profile === id) run([{ profile: 'normal', variation: state.look.variation }], source);
       return json(res, 200, { ok: true, deleted: id });
+    }
+    if (op === 'capture' && params.variation) {
+      // salva o visual atual como variação URGENTE/CRÍTICO de um perfil
+      const v = S.toVariation(params.variation);
+      if (!['urgente', 'critico'].includes(v)) throw new ApiError(400, 'variação: urgente ou critico');
+      const p = profiles[id];
+      if (!p) throw new ApiError(404, `perfil inexistente: "${id}"`);
+      const look = effectiveLook();
+      const data = {};
+      for (const el of S.ELEMENTS) {
+        const d = state.elements[el].data;
+        const keep = { variant: d.variant, effectIn: d.effectIn, effectOut: d.effectOut, effectSwap: d.effectSwap };
+        if (el === 'tag') keep.text = d.text;
+        data[el] = keep;
+      }
+      const prev = p.variations[v] || S.DEFAULT_VARIATIONS[v];
+      p.variations[v] = sanitizeLayer({ name: params.name || prev.name, description: params.description || prev.description, vars: look.vars, data });
+      saveProfiles();
+      state.look.overrides = {};
+      run([{ profile: id, variation: v, keepOverrides: true }], source);
+      return json(res, 200, { ok: true, profile: id, variation: v, layer: p.variations[v] });
     }
     if (op === 'capture') {
       // salva o visual atual (perfil + ajustes ao vivo) como perfil
@@ -1018,18 +1462,19 @@ async function handleApi(req, res, url) {
           data[el] = { variant: d.variant, effectIn: d.effectIn, effectOut: d.effectOut, effectSwap: d.effectSwap };
         }
       }
-      profiles[id] = sanitizeProfile(id, { name: params.name || id, description: params.description || '', vars: look.vars, data: Object.keys(data).length ? data : base.data });
+      profiles[id] = sanitizeProfile(id, { name: params.name || id, description: params.description || '', vars: look.vars, data: Object.keys(data).length ? data : base.data, variations: profiles[id] ? profiles[id].variations : {} });
       saveProfiles();
       if (S.toBool(params.apply || false)) run([{ profile: id }], source);
       return json(res, 200, { ok: true, profile: profiles[id] });
     }
     if (op === 'save') {
+      if (params.variations === undefined && profiles[id]) params.variations = profiles[id].variations;
       profiles[id] = sanitizeProfile(id, params);
       saveProfiles();
       if (state.look.profile === id) run([{ profile: id, keepOverrides: true }], source);
       return json(res, 200, { ok: true, profile: profiles[id] });
     }
-    throw new ApiError(404, 'operação de perfil inválida (apply, delete, capture)');
+    throw new ApiError(404, 'operação de perfil inválida (apply, delete, capture, variations, look)');
   }
 
   // ----- Posição da logo
@@ -1049,6 +1494,7 @@ async function handleApi(req, res, url) {
 
   // ----- Projeto (arquivo)
   if (p0 === 'project' && parts[1] === 'import') {
+    if (config.backups !== false) backupNow('antes de abrir projeto');
     const summary = importProject(params.project || params, source);
     return json(res, 200, { ok: true, imported: summary });
   }
@@ -1086,6 +1532,7 @@ async function handleApi(req, res, url) {
     }
     if (a === 'clear' && !b) {
       // tira do ar tudo que não pertence a grupos estruturais
+      rotationStop('limpar conteúdo', source);
       const keep = new Set([].concat(...p.groups.filter((g) => g.structural).map((g) => P.elementsOf(g))));
       const els = S.ELEMENTS.filter((e) => state.elements[e].visible && !keep.has(e));
       const executed = els.length ? run([{ elements: els, action: 'out', stagger: 60, cut: params.cut }], source) : [];
@@ -1095,7 +1542,7 @@ async function handleApi(req, res, url) {
       if (!p.items.length) throw new ApiError(400, 'o espelho está vazio');
       const idx = p.items.findIndex((i) => i.id === p.lastTaken);
       const item = p.items[(idx + 1) % p.items.length];
-      const executed = run(withStinger(withProfile(P.takeCommands(item), params.profile), params.stinger), source);
+      const executed = run(withStinger(withProfile(P.takeCommands(item), params.profile, params.variation), params.stinger), source);
       p.lastTaken = item.id; productionChanged(p);
       return json(res, 200, { ok: true, taken: item.id, executed });
     }
@@ -1143,7 +1590,7 @@ async function handleApi(req, res, url) {
     if (c === 'take' || c === 'out' || c === 'toggle') {
       let op = c;
       if (op === 'toggle') op = (isGroup ? P.groupState(item, state.elements) !== 'off' : P.isOnAir(item, state.elements)) ? 'out' : 'take';
-      const executed = run(op === 'take' ? withStinger(withProfile(P.takeCommands(item), params.profile), params.stinger) : withStinger(P.outCommands(item), params.stinger), source);
+      const executed = run(op === 'take' ? withStinger(withProfile(P.takeCommands(item), params.profile, params.variation), params.stinger) : withStinger(P.outCommands(item), params.stinger), source);
       if (op === 'take' && !isGuest && !isGroup) { p.lastTaken = item.id; productionChanged(p); }
       else broadcast('production', { id: p.id, updatedAt: p.updatedAt });
       return json(res, 200, { ok: true, action: op, executed });
@@ -1179,12 +1626,14 @@ async function handleApi(req, res, url) {
     if (!Array.isArray(list)) throw new ApiError(400, 'envie { "commands": [ ... ] }');
     cmds = list.map((c) => (c && (c.element || c.group || c.elements) ? { ...c, data: c.data || splitParams(c) } : c));
   } else if (p0 === 'clear') {
+    rotationStop('LIMPAR TUDO', source);
     if (state.takeover) { clearTimeout(timers.takeover); state.takeover = null; state.suspended = null; broadcast('takeover', takeoverInfo()); addLog(source, { note: 'LIMPAR TUDO encerrou a exibição externa' }); }
     cmds = [{ group: 'all', action: 'out', cut: true }];
   } else if (p0 === 'reset') {
+    rotationStop('reset', source);
     run([{ group: 'all', action: 'out', cut: true }], source);
     state.elements = freshElements();
-    state.look = { profile: profiles[config.defaultProfile] ? config.defaultProfile : 'normal', overrides: {} };
+    state.look = { profile: profiles[config.defaultProfile] ? config.defaultProfile : 'normal', variation: 'normal', overrides: {} };
     if (state.saved.logo) state.elements.logo.data = S.mergeData(state.elements.logo.data, state.saved.logo);
     for (const [el, fx] of Object.entries(state.saved.effects)) state.elements[el].data = S.mergeData(state.elements[el].data, fx);
     for (const t of Object.values(timers)) clearTimeout(t);
@@ -1192,6 +1641,9 @@ async function handleApi(req, res, url) {
     broadcast('sync', publicState());
     addLog(source, { note: 'reset geral' });
     return json(res, 200, { ok: true, state: publicState() });
+  } else if (p0 === 'variation' && parts.length === 2) {
+    // /api/variation/{normal|urgente|critico}[?profile=id&stinger=1&delay=ms]
+    cmds = withStinger([{ variation: parts[1], profile: params.profile || undefined, keepOverrides: true, delay: params.delay }], params.stinger);
   } else if (p0 === 'group' && parts.length === 3) {
     cmds = [{ ...common, group: parts[1], action: parts[2], data: splitParams(params) }];
   } else if (p0 === 'all' && parts.length === 2) {
@@ -1201,7 +1653,7 @@ async function handleApi(req, res, url) {
     cmds = [{ ...common, elements: params.elements, action: p0, data: params.data || {} }];
   } else if (parts.length === 2 && S.ELEMENTS.includes(p0)) {
     cmds = [{ ...common, element: p0, action: parts[1], data: splitParams(params) }];
-  } else if (parts.length === 2 && !S.ELEMENTS.includes(p0) && !['group', 'all', 'profiles', 'presets', 'layout', 'status', 'productions'].includes(p0)) {
+  } else if (parts.length === 2 && !S.ELEMENTS.includes(p0) && !['group', 'all', 'profiles', 'presets', 'layout', 'status', 'productions', 'variation'].includes(p0)) {
     throw new ApiError(404, `elemento inexistente: "${p0}". Use: ${S.ELEMENTS.join(', ')}`);
   } else {
     throw new ApiError(404, 'rota não encontrada. Veja GET /api/schema e o README.');
@@ -1217,6 +1669,7 @@ function serveStatic(req, res, url) {
   if (p === '/playout') p = '/playout.html';
   if (p === '/control') p = '/control.html';
   if (p === '/producao') p = '/producao.html';
+  if (p === '/campo') p = '/campo.html';
   const file = path.normalize(path.join(PUBLIC_DIR, p));
   if (!file.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end('forbidden'); }
   fs.stat(file, (err, st) => {
@@ -1253,7 +1706,10 @@ server.listen(config.port, config.host, () => {
   console.log(`  Playout (vMix Browser Input): ${base}/playout.html`);
   console.log(`  Painel de controle:           ${base}/control.html`);
   console.log(`  Produção (operação rápida):   ${base}/producao.html`);
+  console.log(`  Campo (celular, com login):   ${base}/campo.html  · ${loadUsers().length} usuário(s) em users.json`);
   console.log(`  API:                          ${base}/api   (esquema: ${base}/api/schema)`);
-  console.log(`  Perfil ativo: ${state.look.profile} · Token: ${config.token ? 'ativado' : 'desativado'}`);
+  console.log(`  Perfil ativo: ${state.look.profile} (${S.VARIATION_LABELS[state.look.variation]}) · Token: ${config.token ? 'ativado' : 'desativado'}`);
+  console.log(`  As-run: ${ASRUN_DIR} · Backups: ${BACKUP_DIR}`);
+  if (config.backups !== false) backupNow('início do servidor');
   console.log('');
 });

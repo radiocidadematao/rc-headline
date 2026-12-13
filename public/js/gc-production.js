@@ -19,7 +19,8 @@
       { key: 'headline', type: 'text',   label: 'Manchete ("|" força a 2ª linha)', max: 600 },
       { key: 'mode',     type: 'enum',   label: 'Linhas', options: ['auto', 'single', 'multi'], default: 'auto' },
       { key: 'urgent',   type: 'bool',   label: 'Mostrar tag URGENTE junto', default: false },
-      { key: 'profile',  type: 'profile', label: 'Tema ao entrar no ar (vazio = mantém o atual)', default: '' },
+      { key: 'variation', type: 'variation', label: 'Variação ao entrar no ar', options: ['', 'normal', 'urgente', 'critico'], default: '' },
+      { key: 'profile',  type: 'profile', label: 'Perfil ao entrar no ar (vazio = mantém o atual)', default: '' },
     ] },
     live: { label: 'Ao vivo', icon: 'AV', fields: [
       { key: 'kind',     type: 'enum',   label: 'Tipo', options: Object.keys(S.LIVE_KINDS), default: 'aovivo' },
@@ -56,6 +57,7 @@
       { key: 'label', type: 'string', label: 'Selo', max: 40, default: 'URGENTE' },
       { key: 'text',  type: 'text',   label: 'Texto principal', max: 300 },
       { key: 'sub',   type: 'string', label: 'Linha de apoio', max: 300 },
+      { key: 'variation', type: 'variation', label: 'Variação ao entrar no ar', options: ['', 'normal', 'urgente', 'critico'], default: '' },
     ] },
     infobox: { label: 'Dados', icon: 'DD', fields: [
       { key: 'title',  type: 'string', label: 'Título (ex.: Previsão do tempo)', max: 80 },
@@ -102,7 +104,7 @@
       switch (f.type) {
         case 'bool': out[f.key] = S.toBool(v); break;
         case 'number': { const n = S.toNum(v, f.min, f.max); out[f.key] = n === undefined ? (f.default || 0) : n; break; }
-        case 'enum': { const s = String(v).toLowerCase(); out[f.key] = f.options.includes(s) ? s : (f.default || f.options[0]); break; }
+        case 'enum': case 'variation': { const s = f.type === 'variation' ? S.toVariation(v) : String(v).toLowerCase(); out[f.key] = f.options.includes(s) ? s : (f.default !== undefined ? f.default : f.options[0]); break; }
         case 'variant': out[f.key] = S.toVariant(v); break;
         case 'list': out[f.key] = (Array.isArray(v) ? v : String(v).split(/\r?\n/)).map(clean).filter(Boolean).slice(0, 200); break;
         default: out[f.key] = String(v).slice(0, f.max || 500);
@@ -183,7 +185,7 @@
       case 'manchete': {
         const cmds = [{ element: 'headline', action: 'in', data: { text: d.headline, mode: d.mode || 'auto' } }];
         // tema aplicado ANTES de a manchete entrar, numa transição só
-        if (d.profile) cmds.unshift({ profile: d.profile, keepOverrides: true });
+        if (d.profile || d.variation) cmds.unshift({ profile: d.profile || undefined, variation: d.variation || undefined, keepOverrides: true });
         if (clean(d.title) || clean(d.sub)) cmds.push({ element: 'title', action: 'in', data: { text: d.title, sub: d.sub }, delay: 150 });
         else cmds.push({ element: 'title', action: 'out', data: { text: '', sub: '' } });
         if (d.urgent) cmds.push({ element: 'tag', action: 'in', data: { text: 'URGENTE' }, delay: 250 });
@@ -198,7 +200,13 @@
       case 'clock': return [{ element: 'clock', action: 'in', data: { format: d.format, timezone: d.timezone || undefined } }];
       case 'logo': return [{ element: 'logo', action: 'in', data: d.src ? { src: d.src } : {} }];
       case 'group': return groupCommands(item, 'take');
-      case 'breaking': case 'infobox': case 'quote': case 'social':
+      case 'breaking': {
+        const { variation, ...bd } = d;
+        const cmds = [{ element: 'breaking', action: 'in', data: bd }];
+        if (variation) cmds.unshift({ variation, keepOverrides: true });
+        return cmds;
+      }
+      case 'infobox': case 'quote': case 'social':
         return [{ element: item.kind, action: 'in', data: { ...d } }];
       case 'countdown': return [
         { element: 'countdown', action: 'update', data: { label: d.label, mode: d.mode, duration: d.duration, target: d.target, endText: d.endText, endAction: d.endAction } },

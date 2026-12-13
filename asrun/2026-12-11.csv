@@ -1,0 +1,104 @@
+﻿data;hora;origem;elemento;acao;texto;perfil;variacao;atraso_ms
+2026-12-11;14:50:26;127.0.0.1;Logo do programa;ENTROU;img/a-voz-da-cidade.png;avozdacidade;NORMAL;0
+2026-12-11;14:50:26;127.0.0.1;Ticker;ENTROU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;NORMAL;120
+2026-12-11;14:50:26;127.0.0.1;Relógio;ENTROU;14:50 PM;avozdacidade;NORMAL;240
+2026-12-11;14:53:34;field:Ana Lima (127.0.0.1);Logo do programa;SAIU;img/a-voz-da-cidade.png;avozdacidade;URGENTE;0
+2026-12-11;14:53:35;field:Ana Lima (127.0.0.1);Relógio;SAIU;14:53 PM;avozdacidade;URGENTE;150
+2026-12-11;14:53:35;field:Ana Lima (127.0.0.1);Título;ENTROU;ACIDENTE AGORA NA TROLESI;avozdacidade;URGENTE;700
+2026-12-11;14:53:35;field:Ana Lima (127.0.0.1);Headline;ENTROU;ACIDENTE ENTRE MOTO E CARRO DEIXA MOTOCICLISTA DE 21 ANOS FERIDA;avozdacidade;URGENTE;550
+2026-12-11;14:53:35;field:Ana Lima (127.0.0.1);Ticker;SAIU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;URGENTE;300
+2026-12-11;14:53:35;field:Ana Lima (127.0.0.1);Ticker;ENTROU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;URGENTE;550
+2026-12-11;14:53:34;field:Ana Lima (127.0.0.1);perfil;TROCA;A Voz da Cidade · URGENTE;avozdacidade;URGENTE;0
+2026-12-11;14:53:35;field:Ana Lima (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;URGENTE;800
+2026-12-11;14:53:35;field:Ana Lima (127.0.0.1);Relógio;ENTROU;14:53 PM;avozdacidade;URGENTE;650
+2026-12-11;14:55:53;field:Ana Lima (192.168.15.117);Título;SAIU;ACIDENTE AGORA NA TROLESI;avozdacidade;URGENTE;150
+2026-12-11;14:55:52;field:Ana Lima (192.168.15.117);Tag (URGENTE);SAIU;URGENTE;avozdacidade;URGENTE;0
+2026-12-11;14:55:53;field:Ana Lima (192.168.15.117);Relógio;SAIU;14:55 PM;avozdacidade;URGENTE;450
+2026-12-11;14:55:53;field:Ana Lima (192.168.15.117);Ticker;SAIU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;URGENTE;600
+2026-12-11;14:55:53;field:Ana Lima (192.168.15.117);Logo do programa;ENTROU;img/a-voz-da-cidade.png;avozdacidade;URGENTE;920
+2026-12-11;14:55:53;field:Ana Lima (192.168.15.117);Ticker;ENTROU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;URGENTE;680
+2026-12-11;14:55:53;field:Ana Lima (192.168.15.117);Headline;SAIU;ACIDENTE ENTRE MOTO E CARRO DEIXA MOTOCICLISTA DE 21 ANOS FERIDA;avozdacidade;URGENTE;300
+2026-12-11;14:55:53;field:Ana Lima (192.168.15.117);Relógio;ENTROU;14:55 PM;avozdacidade;URGENTE;800
+2026-12-11;14:56:07;127.0.0.1;Headline;ENTROU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;NORMAL;0
+2026-12-11;14:56:07;127.0.0.1;Título;ENTROU;Cidade;avozdacidade;NORMAL;150
+2026-12-11;14:56:31;field:Ana Lima (192.168.15.117);Logo do programa;SAIU;img/a-voz-da-cidade.png;avozdacidade;NORMAL;0
+2026-12-11;14:56:31;field:Ana Lima (192.168.15.117);Título;SAIU;Cidade;avozdacidade;NORMAL;150
+2026-12-11;14:56:31;field:Ana Lima (192.168.15.117);Headline;SAIU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;NORMAL;300
+2026-12-11;14:56:32;field:Ana Lima (192.168.15.117);Relógio;SAIU;14:56 PM;avozdacidade;NORMAL;450
+2026-12-11;14:56:32;field:Ana Lima (192.168.15.117);Ticker;SAIU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;NORMAL;600
+2026-12-11;14:56:32;field:Ana Lima (192.168.15.117);Título;ENTROU;Ao Vivo: Acidente;avozdacidade;NORMAL;700
+2026-12-11;14:56:32;field:Ana Lima (192.168.15.117);Headline;ENTROU;Colisão entre dois carros deixa motorista ferido;avozdacidade;NORMAL;550
+2026-12-11;14:56:32;field:Ana Lima (192.168.15.117);Ticker;ENTROU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;NORMAL;550
+2026-12-11;14:56:31;field:Ana Lima (192.168.15.117);perfil;TROCA;A Voz da Cidade · NORMAL;avozdacidade;NORMAL;0
+2026-12-11;14:56:32;field:Ana Lima (192.168.15.117);Relógio;ENTROU;14:56 PM;avozdacidade;NORMAL;650
+2026-12-11;14:56:37;field:Ana Lima (192.168.15.117);Título;SAIU;Ao Vivo: Acidente;avozdacidade;NORMAL;0
+2026-12-11;14:56:37;field:Ana Lima (192.168.15.117);Headline;SAIU;Colisão entre dois carros deixa motorista ferido;avozdacidade;NORMAL;150
+2026-12-11;14:56:38;field:Ana Lima (192.168.15.117);Relógio;SAIU;14:56 PM;avozdacidade;NORMAL;300
+2026-12-11;14:56:38;field:Ana Lima (192.168.15.117);Ticker;ENTROU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;NORMAL;680
+2026-12-11;14:56:38;field:Ana Lima (192.168.15.117);Título;ENTROU;Cidade;avozdacidade;NORMAL;1040
+2026-12-11;14:56:38;field:Ana Lima (192.168.15.117);Ticker;SAIU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;NORMAL;450
+2026-12-11;14:56:38;field:Ana Lima (192.168.15.117);Headline;ENTROU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;NORMAL;920
+2026-12-11;14:56:38;field:Ana Lima (192.168.15.117);Relógio;ENTROU;14:56 PM;avozdacidade;NORMAL;800
+2026-12-11;14:56:39;field:Ana Lima (192.168.15.117);Logo do programa;ENTROU;img/a-voz-da-cidade.png;avozdacidade;NORMAL;1160
+2026-12-11;14:57:04;field:Ana Lima (192.168.15.117);Logo do programa;SAIU;img/a-voz-da-cidade.png;avozdacidade;URGENTE;0
+2026-12-11;14:57:04;field:Ana Lima (192.168.15.117);Título;SAIU;Cidade;avozdacidade;URGENTE;150
+2026-12-11;14:57:04;field:Ana Lima (192.168.15.117);Headline;SAIU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;URGENTE;300
+2026-12-11;14:57:05;field:Ana Lima (192.168.15.117);Ticker;SAIU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;URGENTE;600
+2026-12-11;14:57:04;field:Ana Lima (192.168.15.117);Relógio;SAIU;14:57 PM;avozdacidade;URGENTE;450
+2026-12-11;14:57:05;field:Ana Lima (192.168.15.117);Ticker;ENTROU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;URGENTE;550
+2026-12-11;14:57:05;field:Ana Lima (192.168.15.117);Relógio;ENTROU;14:57 PM;avozdacidade;URGENTE;650
+2026-12-11;14:57:05;field:Ana Lima (192.168.15.117);Título;ENTROU;Ao Vivo: Acidente;avozdacidade;URGENTE;700
+2026-12-11;14:57:05;field:Ana Lima (192.168.15.117);Headline;ENTROU;Colisão entre dois carros deixa motorista ferido;avozdacidade;URGENTE;550
+2026-12-11;14:57:05;field:Ana Lima (192.168.15.117);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;URGENTE;800
+2026-12-11;14:57:04;field:Ana Lima (192.168.15.117);perfil;TROCA;A Voz da Cidade · URGENTE;avozdacidade;URGENTE;0
+2026-12-11;14:57:08;field:Ana Lima (192.168.15.117);Entrevistado;ENTROU;Deyvi Souza — Reporter;avozdacidade;URGENTE;0
+2026-12-11;14:57:08;field:Ana Lima (192.168.15.117);Entrevistado;SAIU;Deyvi Souza — Reporter;avozdacidade;URGENTE;0
+2026-12-11;14:57:09;field:Ana Lima (192.168.15.117);Entrevistado;ENTROU;Deyvi Souza — Reporter;avozdacidade;URGENTE;0
+2026-12-11;14:57:12;field:Ana Lima (192.168.15.117);Entrevistado;SAIU;Deyvi Souza — Reporter;avozdacidade;URGENTE;0
+2026-12-11;14:57:14;field:Ana Lima (192.168.15.117);Entrevistado;ENTROU;Deyvi Souza — Reporter;avozdacidade;URGENTE;0
+2026-12-11;14:57:16;field:Ana Lima (192.168.15.117);Entrevistado;SAIU;Deyvi Souza — Reporter;avozdacidade;URGENTE;0
+2026-12-11;14:57:27;field:Ana Lima (192.168.15.117);Tag (URGENTE);SAIU;URGENTE;avozdacidade;URGENTE;0
+2026-12-11;14:57:28;field:Ana Lima (192.168.15.117);Título;SAIU;Ao Vivo: Acidente;avozdacidade;URGENTE;150
+2026-12-11;14:57:28;field:Ana Lima (192.168.15.117);Headline;SAIU;Colisão entre dois carros deixa motorista ferido;avozdacidade;URGENTE;300
+2026-12-11;14:57:28;field:Ana Lima (192.168.15.117);Ticker;SAIU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;URGENTE;600
+2026-12-11;14:57:28;field:Ana Lima (192.168.15.117);Relógio;SAIU;14:57 PM;avozdacidade;URGENTE;450
+2026-12-11;14:57:28;field:Ana Lima (192.168.15.117);Ticker;ENTROU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;URGENTE;680
+2026-12-11;14:57:28;field:Ana Lima (192.168.15.117);Headline;ENTROU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;URGENTE;920
+2026-12-11;14:57:29;field:Ana Lima (192.168.15.117);Logo do programa;ENTROU;img/a-voz-da-cidade.png;avozdacidade;URGENTE;1160
+2026-12-11;14:57:28;field:Ana Lima (192.168.15.117);Título;ENTROU;Cidade;avozdacidade;URGENTE;1040
+2026-12-11;14:57:28;field:Ana Lima (192.168.15.117);Relógio;ENTROU;14:57 PM;avozdacidade;URGENTE;800
+2026-12-11;15:01:23;field:Ana Lima (192.168.15.117);Logo do programa;SAIU;img/a-voz-da-cidade.png;avozdacidade;URGENTE;0
+2026-12-11;15:01:23;field:Ana Lima (192.168.15.117);Headline;SAIU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;URGENTE;300
+2026-12-11;15:01:23;field:Ana Lima (192.168.15.117);Título;SAIU;Cidade;avozdacidade;URGENTE;150
+2026-12-11;15:01:24;field:Ana Lima (192.168.15.117);Ticker;SAIU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;URGENTE;600
+2026-12-11;15:01:23;field:Ana Lima (192.168.15.117);Relógio;SAIU;15:01 PM;avozdacidade;URGENTE;450
+2026-12-11;15:01:24;field:Ana Lima (192.168.15.117);Título;ENTROU;Ao Vivo: Acidente;avozdacidade;URGENTE;700
+2026-12-11;15:01:23;field:Ana Lima (192.168.15.117);Headline;ENTROU;Colisão entre dois carros deixa motorista ferido;avozdacidade;URGENTE;550
+2026-12-11;15:01:23;field:Ana Lima (192.168.15.117);Ticker;ENTROU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;URGENTE;550
+2026-12-11;15:01:24;field:Ana Lima (192.168.15.117);Relógio;ENTROU;15:01 PM;avozdacidade;URGENTE;650
+2026-12-11;15:01:24;field:Ana Lima (192.168.15.117);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;URGENTE;800
+2026-12-11;15:01:27;field:Ana Lima (192.168.15.117);Entrevistado;ENTROU;Deyvi Souza — Reporter;avozdacidade;URGENTE;0
+2026-12-11;15:01:29;field:Ana Lima (192.168.15.117);Entrevistado;SAIU;Deyvi Souza — Reporter;avozdacidade;URGENTE;0
+2026-12-11;15:01:32;field:Ana Lima (192.168.15.117);Tag (URGENTE);SAIU;URGENTE;avozdacidade;URGENTE;0
+2026-12-11;15:01:32;field:Ana Lima (192.168.15.117);Título;SAIU;Ao Vivo: Acidente;avozdacidade;URGENTE;150
+2026-12-11;15:01:32;field:Ana Lima (192.168.15.117);Ticker;SAIU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;URGENTE;600
+2026-12-11;15:01:32;field:Ana Lima (192.168.15.117);Relógio;SAIU;15:01 PM;avozdacidade;URGENTE;450
+2026-12-11;15:01:32;field:Ana Lima (192.168.15.117);Ticker;ENTROU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;URGENTE;680
+2026-12-11;15:01:32;field:Ana Lima (192.168.15.117);Headline;SAIU;Colisão entre dois carros deixa motorista ferido;avozdacidade;URGENTE;300
+2026-12-11;15:01:33;field:Ana Lima (192.168.15.117);Headline;ENTROU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;URGENTE;920
+2026-12-11;15:01:33;field:Ana Lima (192.168.15.117);Relógio;ENTROU;15:01 PM;avozdacidade;URGENTE;800
+2026-12-11;15:01:33;field:Ana Lima (192.168.15.117);Logo do programa;ENTROU;img/a-voz-da-cidade.png;avozdacidade;URGENTE;1160
+2026-12-11;15:01:33;field:Ana Lima (192.168.15.117);Título;ENTROU;Cidade;avozdacidade;URGENTE;1040
+2026-12-11;15:02:36;field:Ana Lima (192.168.15.117);Logo do programa;SAIU;img/a-voz-da-cidade.png;avozdacidade;NORMAL;0
+2026-12-11;15:02:37;field:Ana Lima (192.168.15.117);Título;SAIU;Cidade;avozdacidade;NORMAL;150
+2026-12-11;15:02:37;field:Ana Lima (192.168.15.117);Relógio;SAIU;15:02 PM;avozdacidade;NORMAL;450
+2026-12-11;15:02:37;field:Ana Lima (192.168.15.117);Ticker;SAIU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;NORMAL;600
+2026-12-11;15:02:37;field:Ana Lima (192.168.15.117);Headline;SAIU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;NORMAL;300
+2026-12-11;15:02:37;field:Ana Lima (192.168.15.117);Ticker;ENTROU;Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região;avozdacidade;NORMAL;550
+2026-12-11;15:02:37;field:Ana Lima (192.168.15.117);Relógio;ENTROU;15:02 PM;avozdacidade;NORMAL;650
+2026-12-11;15:02:36;field:Ana Lima (192.168.15.117);perfil;TROCA;A Voz da Cidade · NORMAL;avozdacidade;NORMAL;0
+2026-12-11;15:02:37;field:Ana Lima (192.168.15.117);Título;ENTROU;Rua no escuro;avozdacidade;NORMAL;700
+2026-12-11;15:02:37;field:Ana Lima (192.168.15.117);Headline;ENTROU;Avenida padre Nelson está sem iluminação pública | dois dias já no escuro segundo motoristas;avozdacidade;NORMAL;550
+2026-12-11;15:02:44;field:Ana Lima (192.168.15.117);Entrevistado;ENTROU;Deyvi Souza — Reporter;avozdacidade;NORMAL;0
+2026-12-11;15:02:55;field:Ana Lima (192.168.15.117);Entrevistado;ENTROU;Deyvi Souza — Reporter;avozdacidade;NORMAL;0
+2026-12-11;15:02:57;field:Ana Lima (192.168.15.117);Entrevistado;SAIU;Deyvi Souza — Reporter;avozdacidade;NORMAL;0

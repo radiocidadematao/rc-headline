@@ -4,8 +4,14 @@
   "token": "",
   "commercialToken": "",
   "fieldToken": "",
+  "fieldRequireLogin": true,
+  "fieldSessionHours": 12,
   "persistState": true,
   "stagger": 150,
+  "asRun": true,
+  "backups": true,
+  "backupMinutes": 10,
+  "backupKeep": 40,
   "defaultProfile": "normal",
   "groups": {
     "lowerthird": [

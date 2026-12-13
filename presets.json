@@ -1,5 +1,6 @@
 {
   "abertura": {
+    "id": "abertura",
     "name": "Abertura do jornal",
     "description": "Barra do ticker e lower third em sequência.",
     "commands": [
@@ -15,11 +16,12 @@
     ]
   },
   "plantao": {
+    "id": "plantao",
     "name": "Entrar em plantão",
-    "description": "Aplica o perfil extraordinário e mostra a tag e o lower third.",
+    "description": "Muda o perfil atual para a variação URGENTE e mostra a tag e o lower third.",
     "commands": [
       {
-        "profile": "extraordinaria"
+        "variation": "urgente"
       },
       {
         "element": "tag",
@@ -33,6 +35,7 @@
     ]
   },
   "link-ao-vivo": {
+    "id": "link-ao-vivo",
     "name": "Link ao vivo",
     "description": "Mostra o selo de participação ao vivo com o local configurado.",
     "commands": [
@@ -46,6 +49,7 @@
     ]
   },
   "limpar-campo": {
+    "id": "limpar-campo",
     "name": "Limpar elementos de campo",
     "description": "Tira participação ao vivo e crédito de imagens.",
     "commands": [
@@ -56,26 +60,29 @@
     ]
   },
   "encerramento": {
+    "id": "encerramento",
     "name": "Encerramento",
-    "description": "Tira tudo do ar e volta ao perfil normal.",
+    "description": "Tira tudo do ar e volta à variação NORMAL.",
     "commands": [
       {
         "group": "all",
         "action": "out"
       },
       {
-        "profile": "normal",
         "keepOverrides": true,
-        "delay": 1500
+        "delay": 1500,
+        "variation": "normal"
       }
     ]
   },
   "avc-abertura": {
+    "id": "avc-abertura",
     "name": "A Voz da Cidade — abertura",
     "description": "Aplica o perfil do programa e coloca logo, ticker e lower third no ar.",
     "commands": [
       {
-        "profile": "avozdacidade"
+        "profile": "avozdacidade",
+        "variation": "normal"
       },
       {
         "group": "tickerbar",
@@ -94,11 +101,13 @@
     ]
   },
   "avc-urgente": {
+    "id": "avc-urgente",
     "name": "A Voz da Cidade — urgente",
     "description": "Muda para a variação urgente e mostra a tag.",
     "commands": [
       {
-        "profile": "avozdacidade-urgente"
+        "profile": "avozdacidade",
+        "variation": "urgente"
       },
       {
         "element": "tag",
@@ -107,6 +116,7 @@
     ]
   },
   "avc-dark": {
+    "id": "avc-dark",
     "name": "A Voz da Cidade — dark",
     "description": "Muda para a versão sóbria (fatais/policiais) e tira a tag.",
     "commands": [
@@ -115,8 +125,9 @@
         "action": "out"
       },
       {
-        "profile": "avozdacidade-dark",
-        "delay": 300
+        "profile": "avozdacidade",
+        "delay": 300,
+        "variation": "critico"
       }
     ]
   }

@@ -202,6 +202,7 @@ html, body {
 #gc-logo .gc-bar { height: 100%; background: transparent; }
 #gc-logo .gc-text { height: 100%; }
 .gc-logo__img { display: block; height: 100%; width: auto; filter: var(--logo-filter, none); }
+.gc-logo__img[hidden] { display: none !important; }
 
 /* ------------------------------------------------------ PLANTÃO DESTAQUE */
 #gc-breaking { left: var(--left); right: var(--right); top: var(--top); height: var(--height); z-index: 45; }

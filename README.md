@@ -1,4 +1,4 @@
-# RC Headline — Playout de GC para vMix (v2.4)
+# RC Headline — Playout de GC para vMix (v2.6)
 
 Playout em HTML5 (fundo transparente, 1920×1080) com API de controle própria,
 pensada para ser usada por um controlador externo (ex.: programa Windows em
@@ -38,6 +38,7 @@ Requisito: **Node.js 18+** (sem dependências). `node server.js` — no Windows,
 | `http://IP:8088/playout.html`          | Browser Input do vMix (1920×1080)          |
 | `http://IP:8088/control.html`          | Painel de controle e editor de layout      |
 | `http://IP:8088/producao.html`         | **Produção**: espelho de manchetes e GCs de convidados para operação ao vivo |
+| `http://IP:8088/campo.html`            | **Campo** (celular): repórter dispara manchete e convidados, com login |
 | `http://IP:8088/api/schema`            | Descrição completa da API (para o C++)     |
 
 `config.json`: porta, token, grupos, perfil inicial e valores padrão.
@@ -89,33 +90,55 @@ até serem trocados; perfis também podem defini-los.
 
 Troca de texto (`effectSwap`): `up` `down` `left` `fade` `cut`.
 
-## 5. Perfis de exibição
+## 5. Perfis de exibição e variações
 
-| ID               | Uso                                                        |
-|------------------|------------------------------------------------------------|
-| `normal`         | Notícias normais (visual do theme.css)                     |
-| `extraordinaria` | Plantão / notícia extraordinária: vermelho, tag "PLANTÃO" pulsando, entradas rápidas |
-| `acidente`       | Acidentes e tragédias: tons neutros, tudo em fade, nada pisca |
-| `comercial`      | Temática / informe publicitário: paleta de marca, tag "INFORME PUBLICITÁRIO" |
-| `esporte`        | Exemplo de tema temático                                   |
-| `redacao`        | Redação 24h: faixa branca, títulos vermelhos, ticker preto, transições secas |
-| `grafite`        | Estúdio Grafite: grafite escuro com filetes laranja, tipografia leve |
-| `global`         | Global News: azul-marinho em degradê e vermelho institucional |
-| `claro`          | Claro institucional: visual claro para entrevistas e serviço |
-| `eleicoes`       | Eleições / apuração: roxo e ciano, aberturas pelo centro |
-| `avozdacidade`   | **A Voz da Cidade**: azul profundo, moldura dourada, títulos vermelhos, fonte itálica pesada, pontas inclinadas e logo sobre a faixa |
-| `avozdacidade-urgente` | A Voz da Cidade — urgente: faixa vermelha com moldura dourada, tag URGENTE pulsando, entradas rápidas |
-| `avozdacidade-dark` | A Voz da Cidade — dark, para notícias fatais/policiais: grafite, moldura cinza, logo em preto e branco, sem pulsos, transições lentas |
+O **perfil** é a identidade visual (cores, fontes, formas, efeitos). Todo
+perfil tem **três variações**, escolhidas pelos botões **NORMAL / URGENTE /
+CRÍTICO** no topo da Produção e do painel (ou `Alt+1/2/3`):
 
-Os três perfis d'A Voz da Cidade compartilham as regras visuais de
-`profiles.css` (seletor `html[data-profile^="avozdacidade"]`); as cores ficam
-nas variáveis dos perfis. A logo está em `public/img/a-voz-da-cidade.png`.
-Presets prontos: `avc-abertura`, `avc-urgente`, `avc-dark`.
+| Variação  | Uso |
+|-----------|-----|
+| `normal`  | O próprio perfil |
+| `urgente` | Plantão, notícia extraordinária, breaking: cores de alerta, tag pulsando, entradas rápidas |
+| `critico` | Fatais, policiais, tragédias: tons sóbrios/cinza, nada pisca, transições lentas |
 
-Um perfil tem `vars` (variáveis CSS por escopo: `global` ou um elemento) e
+Trocar de perfil **mantém a variação** (ex.: em CRÍTICO, mudar de A Voz da
+Cidade para Global News continua em CRÍTICO). Trocar de variação mantém o
+perfil. Nada sai do ar: o que está no ar muda de cor na hora.
+
+| Perfil         | NORMAL | URGENTE | CRÍTICO |
+|----------------|--------|---------|---------|
+| `normal` (RC Padrão) | visual do theme.css | Plantão / extraordinária (vermelho, filete amarelo, "PLANTÃO") | Sóbrio (acidentes e tragédias) |
+| `avozdacidade` | **A Voz da Cidade**: azul, moldura dourada, itálico pesado | faixa vermelha com moldura dourada | Dark (fatais/policiais): grafite, logo P&B |
+| `redacao`      | Redação 24h: faixa branca, vermelho vivo | Breaking: faixa vermelha | Sóbrio: vermelho vira grafite |
+| `global`       | Global News: marinho em degradê | Breaking: faixa vermelha, tag branca | Sóbrio: cinza-azulado |
+| `grafite`      | Estúdio Grafite: filetes laranja | Alerta: filetes vermelhos | Neutro: sem laranja |
+| `claro`        | Claro institucional | título e filete vermelhos | Sóbrio: preto e cinza |
+| `eleicoes`     | Eleições / apuração: roxo e ciano | destaque magenta-vermelho | Sóbrio: ardósia |
+| `esporte`      | verde e amarelo | alerta vermelho | Sóbrio: grafite |
+| `comercial`    | informe publicitário | tag vermelha | Sóbrio |
+
+Um perfil tem `vars` (variáveis CSS por escopo: `global` ou um elemento),
 `data` (padrões por elemento: textos de tag, efeitos, variantes, velocidade do
-ticker…). Aplicar um perfil não tira nada do ar: o que está no ar muda de cor e
-de texto na hora.
+ticker…) e `variations` — `{ "urgente": {name, vars, data}, "critico": {…} }`,
+camadas aplicadas **por cima** do perfil. Um perfil sem variação própria usa a
+**genérica** (`DEFAULT_VARIATIONS` em `js/gc-schema.js`): URGENTE com tag
+vermelha pulsando; CRÍTICO deixa toda a arte em tons de cinza.
+
+- **Criar uma variação**: ajuste o visual na aba Layout do painel e use
+  "Salvar o visual atual como variação" (ou `POST /api/profiles/{id}/capture`
+  com `{"variation":"urgente","name":"Plantão"}`).
+- **CSS por variação** (`profiles.css`): `html[data-profile="ID"][data-variation="critico"]`.
+  O playout marca `data-profile`, `data-variation` e `data-variation-src`
+  (`base`, `profile` ou `default`).
+- **Compatibilidade**: ids antigos continuam aceitos — `extraordinaria` =
+  `normal` + URGENTE, `acidente` = `normal` + CRÍTICO, `avozdacidade-urgente`,
+  `avozdacidade-dark` (e qualquer `perfil-urgente` / `perfil-dark`). Arquivos
+  `profiles.json` e projetos da v2.4 são convertidos automaticamente.
+
+A logo d'A Voz da Cidade está em `public/img/a-voz-da-cidade.png`. Presets
+prontos: `avc-abertura`, `avc-urgente`, `avc-dark`, `plantao` (URGENTE do
+perfil atual) e `encerramento` (volta a NORMAL).
 
 ## 6. Produção (producao.html)
 
@@ -125,10 +148,15 @@ Interface compacta para operar o programa ao vivo. Tudo fica salvo no servidor
 - **Monitores PREVIEW (contorno verde) e PROGRAMA (contorno vermelho)**: o
   PREVIEW mostra só o item clicado, no tema com que ele vai entrar, e acompanha a
   edição em tempo real; o PROGRAMA é a saída real. Os rótulos ficam fora da imagem.
+- **Variações no topo**: NORMAL / URGENTE / CRÍTICO do perfil ativo
+  (`Alt+1/2/3`; com `Shift` a troca acontece atrás do stinger). O seletor ao
+  lado troca o perfil mantendo a variação. O monitor PROGRAMA mostra a
+  variação no ar.
 - **No ar com tema** (▾ ao lado do ▶, ou `Shift+Enter`): coloca o item no ar
-  trocando o tema na mesma transição (ex.: manchete entrando já em URGENTE ou
-  DARK). Passar o mouse sobre o tema mostra o resultado no PREVIEW. Cada
-  manchete também pode ter um "Tema ao entrar no ar" fixo no editor.
+  trocando a variação ou o perfil na mesma transição (ex.: manchete entrando já
+  em URGENTE ou CRÍTICO). Passar o mouse sobre a opção mostra o resultado no
+  PREVIEW. Manchetes e plantões também podem ter "Variação ao entrar no ar" e
+  "Perfil ao entrar no ar" fixos no editor.
 - **Filtro do espelho**: busca por texto (títulos, manchetes, rótulos, notas; `/`
   foca a busca), tipos (Manchete, Ao vivo, Crédito… — `Ctrl`+clique isola um
   tipo) e estado (no ar, fora do ar, próximo, urgentes, com tema, com notas). A
@@ -139,7 +167,7 @@ Interface compacta para operar o programa ao vivo. Tudo fica salvo no servidor
 - **Diálogos próprios** de confirmação (Enter confirma, Esc cancela; em ações
   destrutivas o foco começa em "Cancelar").
 - **Produções**: um espelho por programa/dia. Crie, renomeie, defina o perfil
-  padrão (vira atalhos PADRÃO / URGENTE / DARK no topo), duplique e exclua.
+  padrão, duplique e exclua.
 - **Espelho**: manchetes (título + manchete, com opção de tag URGENTE), ao vivo,
   crédito, título, tag, ticker, relógio, logo e contagem. Rótulo interno e notas.
   Arraste para reordenar; o próximo fica marcado **PRÓXIMO** (`Espaço`).
@@ -171,7 +199,79 @@ Interface compacta para operar o programa ao vivo. Tudo fica salvo no servidor
   `VARIANTS` no `js/gc-schema.js`.
 - Teclado: `↑↓` seleciona, `←→` troca entre espelho, grupos e convidados,
   `Enter` no ar, `Esc` tira, `E` edita, `Del` exclui, `N` novo convidado,
-  `Ctrl+S` salva.
+  `Ctrl+S` salva, `Alt+1/2/3` variação, `L` trava, `R` rodízio, `?` atalhos.
+
+## 6.0c Página de campo — celular (campo.html)
+
+Página para o repórter ou operador de campo, feita para o celular. Usa as
+rotas `/api/field` (seção 7.4e): ao disparar, assume o playout como
+"Equipe de campo"; ao finalizar, a programação da redação volta como estava.
+
+- **Login**: usuários em `users.json`, na pasta do servidor — só nome, usuário
+  e senha. O arquivo é lido a cada login: incluir, trocar senha ou remover
+  alguém vale na hora, sem reiniciar (quem for removido perde a sessão).
+
+  ```json
+  [
+    { "name": "Ana Lima", "user": "ana", "password": "campo2026" },
+    { "name": "Carlos Souza", "user": "carlos", "password": "trocar123" }
+  ]
+  ```
+  O usuário não diferencia maiúsculas. Cinco senhas erradas seguidas bloqueiam
+  aquele aparelho por 60 s. A sessão dura 12 h sem uso (`fieldSessionHours`) e
+  sobrevive a recarregar a página; reiniciar o servidor pede novo login.
+- **Manchete**: NORMAL / URGENTE / CRÍTICO (variações do perfil que está no
+  ar), título e manchete (`|` força a 2ª linha). Opções: selo (URGENTE,
+  PLANTÃO, ATENÇÃO… conforme o perfil), manter o ticker da redação, relógio.
+- **Convidados**: nome e função ficam salvos no aparelho; "NO AR" mostra o GC
+  sobre o título pelo tempo escolhido (5, 8, 12, 20 s ou fixo); "TIRAR" tira.
+- **DISPARAR** (com confirmação): coloca no ar; com a manchete já no ar e o
+  texto alterado, vira **ATUALIZAR** (laranja). **FINALIZAR** devolve o playout
+  à redação.
+- **Situação no topo**: LIVRE, NO AR — VOCÊ (com cronômetro), OCUPADO (outro
+  repórter ou VT comercial), BLOQUEADO (pelo operador) ou SEM CONEXÃO. Se a
+  redação encerrar a exibição, o celular vibra e avisa.
+- **Prévia**: "Rascunho" mostra como a manchete vai entrar, no perfil e
+  variação certos; "Programa" mostra o que está no ar; "Ocultar" economiza
+  bateria e dados.
+- Um repórter não altera nem finaliza a exibição de outro; o operador da
+  Produção pode encerrar qualquer uma ou bloquear o campo (interruptor
+  **Campo**). A tela não apaga enquanto a manchete estiver no ar.
+- Rascunho salvo no aparelho, tema claro/escuro (◐) e atalho na tela inicial
+  (Compartilhar → Adicionar à Tela de Início).
+
+**Rede e segurança**: o celular precisa alcançar o servidor (mesma rede, VPN
+ou túnel). As senhas ficam em texto no `users.json` e trafegam como o resto da
+API: fora da rede local, publique o servidor atrás de HTTPS (proxy reverso ou
+túnel) ou VPN. `users.json` não é servido pela web nem entra no arquivo de
+projeto.
+
+## 6.0b Recursos de operação (v2.6)
+
+- **Aparência da interface** (☰ → Aparência, ou ◐ no topo para alternar
+  claro/escuro): temas **Estúdio** (padrão), **Grafite**, **Console**, **Noite**
+  (brilho mínimo para sala escura), **Claro** e **Cinza**, e seis cores de
+  destaque. Vale para a Produção e o Painel, fica salvo no navegador e não
+  muda nada no ar. Verde e vermelho seguem reservados para PREVIEW e NO AR.
+- **🔒 Travar operação** (`L`): bloqueia disparos por clique, duplo clique e
+  teclado para evitar acidentes durante o ao vivo. **LIMPAR TUDO**
+  (`Shift+Esc`) continua funcionando.
+- **⟳ Rodízio automático** (`R`): escolha itens do espelho e o intervalo; o
+  servidor coloca um a cada N segundos, em ciclo, mesmo com a página fechada.
+  Barra de progresso no espelho, ⏭ pula, ■ para. Para sozinho em LIMPAR, ao
+  carregar projeto e espera durante exibição externa.
+- **Tempo no ar**: o selo ON AIR de cada item mostra há quanto tempo ele está
+  no ar (`onAirMs` também em `GET /api/status`).
+- **Relatório as-run** (☰ → Relatório as-run): tudo que entrou e saiu do ar e
+  as trocas de perfil/variação, com hora, origem e texto. Um CSV por dia em
+  `asrun/AAAA-MM-DD.csv` (separador `;`, abre no Excel). Desligue com
+  `"asRun": false` no config.json.
+- **Backups automáticos** (☰ → Backups): cópia completa do projeto em
+  `backups/` ao iniciar e sempre que perfis, presets ou produções mudam (no
+  máximo a cada 10 min; ficam os 40 últimos). Restaurar grava antes um backup
+  do estado atual. Config: `"backups": false`, `"backupMinutes": 10`,
+  `"backupKeep": 40`.
+- **Atalhos** (`?`): lista completa de teclas.
 
 ## 6.0a Controles avançados, monitores e stinger
 
@@ -251,7 +351,7 @@ Exemplo de `GET /api/status` (resumido):
 ```json
 {
   "ok": true,
-  "profile": { "id": "normal", "name": "Notícias normais", "hasOverrides": false },
+  "profile": { "id": "normal", "name": "RC Padrão", "variation": "urgente", "variationLabel": "URGENTE", "hasOverrides": false },
   "onAir": ["headline", "title", "ticker", "clock"],
   "elements": {
     "headline": {
@@ -323,9 +423,14 @@ Campos por elemento (tipos completos em `/api/schema`):
 
 | Rota | Descrição |
 |------|-----------|
-| `/api/profiles/{id}/apply` | Aplica mantendo os ajustes ao vivo; `keepOverrides=false` os descarta |
+| `/api/profiles/{id}/apply` | Aplica mantendo os ajustes ao vivo; `keepOverrides=false` os descarta; `variation=urgente` escolhe a variação (sem ela, mantém a atual); `stinger=1` troca atrás do stinger |
+| `/api/variation/{normal\|urgente\|critico}` | Troca só a variação do perfil atual (`profile` opcional, `stinger=1`, `delay`) |
+| `GET /api/variation` | Perfil e variação no ar |
+| `GET /api/profiles/{id}/look?variation=critico` | Visual + dados de uma combinação, sem aplicar (prévia) |
+| `GET /api/profiles/{id}/variations[/{v}]` | Variações do perfil (`custom: false` = genérica) |
+| `POST /api/profiles/{id}/variations/{v}` | Grava a variação: `{"name","vars","data"}`; `.../{v}/delete` volta à genérica |
 | `POST /api/profiles/{id}` | Cria/atualiza: `{"name","description","vars":{escopo:{...}},"data":{elemento:{...}}}` |
-| `/api/profiles/{id}/capture` | Salva o visual atual como perfil (`name`, `description`, `includeData`, `apply`) |
+| `/api/profiles/{id}/capture` | Salva o visual atual como perfil (`name`, `description`, `includeData`, `apply`); com `variation=urgente\|critico` salva como variação desse perfil |
 | `/api/profiles/{id}/delete` | Exclui (o `normal` não pode ser excluído) |
 | `POST /api/layout` | Ajuste ao vivo: `{"vars":{"global":{"--safe-bottom":"70px"},"headline":{"--bg":"#C00"}}}`; valor `null` remove o ajuste |
 | `GET /api/layout?scope=headline&--bg=%23C00` | Mesmo ajuste via GET |
@@ -333,6 +438,9 @@ Campos por elemento (tipos completos em `/api/schema`):
 
 Escopos: `global`, `tag`, `title`, `name`, `headline`, `ticker`, `clock`,
 `live`, `credit`, `countdown`.
+
+Em `/api/batch` e presets: `{"profile":"global","variation":"critico"}` ou só
+`{"variation":"urgente"}`.
 
 ### 7.4b Produções
 
@@ -355,7 +463,9 @@ Escopos: `global`, `tag`, `title`, `name`, `headline`, `ticker`, `clock`,
 | `/api/productions/{id}/clear` | Tira do ar tudo que não pertence a grupos fixos |
 
 Tipos de item (`kind`): `manchete`, `live`, `credit`, `title`, `tag`, `ticker`,
-`clock`, `logo`, `countdown`. Grupos trazem `state` (`on`/`partial`/`off`) e a
+`clock`, `logo`, `countdown`, `breaking`, `infobox`, `quote`, `social`.
+Manchetes e plantões aceitam `data.variation` (`normal`, `urgente`, `critico`)
+e manchetes também `data.profile`. Grupos trazem `state` (`on`/`partial`/`off`) e a
 produção traz `structuralElements` — campos completos em `GET /api/schema` → `production.kinds`.
 O SSE envia o evento `production` (`{"id"}`) a cada mudança.
 
@@ -390,6 +500,10 @@ o que estava no ar e perfil). Só uma exibição externa por vez (HTTP 409).
 | `POST /api/commercial/update` | sistema do VT | Troca os gráficos durante o VT |
 | `POST /api/commercial/end` | sistema do VT | Fim do VT: devolve o playout ao operador |
 | `POST /api/field/start` · `update` · `end` | equipe de campo | Mesmo mecanismo, para disparos remotos extraordinários |
+| `POST /api/field/login` | página de campo | `{"user","password"}` → `{"session","name"}`; envie a sessão no cabeçalho `X-Field-Session` |
+| `GET /api/field/me` | página de campo | Usuário, situação (`mine`, `busy`, `fieldBlocked`), perfil/variação e o que está no ar |
+| `POST /api/field/guest` · `guest-out` | página de campo | `{"name","role","duration"}` mostra / tira o GC do convidado (só com a exibição de campo no ar) |
+| `POST /api/field/logout` | página de campo | Encerra a sessão |
 | `GET /api/takeover` | todos | Estado da exibição externa |
 | `POST /api/takeover/end` | operador | Encerra qualquer exibição externa e restaura o playout |
 | `POST /api/takeover/field-block` | operador | `{"blocked":true}` recusa novos disparos do campo (HTTP 403) |
@@ -417,6 +531,17 @@ retomar meu playout" e "Bloquear novos disparos do campo". O interruptor
 **Campo** no topo libera/bloqueia a equipe de campo a qualquer momento.
 `LIMPAR TUDO` também encerra a exibição externa (sem restaurar).
 
+Parâmetros extras de `start`/`update`: `variation` (`normal`, `urgente`,
+`critico`), `tag: true` (selo com o texto da variação), `keepTicker: true`
+(usa o ticker da redação), `guest: {"name","role","duration"}`.
+
+**Acesso a `/api/field`**: sessão de login (`X-Field-Session`), `fieldToken`
+ou o token principal. Com `"fieldRequireLogin": true` (padrão) as rotas de
+campo nunca ficam abertas, mesmo sem token configurado; `false` volta ao
+comportamento antigo (abertas quando não há token). Uma exibição iniciada por
+um usuário (`takeover.owner`) só é atualizada ou encerrada por ele — ou pelo
+operador (`/api/takeover/end`).
+
 **Tokens próprios** (opcionais, `config.json`): `commercialToken` e
 `fieldToken` — se definidos, as rotas `/api/commercial/*` e `/api/field/*`
 exigem esse token (o token principal também é aceito). Assim a equipe de campo
@@ -429,8 +554,26 @@ entra no ponto de corte (metade da duração), com corte seco por baixo da
 transição. Pode ser combinado com `profile`.
 
 `/api/productions/{id}/items/{itemId}/take` e `/api/productions/{id}/next`
-aceitam `{"profile":"avozdacidade-urgente"}`: o tema muda antes de o item
-entrar. `"profile":""` dispara sem trocar, mesmo que o item tenha tema próprio.
+aceitam `{"variation":"urgente"}` e/ou `{"profile":"global"}`: o tema muda
+antes de o item entrar. `"profile":""` dispara sem trocar, mesmo que o item
+tenha tema próprio. `/api/commercial/start` e `/api/field/start` também aceitam
+`variation`.
+
+### 7.4g Rodízio, as-run e backups
+
+| Rota | Descrição |
+|------|-----------|
+| `/api/rotation/start` | `{"production":"id","items":["it-a","it-b"],"interval":12}` — sem `items`, todas as manchetes |
+| `/api/rotation/skip` · `/api/rotation/stop` | Pula para o próximo · encerra |
+| `GET /api/rotation` | Estado (`active`, `items`, `current`, `nextAt`, `paused`) |
+| `GET /api/asrun` | Dias com registro |
+| `GET /api/asrun/{AAAA-MM-DD}` | Registros do dia em JSON; `?format=csv` baixa o CSV |
+| `GET /api/backups` | Lista de backups |
+| `GET /api/backups/{arquivo}` | Baixa um backup (é um arquivo de projeto) |
+| `/api/backups/now` · `/api/backups/{arquivo}/restore` | Grava um backup agora · restaura (bloqueado durante exibição externa) |
+
+Eventos SSE novos: `rotation`. O `state` traz `rotation` e, em cada elemento,
+`since` (quando entrou no ar).
 
 ### 7.5 Token
 
@@ -443,7 +586,8 @@ Com `"token"` no `config.json` (ou `GC_TOKEN`), **comandos** exigem
 - `sync` — estado completo ao conectar;
 - `state` — estado completo após qualquer mudança (inclui saídas automáticas);
 - `command` — cada comando executado;
-- `look` — layout/perfil alterado.
+- `look` — layout/perfil/variação alterado (`profile`, `variation`);
+- `rotation` — rodízio iniciado, avançou ou parou.
 
 O playout também reporta o estado real a cada mudança e a cada 5 s; um playout
 some de `/api/status` → `playouts` após 15 s sem sinal (input fechado ou travado).
@@ -463,7 +607,8 @@ curl "http://localhost:8088/api/ticker/add?item=Chuva%20forte%20no%20litoral&pos
 curl -X POST http://localhost:8088/api/countdown/in -H "Content-Type: application/json" \
      -d '{"label":"Ao vivo em","duration":30,"autostart":true,"endAction":"hide"}'
 
-curl -X POST http://localhost:8088/api/profiles/extraordinaria/apply
+curl -X POST http://localhost:8088/api/variation/urgente
+curl -X POST "http://localhost:8088/api/profiles/avozdacidade/apply?variation=critico&stinger=1"
 curl -X POST http://localhost:8088/api/presets/plantao/run
 curl http://localhost:8088/api/status
 ```
@@ -493,17 +638,25 @@ GC.state();
 ```
 server.js          servidor HTTP + API + SSE (sem dependências)
 config.json        porta, token, grupos, perfil inicial, padrões
-profiles.json      perfis de exibição
+profiles.json      perfis de exibição (com as variações URGENTE / CRÍTICO)
 productions.json   produções (espelhos e convidados)
 presets.json       presets (sequências de comandos)
+users.json         usuários da página de campo (nome, usuário, senha)
+asrun/             relatório as-run, um CSV por dia (criado ao usar)
+backups/           backups automáticos do projeto (criado ao usar)
+stinger/           stinger d'A Voz da Cidade em vídeo para o vMix
 public/
   playout.html     página do Browser Input
   control.html     painel de controle e editor de layout
   producao.html    produção: espelho, convidados e ON AIR
+  campo.html       página de campo para celular (login + /api/field)
   img/             logos (a-voz-da-cidade.png)
   css/             theme · effects · animations · profiles · fonts · playout
+                   ui-themes (temas da interface: Produção e painel)
   js/gc-schema.js  esquema compartilhado (servidor, playout, painel, /api/schema)
   js/gc-playout.js motor dos elementos
   js/gc-production.js tipos de item, disparo e ON AIR (servidor e página)
+  js/gc-ui.js      diálogos de confirmação
+  js/gc-uitheme.js tema da interface (claro/escuro, cor de destaque)
   fonts/           Inter (padrão, licença OFL)
 ```

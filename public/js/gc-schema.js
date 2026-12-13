@@ -11,7 +11,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '2.4.0';
+  const VERSION = '2.6.0';
 
   /* ------------------------------------------------------------ Elementos */
   const ELEMENTS = ['tag', 'title', 'name', 'headline', 'ticker', 'clock', 'live', 'credit', 'countdown', 'logo', 'breaking', 'infobox', 'quote', 'social', 'stinger'];
@@ -32,6 +32,64 @@
 
   /** Transitórios: não entram em disparos de grupo, apenas saem com eles. */
   const TRANSIENT = ['name', 'stinger'];
+
+  /* ------------------------------------------------------------ Variações */
+  // Todo perfil tem três variações: NORMAL (o próprio perfil), URGENTE e
+  // CRÍTICO (fatais, policiais, tragédias). Um perfil pode definir as suas em
+  // "variations"; se não definir, valem as genéricas abaixo.
+  const VARIATIONS = ['normal', 'urgente', 'critico'];
+  const VARIATION_LABELS = { normal: 'NORMAL', urgente: 'URGENTE', critico: 'CRÍTICO' };
+  const VARIATION_ALIASES = {
+    '': '', normal: 'normal', padrao: 'normal', 'padrão': 'normal', base: 'normal', default: 'normal',
+    urgente: 'urgente', urgent: 'urgente', plantao: 'urgente', 'plantão': 'urgente', breaking: 'urgente', extraordinaria: 'urgente',
+    critico: 'critico', 'crítico': 'critico', critical: 'critico', dark: 'critico', fatal: 'critico', sobrio: 'critico', 'sóbrio': 'critico', acidente: 'critico', policial: 'critico',
+  };
+  /** Ids antigos (v2.4) que viraram variações. */
+  const LEGACY_PROFILES = {
+    extraordinaria: { profile: 'normal', variation: 'urgente' },
+    acidente: { profile: 'normal', variation: 'critico' },
+  };
+  /** Variações genéricas (perfis sem variações próprias). */
+  const DEFAULT_VARIATIONS = {
+    urgente: {
+      name: 'Urgente', description: 'Tag URGENTE pulsando, vermelho de alerta e entradas rápidas.',
+      vars: { global: { '--c-tag': '#E10600', '--c-breaking': '#C8102E', '--dur-in': '320ms', '--dur-out': '260ms' }, tag: { '--fg': '#FFFFFF' } },
+      data: {
+        tag: { text: 'URGENTE', variant: 'pulse', effectIn: 'pop', effectOut: 'fade' },
+        headline: { effectIn: 'stretch', effectOut: 'wipe' },
+        breaking: { label: 'URGENTE' },
+      },
+    },
+    critico: {
+      name: 'Crítico', description: 'Versão sóbria em tons de cinza, sem pulsos e com transições lentas.',
+      vars: { global: { '--dur-in': '650ms', '--dur-out': '500ms' }, logo: { '--logo-filter': 'grayscale(1)' } },
+      data: {
+        tag: { text: 'ATENÇÃO', variant: '', effectIn: 'fade', effectOut: 'fade' },
+        headline: { effectIn: 'fade', effectOut: 'fade' },
+        title: { effectIn: 'fade', effectOut: 'fade' },
+        name: { effectIn: 'fade', effectOut: 'fade' },
+        live: { effectIn: 'fade', effectOut: 'fade' },
+        breaking: { label: 'ATENÇÃO', effectIn: 'fade', effectOut: 'fade' },
+      },
+    },
+  };
+  /** Normaliza o nome de uma variação ('' se inválido). */
+  function toVariation(x) {
+    const k = String(x == null ? '' : x).trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(VARIATION_ALIASES, k) ? VARIATION_ALIASES[k] : '';
+  }
+  /**
+   * Separa "perfil-variação" (ex.: avozdacidade-dark → avozdacidade + critico).
+   * exists(id) diz se um perfil existe. Retorna null se não reconhecer.
+   */
+  function splitProfileId(id, exists) {
+    id = String(id || '');
+    if (exists(id)) return { profile: id, variation: '' };
+    if (LEGACY_PROFILES[id] && exists(LEGACY_PROFILES[id].profile)) return Object.assign({}, LEGACY_PROFILES[id]);
+    const m = id.match(/^(.+)-([a-zà-ú]+)$/);
+    if (m && exists(m[1]) && toVariation(m[2])) return { profile: m[1], variation: toVariation(m[2]) };
+    return null;
+  }
 
   /* -------------------------------------------------------------- Efeitos */
   const EFFECTS = [
@@ -731,6 +789,7 @@
       socialNetworks: SOCIAL_NETWORKS,
       logoAnchors: LOGO_ANCHORS,
       layout: { scopes: LAYOUT_SCOPES, vars: LAYOUT_VARS, fontSuggestions: FONT_SUGGESTIONS },
+      variations: VARIATIONS.map((id) => ({ id, label: VARIATION_LABELS[id] })),
     };
   }
 
@@ -741,5 +800,6 @@
     clone, toBool, toNum, toStyle, toVariant, normalizeData, mergeData, hasContent,
     actionsFor, resolveAction, SchemaError, countdownValue, formatDuration, parseTarget,
     formatClock, liveLabel, summaryText, describe,
+    VARIATIONS, VARIATION_LABELS, DEFAULT_VARIATIONS, LEGACY_PROFILES, toVariation, splitProfileId,
   };
 });

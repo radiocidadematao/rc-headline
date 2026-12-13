@@ -1,72 +1,74 @@
 {
   "elements": {
     "tag": {
-      "visible": true,
+      "visible": false,
       "data": {
-        "text": "AO VIVO",
+        "text": "URGENTE",
         "variant": "",
-        "effectIn": "wipe-right",
-        "effectOut": "wipe-right",
+        "effectIn": "",
+        "effectOut": "skew",
         "effectSwap": "",
         "style": {},
         "autoOut": 0
       },
-      "until": 0
+      "until": 0,
+      "since": 0
     },
     "title": {
-      "visible": true,
+      "visible": false,
       "data": {
-        "text": "Trânsito",
-        "sub": "Ao vivo",
+        "text": "Urgente",
+        "sub": "",
         "variant": "",
-        "effectIn": "wipe",
-        "effectOut": "wipe",
+        "effectIn": "",
+        "effectOut": "",
         "effectSwap": "",
         "style": {},
         "autoOut": 0
       },
-      "until": 0
+      "until": 0,
+      "since": 0
     },
     "name": {
       "visible": false,
       "data": {
-        "name": "Carla Abu Câmbio",
+        "name": "Carla Kamel",
         "role": "Apresentadora",
         "duration": 8,
         "duckTitle": true,
         "variant": "",
-        "effectIn": "wipe",
-        "effectOut": "wipe",
+        "effectIn": "",
+        "effectOut": "",
         "effectSwap": "",
         "style": {},
         "autoOut": 0
       },
-      "until": 0
+      "until": 0,
+      "since": 1797183808108
     },
     "headline": {
-      "visible": true,
+      "visible": false,
       "data": {
-        "text": "Moradores cobram semáforo no cruzamento da Rua 7 | Prefeitura promete estudo",
+        "text": "Incêndio atinge depósito no bairro Industrial | Bombeiros controlam as chamas",
         "mode": "auto",
         "variant": "",
-        "effectIn": "wipe",
-        "effectOut": "wipe",
+        "effectIn": "diagonal",
+        "effectOut": "diagonal",
         "effectSwap": "",
         "style": {},
         "autoOut": 0
       },
-      "until": 0
+      "until": 0,
+      "since": 0
     },
     "ticker": {
       "visible": true,
       "data": {
         "items": [
-          "Feira do produtor neste sábado na Praça da Matriz",
-          "Inscrições abertas para cursos gratuitos no Centro Cultural",
-          "Previsão: calor de 33 graus e chuva no fim da tarde"
+          "Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região"
         ],
         "separator": "|",
-        "speed": 120,
+        "speed": 150,
         "apply": "now",
         "variant": "",
         "effectIn": "",
@@ -75,7 +77,8 @@
         "style": {},
         "autoOut": 0
       },
-      "until": 0
+      "until": 0,
+      "since": 1797184132744
     },
     "clock": {
       "visible": true,
@@ -89,16 +92,17 @@
         "style": {},
         "autoOut": 0
       },
-      "until": 0
+      "until": 0,
+      "since": 1797184133978
     },
     "live": {
-      "visible": true,
+      "visible": false,
       "data": {
         "kind": "aovivo",
         "label": "",
-        "location": "Praça da Matriz",
-        "detail": "Repórter Ana Lima",
-        "showTime": true,
+        "location": "Jardim do Bosque",
+        "detail": "",
+        "showTime": false,
         "timezone": "America/Sao_Paulo",
         "dot": true,
         "variant": "",
@@ -108,13 +112,14 @@
         "style": {},
         "autoOut": 0
       },
-      "until": 0
+      "until": 0,
+      "since": 0
     },
     "credit": {
-      "visible": true,
+      "visible": false,
       "data": {
-        "prefix": "Imagens",
-        "text": "Cinegrafista amador",
+        "prefix": "IMAGENS",
+        "text": "",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -127,68 +132,66 @@
     "countdown": {
       "visible": false,
       "data": {
-        "label": "Voltamos em",
+        "label": "AO VIVO EM",
         "mode": "down",
-        "duration": 120,
+        "duration": 60,
         "target": "",
         "endText": "",
-        "endAction": "hide",
-        "autostart": true,
+        "endAction": "hold",
+        "autostart": false,
         "variant": "",
         "effectIn": "",
         "effectOut": "",
         "effectSwap": "",
         "style": {},
         "autoOut": 0,
-        "running": true,
-        "startedAt": 1796979999546,
+        "running": false,
+        "startedAt": 0,
         "accumulated": 0
       },
       "until": 0
     },
     "logo": {
-      "visible": false,
+      "visible": true,
       "data": {
-        "src": "",
+        "src": "img/a-voz-da-cidade.png",
         "alt": "A Voz da Cidade",
-        "anchor": "lowerthird",
-        "x": 0,
+        "anchor": "bottom-right",
+        "x": 32,
         "y": 0,
-        "scale": 1,
+        "scale": 0.7,
         "variant": "",
-        "effectIn": "pop",
-        "effectOut": "fade",
+        "effectIn": "slide-left",
+        "effectOut": "slide-left",
         "effectSwap": "",
         "style": {},
         "autoOut": 0
       },
-      "until": 0
+      "until": 0,
+      "since": 1797184132377
     },
     "breaking": {
-      "visible": true,
+      "visible": false,
       "data": {
         "label": "URGENTE",
-        "text": "Explosão atinge fábrica na zona industrial",
-        "sub": "Bombeiros isolam a área; não há informações sobre feridos",
+        "text": "Plantao Polícial",
+        "sub": "",
         "variant": "",
-        "effectIn": "stretch",
-        "effectOut": "wipe",
+        "effectIn": "",
+        "effectOut": "",
         "effectSwap": "",
         "style": {},
         "autoOut": 0
       },
-      "until": 0
+      "until": 0,
+      "since": 0
     },
     "infobox": {
-      "visible": true,
+      "visible": false,
       "data": {
-        "title": "Previsão do tempo",
-        "rows": [
-          "Hoje | 33° / 21° | chuva à tarde",
-          "Amanhã | 30° / 20° | nublado",
-          "Sábado | 28° / 19° | sol"
-        ],
-        "footer": "Fonte: Inmet",
+        "title": "",
+        "rows": [],
+        "footer": "",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -199,11 +202,11 @@
       "until": 0
     },
     "quote": {
-      "visible": true,
+      "visible": false,
       "data": {
-        "text": "Vamos reabrir a avenida ainda nesta semana, assim que a perícia terminar.",
-        "author": "João Mendes",
-        "role": "Secretário de Obras",
+        "text": "",
+        "author": "",
+        "role": "",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -214,11 +217,11 @@
       "until": 0
     },
     "social": {
-      "visible": true,
+      "visible": false,
       "data": {
-        "network": "whatsapp",
-        "handle": "(11) 99999-0000",
-        "text": "Envie sua denúncia",
+        "network": "instagram",
+        "handle": "",
+        "text": "",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -240,19 +243,42 @@
         "style": {},
         "autoOut": 0
       },
-      "until": 0
+      "until": 0,
+      "since": 1797184023627
     }
   },
   "look": {
-    "profile": "redacao",
+    "profile": "avozdacidade",
+    "variation": "normal",
     "overrides": {}
   },
   "saved": {
-    "logo": null,
-    "effects": {}
+    "logo": {
+      "anchor": "bottom-right",
+      "x": 32,
+      "y": 0,
+      "scale": 0.7
+    },
+    "effects": {
+      "tag": {
+        "effectIn": ""
+      },
+      "title": {
+        "effectIn": "",
+        "effectOut": ""
+      },
+      "name": {
+        "effectIn": "",
+        "effectOut": ""
+      },
+      "logo": {
+        "effectIn": "slide-left",
+        "effectOut": "slide-left"
+      }
+    }
   },
   "takeover": null,
   "suspended": null,
   "fieldBlocked": false,
-  "updatedAt": 1796980429418
+  "updatedAt": 1797184133979
 }

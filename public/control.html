@@ -2,16 +2,19 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <title>RC Headline — Painel de Controle</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/ui-themes.css">
+<script src="js/gc-uitheme.js"></script>
 <style>
-  :root { --bg:#101216; --panel:#181b21; --panel2:#1f232b; --line:#2a2f39; --fg:#e8e9ec; --mut:#8b909c; --acc:#ff00de; --ok:#2ecc71; --in:#1d8a4b; --out:#8f1f2a; --warn:#e0a400; }
+  :root, html[data-ui] { --panel:var(--p1); --panel2:var(--p2); --acc:var(--sel); --in:var(--take); --outc:var(--out); --warnc:#e0a400; }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; display:flex; flex-direction:column; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.4 var(--font); display:flex; flex-direction:column; }
   header { display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
   header h1 { font-size:15px; margin:0; letter-spacing:.02em; white-space:nowrap; }
-  .dot { width:9px; height:9px; border-radius:50%; background:#c33; display:inline-block; margin-right:5px; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--air); display:inline-block; margin-right:5px; }
   .dot.on { background:var(--ok); }
   .sp { flex:1; }
   nav { display:flex; gap:2px; padding:0 16px; border-bottom:1px solid var(--line); }
@@ -24,11 +27,11 @@
   .tab.on { display:flex; }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
   .card h2 { font-size:12px; margin:0 0 8px; display:flex; align-items:center; gap:8px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); }
-  .badge { margin-left:auto; font-size:11px; padding:2px 8px; border-radius:10px; background:#2a2f39; color:var(--mut); text-transform:none; letter-spacing:0; }
+  .badge { margin-left:auto; font-size:11px; padding:2px 8px; border-radius:10px; background:var(--p3); color:var(--mut); text-transform:none; letter-spacing:0; }
   .badge.on { background:var(--in); color:#fff; }
-  .badge.anim { background:var(--warn); color:#111; }
+  .badge.anim { background:var(--warnc); color:#111; }
   label.f { display:block; font-size:11px; color:var(--mut); margin:6px 0 2px; }
-  input, textarea, select { width:100%; background:#0c0e11; color:var(--fg); border:1px solid var(--line); border-radius:5px; padding:6px 8px; font:inherit; }
+  input, textarea, select { width:100%; background:var(--input); color:var(--fg); border:1px solid var(--line2); border-radius:5px; padding:6px 8px; font:inherit; }
   input[type=checkbox] { width:auto; }
   input[type=color] { width:38px; height:30px; padding:2px; flex:none; }
   input[type=range] { padding:0; }
@@ -37,24 +40,24 @@
   .row > * { flex:1; min-width:0; }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 8px; }
   .btns { display:flex; gap:5px; margin-top:8px; flex-wrap:wrap; }
-  button { background:#2a2f39; color:var(--fg); border:1px solid #363c48; border-radius:5px; padding:6px 11px; font:600 12px system-ui, sans-serif; cursor:pointer; white-space:nowrap; }
-  button:hover { background:#343a47; }
-  button.in { background:var(--in); border-color:#27a85d; }
-  button.out { background:var(--out); border-color:#a82734; }
-  button.acc { background:#7a0a6b; border-color:#a0168f; }
+  button { background:var(--p3); color:var(--fg); border:1px solid var(--line2); border-radius:5px; padding:6px 11px; font:600 12px system-ui, sans-serif; cursor:pointer; white-space:nowrap; }
+  button:hover { background:var(--hov); }
+  button.in { background:var(--in); border-color:var(--take-l); color:#fff; }
+  button.out { background:var(--outc); border-color:var(--out-l); color:#fff; }
+  button.acc { background:var(--sel); border-color:var(--sel); color:var(--on-sel); }
   button.sm { padding:3px 7px; font-size:11px; }
   .chk { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--mut); }
   details > summary { cursor:pointer; color:var(--mut); font-size:11px; margin-top:8px; }
   .preview { position:relative; width:100%; aspect-ratio:16/9; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:#000; flex:none; }
   .preview iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
-  pre { margin:0; font:11.5px/1.45 ui-monospace, Consolas, monospace; color:#b9bdc7; white-space:pre-wrap; word-break:break-all; max-height:320px; overflow:auto; }
+  pre { margin:0; font:11.5px/1.45 ui-monospace, Consolas, monospace; color:var(--code); white-space:pre-wrap; word-break:break-all; max-height:320px; overflow:auto; }
   .hint { font-size:11px; color:var(--mut); }
   .scopes { display:flex; flex-wrap:wrap; gap:4px; }
-  .scopes button.on { background:#7a0a6b; border-color:#a0168f; }
-  .var { display:grid; grid-template-columns: 170px 1fr 22px; gap:6px; align-items:center; padding:3px 0; border-bottom:1px dashed #23272f; }
+  .scopes button.on { background:var(--sel); border-color:var(--sel); color:var(--on-sel); }
+  .var { display:grid; grid-template-columns: 170px 1fr 22px; gap:6px; align-items:center; padding:3px 0; border-bottom:1px dashed var(--line); }
   .var .name { font-size:12px; }
   .var .name small { display:block; color:var(--mut); font:10px ui-monospace, monospace; }
-  .var.over .name { color:#ff7ae9; }
+  .var.over .name { color:var(--over); }
   .var .ctl { display:flex; gap:6px; align-items:center; }
   .var .ctl input[type=number] { width:80px; flex:none; }
   .var .ctl .unit { color:var(--mut); font-size:11px; width:28px; }
@@ -66,9 +69,23 @@
   table { width:100%; border-collapse:collapse; font-size:11.5px; }
   td, th { text-align:left; padding:3px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
   th { color:var(--mut); font-weight:600; }
-  .toast { position:fixed; right:16px; bottom:16px; background:#2a2f39; border:1px solid #444; padding:8px 12px; border-radius:6px; opacity:0; transition:opacity .2s; pointer-events:none; max-width:420px; }
+  .toast { position:fixed; right:16px; bottom:16px; background:var(--toast); border:1px solid var(--toast-l); padding:8px 12px; border-radius:6px; opacity:0; transition:opacity .2s; pointer-events:none; max-width:420px; }
   .toast.show { opacity:1; }
-  .toast.err { border-color:#c33; }
+  .toast.err { border-color:var(--air); }
+  header { background:var(--p1); }
+  nav { background:var(--p1); }
+  .vbtns { display:flex; gap:2px; }
+  .vbtns button { font-weight:800; letter-spacing:.08em; min-width:76px; }
+  .vbtns button.cur.v-normal { background:var(--sel); border-color:var(--sel); color:var(--on-sel); }
+  .vbtns button.cur.v-urgente { background:#d10f25; border-color:#ff3a4f; color:#fff; }
+  .vbtns button.cur.v-critico { background:#4a515c; border-color:#9aa3b0; color:#fff; }
+  .vrow { display:flex; gap:6px; align-items:center; margin-top:6px; flex-wrap:wrap; }
+  .list .it .t span.vchip { font:800 10px var(--font); letter-spacing:.08em; padding:3px 7px; border-radius:3px; border:1px solid var(--line2); background:var(--p2); color:var(--mut); cursor:pointer; }
+  .list .it .t span.vchip.cur { background:var(--sel); border-color:var(--sel); color:var(--on-sel); }
+  .list .it .t span.vchip.u.cur { background:#d10f25; border-color:#d10f25; color:#fff; }
+  .list .it .t span.vchip.c.cur { background:#4a515c; border-color:#4a515c; color:#fff; }
+  .list .it .t span.vchip small { font-weight:600; letter-spacing:0; opacity:.8; }
+  .list .it .t span.vchip.def small::after { content:" (genérica)"; }
   @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .left { border-right:0; } }
 </style>
 </head>
@@ -77,13 +94,15 @@
   <h1>RC HEADLINE · Controle</h1>
   <span><span id="dot" class="dot"></span><span id="conn">desconectado</span></span>
   <span class="hint" id="playouts">playouts: —</span>
-  <a href="producao.html" style="color:#ff7ae9;font-weight:600;text-decoration:none">Abrir Produção ↗</a>
+  <a href="producao.html" style="color:var(--sel);font-weight:600;text-decoration:none">Abrir Produção ↗</a>
   <span class="sp"></span>
   <button id="projSave" title="Baixa um arquivo com todo o projeto">⬇ Salvar projeto</button>
   <button id="projLoad" title="Carrega um projeto salvo">⬆ Abrir projeto</button>
   <input type="file" id="projFile" accept=".json,application/json" hidden>
   <span id="toBadge" style="display:none;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:4px;background:#6d28d9;color:#fff"></span>
-  <select id="profileSel" title="Perfil de exibição" style="width:auto"></select>
+  <select id="profileSel" title="Perfil de exibição (a variação é mantida)" style="width:auto"></select>
+  <div class="vbtns" id="vBtns"></div>
+  <select id="uiTheme" title="Tema da interface (não afeta o playout)" style="width:auto"></select>
   <label class="chk"><input type="checkbox" id="cut"> Corte seco</label>
   <button class="in" data-run='{"group":"all","action":"in"}'>TUDO IN</button>
   <button class="out" data-run='{"group":"all","action":"out"}'>TUDO OUT</button>
@@ -134,6 +153,16 @@
         <label class="chk" style="margin-top:6px"><input type="checkbox" id="npData" checked> Incluir efeitos e variantes atuais dos elementos</label>
         <div class="btns"><button class="acc" id="npSave">Salvar perfil</button></div>
       </div>
+      <div class="card">
+        <h2>Salvar o visual atual como variação</h2>
+        <p class="hint" style="margin-top:0">Ajuste cores e efeitos na aba Layout e grave o resultado como a variação URGENTE ou CRÍTICO de um perfil. Os ajustes ao vivo são incorporados e zerados.</p>
+        <div class="grid2">
+          <div><label class="f">Perfil</label><select id="nvProfile"></select></div>
+          <div><label class="f">Variação</label><select id="nvVar"><option value="urgente">URGENTE</option><option value="critico">CRÍTICO</option></select></div>
+        </div>
+        <label class="f">Nome da variação (ex.: Plantão, Luto, Breaking)</label><input id="nvName">
+        <div class="btns"><button class="acc" id="nvSave">Salvar variação</button><button class="out" id="nvDel" title="Volta à variação genérica">Remover variação própria</button></div>
+      </div>
       <div class="card"><h2>Presets</h2><div class="list" id="presetList"></div></div>
       <div class="card">
         <h2>Editar / criar preset</h2>
@@ -144,7 +173,7 @@
         <label class="f">Descrição</label><input id="prDesc">
         <label class="f">Comandos (JSON)</label>
         <textarea id="prCmds" rows="8" spellcheck="false">[
-  { "profile": "extraordinaria" },
+  { "variation": "urgente" },
   { "element": "tag", "action": "in" },
   { "group": "lowerthird", "action": "in", "delay": 250 }
 ]</textarea>
@@ -172,7 +201,10 @@
           <button class="sm" data-ex='["POST","/api/ticker/add","{\"item\":\"Nova notícia no ticker\"}"]'>ticker add</button>
           <button class="sm" data-ex='["POST","/api/countdown/start","{\"duration\":30}"]'>countdown start</button>
           <button class="sm" data-ex='["POST","/api/layout","{\"vars\":{\"global\":{\"--safe-bottom\":\"70px\"}}}"]'>layout</button>
-          <button class="sm" data-ex='["POST","/api/profiles/acidente/apply",""]'>perfil</button>
+          <button class="sm" data-ex='["POST","/api/profiles/avozdacidade/apply","{\"variation\":\"urgente\"}"]'>perfil</button>
+          <button class="sm" data-ex='["POST","/api/variation/critico",""]'>variação</button>
+          <button class="sm" data-ex='["GET","/api/asrun",""]'>as-run</button>
+          <button class="sm" data-ex='["GET","/api/rotation",""]'>rodízio</button>
         </div>
       </div>
       <div class="card"><h2>Resposta</h2><pre id="tRes">—</pre></div>
@@ -498,9 +530,17 @@
       const sel = $('#profileSel'); sel.innerHTML = '';
       pr.profiles.forEach((p) => sel.append(h('option', { value: p.id }, 'Perfil: ' + p.name)));
       sel.value = pr.active;
+      activeVariation = pr.variation || 'normal'; profList = pr.profiles; renderVBtns();
+      const nv = $('#nvProfile'); const nvCur = nv.value || pr.active; nv.innerHTML = '';
+      pr.profiles.forEach((p) => nv.append(h('option', { value: p.id }, p.name))); nv.value = nvCur;
       const list = $('#profileList'); list.innerHTML = '';
-      pr.profiles.forEach((p) => list.append(h('div', { class: 'it' },
-        h('div', { class: 't' }, h('b', {}, p.name, p.active ? h('span', { class: 'tag-on' }, 'ATIVO') : null), h('span', {}, `${p.id} — ${p.description || ''}`)),
+      pr.profiles.forEach((p) => list.append(h('div', { class: 'it', style: 'flex-wrap:wrap' },
+        h('div', { class: 't' }, h('b', {}, p.name, p.active ? h('span', { class: 'tag-on' }, 'ATIVO · ' + VL[activeVariation]) : null), h('span', {}, `${p.id} — ${p.description || ''}`),
+          h('div', { class: 'vrow' }, ['normal', 'urgente', 'critico'].map((v) => h('span', {
+            class: 'vchip ' + ({ normal: 'n', urgente: 'u', critico: 'c' })[v] + (p.active && v === activeVariation ? ' cur' : '') + (p.variations[v].custom ? '' : ' def'),
+            title: 'Aplicar ' + p.name + ' · ' + VL[v],
+            onclick: () => api('POST', `/api/profiles/${p.id}/apply`, { variation: v }).then(loadLists),
+          }, VL[v], ' ', h('small', {}, p.variations[v].name))))),
         h('button', { class: 'in sm', title: 'Aplica mantendo os ajustes ao vivo', onclick: () => api('POST', `/api/profiles/${p.id}/apply`, {}).then(loadLists) }, 'Aplicar'),
         h('button', { class: 'sm', title: 'Aplica descartando os ajustes ao vivo da aba Layout', onclick: () => api('POST', `/api/profiles/${p.id}/apply`, { keepOverrides: false }).then(loadLists) }, 'Aplicar limpo'),
         h('button', { class: 'sm', onclick: async () => { const r = await api('GET', `/api/profiles/${p.id}`, null, true); $('#res').textContent = JSON.stringify(r.profile, null, 2); } }, 'JSON'),
@@ -524,6 +564,36 @@
     }
   }
   $('#profileSel').addEventListener('change', (e) => api('POST', `/api/profiles/${e.target.value}/apply`, {}).then(loadLists));
+  /* Variações NORMAL / URGENTE / CRÍTICO do perfil ativo */
+  const VL = { normal: 'NORMAL', urgente: 'URGENTE', critico: 'CRÍTICO' };
+  let activeVariation = 'normal', profList = [];
+  function renderVBtns() {
+    const box = $('#vBtns'); box.innerHTML = '';
+    const p = profList.find((x) => x.active) || {};
+    ['normal', 'urgente', 'critico'].forEach((v) => box.append(h('button', {
+      class: `v-${v}` + (v === activeVariation ? ' cur' : ''),
+      title: `${VL[v]}${p.variations && v !== 'normal' ? ' — ' + p.variations[v].name : ''} (Shift+clique: com stinger)`,
+      onclick: (e) => api('POST', `/api/variation/${v}`, e.shiftKey ? { stinger: true } : {}).then(loadLists),
+    }, VL[v])));
+  }
+  $('#nvSave').addEventListener('click', async () => {
+    const id = $('#nvProfile').value, v = $('#nvVar').value;
+    if (!(await GCUI.confirm({ title: `Salvar como ${VL[v]} de "${$('#nvProfile').selectedOptions[0].text}"?`, message: 'O visual atual (perfil + ajustes ao vivo) vira a variação. Os ajustes ao vivo são zerados e a variação é aplicada.', tone: 'warn', confirmText: 'Salvar' }))) return;
+    const r = await api('POST', `/api/profiles/${id}/capture`, { variation: v, name: $('#nvName').value });
+    if (r && r.ok) { toast('Variação salva'); loadLists(); }
+  });
+  $('#nvDel').addEventListener('click', async () => {
+    const id = $('#nvProfile').value, v = $('#nvVar').value;
+    if (!(await GCUI.confirm({ title: `Remover a variação ${VL[v]} própria?`, message: 'O perfil passa a usar a variação genérica.', tone: 'danger', confirmText: 'Remover' }))) return;
+    const r = await api('POST', `/api/profiles/${id}/variations/${v}/delete`, {});
+    if (r && r.ok) { toast('Variação removida'); loadLists(); }
+  });
+  /* Tema da interface */
+  const uiSel = $('#uiTheme');
+  GCTheme.THEMES.forEach((t) => uiSel.append(h('option', { value: t.id }, 'Interface: ' + t.label)));
+  uiSel.value = GCTheme.get().theme;
+  uiSel.addEventListener('change', () => GCTheme.set({ theme: uiSel.value }));
+  GCTheme.onChange((p) => { uiSel.value = p.theme; });
   $('#npSave').addEventListener('click', async () => {
     const id = $('#npId').value.trim();
     if (!id) return toast('Informe o ID', true);
@@ -615,8 +685,9 @@
       state = JSON.parse(e.data);
       const prevProfile = look && look.profile;
       look = state.look;
-      $('#profileName').textContent = 'Perfil: ' + look.profileName + (Object.keys(look.overrides || {}).length ? ' + ajustes' : '');
+      $('#profileName').textContent = 'Perfil: ' + look.profileName + ' · ' + (look.variationLabel || 'NORMAL') + (Object.keys(look.overrides || {}).length ? ' + ajustes' : '');
       if ($('#profileSel').value !== look.profile) $('#profileSel').value = look.profile;
+      if ((look.variation || 'normal') !== activeVariation) { activeVariation = look.variation || 'normal'; profList.forEach((x) => { x.active = x.id === look.profile; }); renderVBtns(); }
       if (force) renderGroups();
       fillForms(force);
       renderBadges(null);

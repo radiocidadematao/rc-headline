@@ -555,7 +555,7 @@
     render() {
       const logo = GC.elements.logo;
       const src = this.data.src || (logo && logo.data.src) || '';
-      if (src) { if (this.img.getAttribute('src') !== src) this.img.setAttribute('src', src); this.logoBox.hidden = false; this.el.style.setProperty('--st-mask', `url("${src}")`); }
+      if (src) { if (this.img.getAttribute('src') !== src) this.img.setAttribute('src', src); this.logoBox.hidden = false; this.el.style.setProperty('--st-mask', `url("${new URL(src, document.baseURI).href}")`); }
       else { this.logoBox.hidden = true; }
       this.el.style.setProperty('--st-dur', (Number(this.data.duration) || 1600) + 'ms');
     }
@@ -610,7 +610,7 @@
     stagger: 150,
     connected: false,
     clockOffset: 0,
-    look: { profile: 'normal', vars: {} },
+    look: { profile: 'normal', variation: 'normal', vars: {} },
 
     /**
      * Executa um comando: { element|group|elements, action, data, cut, delay, stagger }
@@ -677,8 +677,10 @@
     async applyLook(look) {
       await ready;
       if (!look) return;
-      this.look = { profile: look.profile || 'normal', vars: look.vars || {} };
+      this.look = { profile: look.profile || 'normal', variation: look.variation || 'normal', variationSource: look.variationSource || 'base', vars: look.vars || {} };
       root.dataset.profile = this.look.profile;
+      root.dataset.variation = this.look.variation;          // normal | urgente | critico
+      root.dataset.variationSrc = this.look.variationSource;  // base | profile | default
       appliedRootVars.splice(0).forEach((k) => root.style.removeProperty(k));
       for (const [k, v] of Object.entries(this.look.vars.global || {})) { root.style.setProperty(k, v); appliedRootVars.push(k); }
       Object.values(this.elements).forEach((el) => el.applyStyles());
@@ -756,7 +758,7 @@
     const states = {};
     for (const [id, el] of Object.entries(GC.elements)) states[id] = el.state;
     const hl = GC.elements.headline.layout || {};
-    const body = { id: playoutId, states, details: { headline: { lines: hl.lines, split: hl.split, scale: hl.scale, overflow: !!hl.overflow }, profile: GC.look.profile } };
+    const body = { id: playoutId, states, details: { headline: { lines: hl.lines, split: hl.split, scale: hl.scale, overflow: !!hl.overflow }, profile: GC.look.profile, variation: GC.look.variation } };
     fetch(serverBase + '/api/playout/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
   }
   function reportSoon() { clearTimeout(reportTimer); reportTimer = setTimeout(report, 120); }

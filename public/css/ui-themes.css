@@ -1,0 +1,141 @@
+/* ==========================================================================
+   RC HEADLINE — TEMAS DA INTERFACE (Produção e Painel de controle)
+   Não afeta o playout. Escolha em ☰ → Aparência (fica salvo no navegador).
+
+     html[data-ui="estudio"]   Escuro azulado (padrão)
+     html[data-ui="grafite"]   Cinza neutro de software de edição/cor
+     html[data-ui="console"]   Painel de mesa de corte: preto, botões altos
+     html[data-ui="noite"]     Preto profundo e brilho baixo (switcher escuro)
+     html[data-ui="claro"]     Claro, alto contraste
+     html[data-ui="cinza"]     Cinza claro de software utilitário
+
+   Destaque (seleção, botões ativos): html[data-accent="ambar|laranja|
+   azul|ciano|verde|magenta"]. Tally fixo: verde = preview, vermelho = no ar.
+   ========================================================================== */
+
+:root, html[data-ui="estudio"] {
+  color-scheme: dark;
+  --bg:#0c0d10; --p1:#14161b; --p2:#1a1d23; --p3:#22262e; --hov:#2b3039;
+  --line:#272b33; --line2:#323743; --sep:#1c1f25;
+  --fg:#e6e8ec; --mut:#868c99; --dim:#5b616d; --strong:#ffffff;
+  --input:#0a0b0e; --row2:#121418; --rowh:#1b1e25; --rowsel:#24221a; --rowair:#1f0d10; --rowairsel:#2a1214;
+  --air:#e3122b; --air2:#ff3348; --ok:#22c55e; --cue:#3b82f6; --pv:#16a34a; --part:#d97706;
+  --pv-lbl:#4ade80; --pgm-lbl:#ff5a68;
+  --take:#0f5132; --take-l:#1d7a4d; --take-h:#13663f;
+  --out:#5a1219; --out-l:#8a1f2a; --out-h:#6e1720;
+  --danger:#7a0d18; --danger-l:#b0182a; --warn:#4a3300; --warn-l:#7a5600;
+  --chip-air:#3a0a10; --lt-off:#3a3f4a; --fixo:#2c3542; --fixo-fg:#b8c4d6;
+  --kbd:#252932; --kbd-l:#343a46; --kbd-fg:#cfd3db;
+  --filter:#111317; --fk:#1b1f26; --fk-on:#3a2f0f; --fk-on-fg:#ffd877; --over:#ffd877;
+  --menu:#1c2027; --menu-l:#363c48; --menu-h:#2a303a;
+  --toast:#22262e; --toast-l:#3a404c; --shadow:rgba(0,0,0,.5); --stage:#06070a; --backdrop:rgba(0,0,0,.6);
+  --code:#b9bdc7; --radius:3px; --btn-pad:5px 9px; --font:"Segoe UI", system-ui, -apple-system, sans-serif;
+  --card1:#1d2128; --card2:#171a20; --card-l:#323844; --card-foot:rgba(0,0,0,.18);
+}
+
+/* Grafite — cinza neutro, sem azul, como softwares de edição/correção de cor */
+html[data-ui="grafite"] {
+  color-scheme: dark;
+  --bg:#191919; --p1:#222222; --p2:#282828; --p3:#323232; --hov:#3b3b3b;
+  --line:#141414; --line2:#3a3a3a; --sep:#1d1d1d;
+  --fg:#d9d9d9; --mut:#8f8f8f; --dim:#666666; --strong:#f2f2f2;
+  --input:#161616; --row2:#1f1f1f; --rowh:#2a2a2a; --rowsel:#33302a; --rowair:#2a1517; --rowairsel:#36191c;
+  --chip-air:#3b1418; --lt-off:#474747; --fixo:#383838; --fixo-fg:#c4c4c4;
+  --kbd:#2d2d2d; --kbd-l:#454545; --kbd-fg:#d0d0d0;
+  --filter:#1d1d1d; --fk:#2a2a2a; --fk-on:#3b3220;
+  --menu:#2a2a2a; --menu-l:#444444; --menu-h:#383838;
+  --toast:#2d2d2d; --toast-l:#4a4a4a; --stage:#0d0d0d;
+  --card1:#2b2b2b; --card2:#242424; --card-l:#404040;
+  --radius:4px;
+}
+
+/* Console — preto de painel de mesa de corte, botões mais altos e destacados */
+html[data-ui="console"] {
+  color-scheme: dark;
+  --bg:#0a0a0b; --p1:#151517; --p2:#1b1b1e; --p3:#2a2a2e; --hov:#36363b;
+  --line:#000000; --line2:#3a3a40; --sep:#202024;
+  --fg:#ececec; --mut:#9a9aa2; --dim:#6a6a72; --strong:#ffffff;
+  --input:#050506; --row2:#121214; --rowh:#1f1f23; --rowsel:#2b2618; --rowair:#2c0c10; --rowairsel:#3a1015;
+  --take:#127a3a; --take-l:#1fa552; --take-h:#169046;
+  --out:#8c1220; --out-l:#c01d2f; --out-h:#a3172a;
+  --chip-air:#4a0a12; --lt-off:#45454c; --fixo:#2e2e34; --fixo-fg:#c8c8d0;
+  --kbd:#222226; --kbd-l:#3e3e45; --kbd-fg:#d8d8de;
+  --filter:#101012; --fk:#1d1d21; --fk-on:#3a2f0f;
+  --menu:#1d1d21; --menu-l:#3e3e45; --menu-h:#2c2c31;
+  --toast:#1d1d21; --toast-l:#45454c; --stage:#000000;
+  --card1:#202024; --card2:#18181b; --card-l:#3a3a40;
+  --radius:5px; --btn-pad:6px 11px;
+}
+html[data-ui="console"] button { box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 1px 0 rgba(0,0,0,.6); }
+
+/* Noite — brilho mínimo para sala escura (não ofusca o operador) */
+html[data-ui="noite"] {
+  color-scheme: dark;
+  --bg:#000000; --p1:#08090a; --p2:#0c0d0f; --p3:#15171a; --hov:#1d2024;
+  --line:#16181b; --line2:#202328; --sep:#0f1012;
+  --fg:#b4b8bf; --mut:#6c717a; --dim:#454950; --strong:#d4d7dc;
+  --input:#000000; --row2:#060708; --rowh:#101215; --rowsel:#17150e; --rowair:#160709; --rowairsel:#1e090c;
+  --air:#b80f22; --air2:#e0283c; --pv:#13823c; --pv-lbl:#3fb56a; --pgm-lbl:#e0505c;
+  --take:#0b3a24; --take-l:#145c38; --take-h:#0e4a2e;
+  --out:#3e0c11; --out-l:#61151d; --out-h:#4c0f15;
+  --chip-air:#260609; --lt-off:#2a2d33; --fixo:#1a1d22; --fixo-fg:#8a929e;
+  --kbd:#121417; --kbd-l:#22252a; --kbd-fg:#9aa0a8;
+  --filter:#050506; --fk:#0f1114; --fk-on:#221b08; --fk-on-fg:#d6b24e; --over:#d6b24e;
+  --menu:#0d0f11; --menu-l:#24272c; --menu-h:#181b1f;
+  --toast:#0f1114; --toast-l:#24272c; --stage:#000000;
+  --card1:#0e1012; --card2:#0a0b0d; --card-l:#22252a;
+}
+
+/* Claro — branco e cinza, alto contraste (estúdios iluminados) */
+html[data-ui="claro"] {
+  color-scheme: light;
+  --bg:#e4e6ea; --p1:#f6f7f9; --p2:#eceef1; --p3:#ffffff; --hov:#e6e9ee;
+  --line:#d3d7de; --line2:#c3c8d1; --sep:#e4e7ec;
+  --fg:#1b1f26; --mut:#5c6370; --dim:#8a919d; --strong:#0b0d10;
+  --input:#ffffff; --row2:#f1f2f5; --rowh:#e8ebf0; --rowsel:#fff3d1; --rowair:#fde3e6; --rowairsel:#fbd3d8;
+  --air:#d70f26; --air2:#e3122b; --pv:#15803d; --pv-lbl:#15803d; --pgm-lbl:#d70f26; --part:#c26a00;
+  --take:#1b8a4b; --take-l:#157a40; --take-h:#1f9a54;
+  --out:#c8263a; --out-l:#ad1d30; --out-h:#d62d42;
+  --danger:#c8102e; --danger-l:#a50d26; --warn:#e8a200; --warn-l:#c98c00;
+  --chip-air:#fde3e6; --lt-off:#c3c8d1; --fixo:#e2e6ec; --fixo-fg:#3b4350;
+  --kbd:#ffffff; --kbd-l:#c3c8d1; --kbd-fg:#2b313b;
+  --filter:#eef0f3; --fk:#ffffff; --fk-on:#fff0c2; --fk-on-fg:#7a5600; --over:#9a6a00;
+  --menu:#ffffff; --menu-l:#c9ced6; --menu-h:#eef1f5;
+  --toast:#ffffff; --toast-l:#c3c8d1; --shadow:rgba(20,30,50,.18); --stage:#d6d9de; --backdrop:rgba(30,35,45,.35);
+  --code:#2b313b; --card1:#ffffff; --card2:#f4f5f7; --card-l:#cfd4dc; --card-foot:rgba(0,0,0,.03);
+}
+
+/* Cinza — cinza médio-claro de software utilitário de vídeo */
+html[data-ui="cinza"] {
+  color-scheme: light;
+  --bg:#b9bbbe; --p1:#d3d4d6; --p2:#c8c9cc; --p3:#e6e7e8; --hov:#f0f0f1;
+  --line:#a7a9ad; --line2:#9c9ea3; --sep:#c0c1c4;
+  --fg:#18191b; --mut:#45474b; --dim:#6b6d72; --strong:#000000;
+  --input:#f4f4f5; --row2:#cbccce; --rowh:#dcdddf; --rowsel:#eadfba; --rowair:#e9c2c6; --rowairsel:#e2b0b6;
+  --air:#c4101f; --air2:#d81428; --pv:#13703a; --pv-lbl:#0f6332; --pgm-lbl:#b30e1d; --part:#a85a00;
+  --take:#1d7d45; --take-l:#16683a; --take-h:#228c4f;
+  --out:#b8202f; --out-l:#9a1826; --out-h:#c82838;
+  --danger:#b80f24; --danger-l:#950c1d; --warn:#d99600; --warn-l:#b47c00;
+  --chip-air:#e9c2c6; --lt-off:#9c9ea3; --fixo:#bfc0c3; --fixo-fg:#2b2d31;
+  --kbd:#eeeeef; --kbd-l:#9c9ea3; --kbd-fg:#222326;
+  --filter:#c3c4c7; --fk:#e3e4e5; --fk-on:#efe2b4; --fk-on-fg:#5f4300; --over:#7a5300;
+  --menu:#e3e4e5; --menu-l:#9c9ea3; --menu-h:#d0d1d3;
+  --toast:#e8e9ea; --toast-l:#9c9ea3; --shadow:rgba(0,0,0,.22); --stage:#a9abaf; --backdrop:rgba(20,20,22,.35);
+  --code:#222326; --card1:#e3e4e5; --card2:#d6d7d9; --card-l:#9c9ea3; --card-foot:rgba(0,0,0,.05);
+  --radius:2px;
+}
+html[data-ui="cinza"] button { box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
+
+/* --------------------------------------------------------------- Destaque */
+:root, html[data-accent="ambar"] { --sel:#f2a900; --on-sel:#111111; }
+html[data-accent="laranja"] { --sel:#f0782a; --on-sel:#111111; }
+html[data-accent="azul"]    { --sel:#3d8bfd; --on-sel:#ffffff; }
+html[data-accent="ciano"]   { --sel:#13b8c8; --on-sel:#0b1416; }
+html[data-accent="verde"]   { --sel:#5cc96b; --on-sel:#0b160d; }
+html[data-accent="magenta"] { --sel:#e040c8; --on-sel:#ffffff; }
+html[data-ui="claro"][data-accent="ambar"], html[data-ui="claro"]:not([data-accent]),
+html[data-ui="cinza"][data-accent="ambar"], html[data-ui="cinza"]:not([data-accent]) { --sel:#d48f00; --on-sel:#111111; }
+
+/* Botões de ação têm texto branco em qualquer tema */
+button.take, button.out, button.danger, .acts .tmenu { color:#ffffff !important; }
+html[data-ui="claro"] button.warn, html[data-ui="cinza"] button.warn { color:#1a1300; }

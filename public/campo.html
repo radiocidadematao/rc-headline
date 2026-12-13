@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0d10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RC Campo">
+<title>RC Headline — Campo</title>
+<link rel="stylesheet" href="css/ui-themes.css">
+<script src="js/gc-uitheme.js"></script>
+<style>
+  /* ==========================================================================
+     RC HEADLINE — CAMPO (celular)
+     Página do repórter/operador de campo: login, manchete NORMAL / URGENTE /
+     CRÍTICO com título, convidados, DISPARAR e FINALIZAR. Usa /api/field/*.
+     ========================================================================== */
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--fg); font:15px/1.4 var(--font); -webkit-text-size-adjust:100%; overscroll-behavior-y:contain; }
+  button { font:inherit; color:inherit; cursor:pointer; border:1px solid var(--line2); background:var(--p3); border-radius:10px; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  button:active { transform:scale(.98); }
+  button:disabled { opacity:.35; pointer-events:none; }
+  input, textarea { width:100%; font:inherit; font-size:16px; /* evita zoom no iOS */ color:var(--fg); background:var(--input); border:1px solid var(--line2); border-radius:10px; padding:12px 13px; outline:none; }
+  input:focus, textarea:focus { border-color:var(--sel); box-shadow:0 0 0 3px color-mix(in srgb, var(--sel) 25%, transparent); }
+  textarea { resize:none; min-height:88px; line-height:1.35; }
+  label.f { display:flex; justify-content:space-between; align-items:baseline; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--mut); margin:14px 2px 6px; }
+  label.f small { font-weight:600; letter-spacing:0; text-transform:none; color:var(--dim); }
+  label.f small.over { color:var(--air2); }
+  .hint { font-size:12.5px; color:var(--dim); margin:6px 2px 0; }
+  [hidden] { display:none !important; }
+  .wrap { width:100%; max-width:640px; margin:0 auto; }
+
+  /* ------------------------------------------------------------- Login */
+  #login { min-height:100%; display:flex; align-items:center; justify-content:center; padding:24px 20px calc(24px + env(safe-area-inset-bottom)); }
+  .loginbox { width:100%; max-width:380px; }
+  .logo { font:900 26px var(--font); letter-spacing:.14em; color:var(--strong); text-align:center; }
+  .logo b { color:var(--air); }
+  .logo small { display:block; font-size:12px; letter-spacing:.3em; color:var(--mut); font-weight:700; margin-top:4px; }
+  .loginbox form { margin-top:28px; background:var(--p1); border:1px solid var(--line); border-radius:16px; padding:6px 18px 20px; }
+  .loginbox .err { min-height:20px; color:var(--air2); font-size:13.5px; margin-top:12px; text-align:center; }
+  .primary { width:100%; height:54px; margin-top:16px; background:var(--sel); border-color:var(--sel); color:var(--on-sel); font-weight:800; letter-spacing:.08em; font-size:16px; }
+  .pw { position:relative; }
+  .pw button { position:absolute; right:6px; top:50%; transform:translateY(-50%); height:38px; padding:0 10px; background:transparent; border:0; color:var(--mut); font-size:13px; }
+
+  /* --------------------------------------------------------------- App */
+  #app { min-height:100%; padding-bottom:calc(112px + env(safe-area-inset-bottom)); }
+  .top { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:8px; padding:calc(8px + env(safe-area-inset-top)) 14px 8px; background:color-mix(in srgb, var(--p1) 92%, transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  .top .brand { font:900 15px var(--font); letter-spacing:.12em; color:var(--strong); white-space:nowrap; }
+  .top .brand b { color:var(--air); }
+  .top .who { flex:1; min-width:0; text-align:right; font-size:13px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .top .who b { color:var(--fg); }
+  .top button { height:36px; min-width:36px; padding:0 10px; font-size:13px; background:transparent; }
+
+  /* status */
+  .status { margin:12px 14px 0; border-radius:14px; padding:14px 16px; display:flex; align-items:center; gap:12px; background:var(--p1); border:1px solid var(--line); transition:background .25s, border-color .25s; }
+  .status .dot { width:14px; height:14px; border-radius:50%; background:var(--lt-off); flex:none; }
+  .status .tx { flex:1; min-width:0; }
+  .status .big { font:900 17px var(--font); letter-spacing:.1em; }
+  .status .sub { font-size:13px; color:var(--mut); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .status .tm { font:800 20px ui-monospace, Consolas, monospace; color:var(--strong); }
+  .status.free .dot { background:var(--ok); }
+  .status.air { background:linear-gradient(90deg, rgba(227,18,43,.28), rgba(227,18,43,.08)), var(--p1); border-color:var(--air); }
+  .status.air .dot { background:var(--air2); box-shadow:0 0 0 0 rgba(255,51,72,.7); animation:ping 1.4s infinite; }
+  .status.air .big { color:var(--air2); }
+  .status.busy { border-color:#7c3aed; background:linear-gradient(90deg, rgba(124,58,237,.22), transparent), var(--p1); }
+  .status.busy .dot { background:#8b5cf6; }
+  .status.blocked { border-color:var(--warn-l); background:repeating-linear-gradient(45deg, color-mix(in srgb, var(--warn) 45%, transparent) 0 10px, transparent 10px 20px), var(--p1); }
+  .status.blocked .dot { background:#f59e0b; }
+  .status.off .dot { background:#f59e0b; animation:blink 1s infinite; }
+  @keyframes ping { 0% { box-shadow:0 0 0 0 rgba(255,51,72,.6); } 80%,100% { box-shadow:0 0 0 12px rgba(255,51,72,0); } }
+  @keyframes blink { 50% { opacity:.25; } }
+
+  /* cartões */
+  main { padding:0 14px; }
+  .card { margin-top:12px; background:var(--p1); border:1px solid var(--line); border-radius:14px; padding:4px 14px 16px; }
+  .card h2 { display:flex; align-items:center; gap:8px; margin:12px 2px 2px; font:800 12.5px var(--font); letter-spacing:.14em; text-transform:uppercase; color:var(--mut); }
+  .card h2 .sp { flex:1; }
+  .card h2 button { height:30px; padding:0 10px; font-size:12px; letter-spacing:.04em; text-transform:none; font-weight:700; }
+
+  /* variação */
+  .seg { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:12px; }
+  .seg button { height:52px; font:900 13.5px var(--font); letter-spacing:.08em; background:var(--p2); color:var(--mut); }
+  .seg button.on.v-normal { background:var(--sel); border-color:var(--sel); color:var(--on-sel); }
+  .seg button.on.v-urgente { background:#d10f25; border-color:#ff3a4f; color:#fff; box-shadow:0 0 14px rgba(255,40,60,.35); }
+  .seg button.on.v-critico { background:#4a515c; border-color:#9aa3b0; color:#fff; }
+  .vdesc { font-size:12.5px; color:var(--dim); margin:8px 2px 0; min-height:18px; }
+
+  /* interruptores */
+  .sw { display:flex; align-items:center; gap:12px; padding:12px 2px; border-top:1px solid var(--sep); margin-top:4px; }
+  .sw:first-of-type { margin-top:12px; }
+  .sw .l { flex:1; font-size:14.5px; }
+  .sw .l small { display:block; color:var(--dim); font-size:12px; }
+  .tg { position:relative; width:50px; height:30px; flex:none; }
+  .tg input { position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; z-index:1; }
+  .tg span { position:absolute; inset:0; border-radius:20px; background:var(--lt-off); transition:background .2s; }
+  .tg span::after { content:""; position:absolute; left:3px; top:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,.4); }
+  .tg input:checked + span { background:var(--ok); }
+  .tg input:checked + span::after { transform:translateX(20px); }
+
+  /* convidados */
+  .addg { display:grid; grid-template-columns:1fr 1fr auto; gap:6px; margin-top:12px; }
+  .addg button { width:52px; font-size:22px; font-weight:700; background:var(--take); border-color:var(--take-l); color:#fff; }
+  .durs { display:grid; grid-template-columns:auto repeat(5, 1fr); align-items:center; gap:5px; margin-top:12px; }
+  .durs span { font-size:12.5px; color:var(--mut); margin-right:3px; line-height:1.15; }
+  .durs button { height:36px; min-width:0; padding:0; font-size:13px; font-weight:700; background:var(--p2); }
+  .durs button.on { background:var(--sel); border-color:var(--sel); color:var(--on-sel); }
+  ul.guests { list-style:none; margin:12px 0 0; padding:0; }
+  ul.guests li { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--sep); }
+  ul.guests .g { flex:1; min-width:0; }
+  ul.guests .g b { display:block; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  ul.guests .g small { display:block; color:var(--mut); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  ul.guests .go { height:46px; min-width:92px; font-weight:800; letter-spacing:.06em; font-size:13px; background:var(--take); border-color:var(--take-l); color:#fff; }
+  ul.guests .go.onair { background:var(--air); border-color:var(--air2); }
+  ul.guests .rm { height:46px; width:42px; background:transparent; color:var(--dim); font-size:17px; }
+  .empty { text-align:center; color:var(--dim); font-size:13px; padding:14px 0 2px; }
+
+  /* prévia */
+  .pvtabs { display:flex; gap:4px; }
+  .pvtabs button { height:30px; padding:0 10px; font-size:12px; font-weight:700; background:var(--p2); text-transform:none; letter-spacing:.02em; }
+  .pvtabs button.on.pv { background:var(--pv); border-color:var(--pv); color:#fff; }
+  .pvtabs button.on.pg { background:var(--air); border-color:var(--air); color:#fff; }
+  .screen16 { position:relative; margin-top:12px; aspect-ratio:16/9; border-radius:8px; overflow:hidden; background:#000; }
+  .screen16 iframe { position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none; }
+  .screen16.pv { box-shadow:0 0 0 2px var(--pv); }
+  .screen16.pg { box-shadow:0 0 0 2px var(--air); }
+  .pvcap { font-size:12px; color:var(--dim); margin-top:8px; }
+
+  /* barra de ações */
+  .actions { position:fixed; left:0; right:0; bottom:0; z-index:30; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:color-mix(in srgb, var(--p1) 94%, transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-top:1px solid var(--line); }
+  .actions .wrap { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; }
+  .actions button { height:68px; border-radius:14px; font:900 19px var(--font); letter-spacing:.12em; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+  .actions button small { font:600 11px var(--font); letter-spacing:.04em; opacity:.85; text-transform:none; }
+  #btnFire { background:linear-gradient(180deg, #1a9a55, #0f6e3b); border-color:#25b866; box-shadow:0 4px 18px rgba(26,154,85,.35); }
+  #btnFire.upd { background:linear-gradient(180deg, #d98a00, #a86a00); border-color:#f0a020; box-shadow:0 4px 18px rgba(217,138,0,.3); }
+  #btnEnd { background:linear-gradient(180deg, #c8172d, #8f0f1f); border-color:#ff3a4f; box-shadow:0 4px 18px rgba(200,23,45,.3); }
+  .actions button:disabled { box-shadow:none; filter:grayscale(.6); opacity:.35; }
+
+  .toast { position:fixed; left:50%; bottom:calc(98px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); opacity:0; z-index:60; max-width:calc(100% - 28px); background:var(--toast); border:1px solid var(--toast-l); color:var(--fg); border-radius:12px; padding:11px 16px; font-size:14px; box-shadow:0 10px 30px var(--shadow); transition:opacity .2s, transform .2s; pointer-events:none; text-align:center; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.err { border-color:var(--air2); }
+
+  @media (min-width: 700px) { .status, main { max-width:640px; margin-left:auto; margin-right:auto; } .status { margin-top:16px; } main { padding:0; } }
+  @media (max-width: 360px) { .seg button { font-size:12px; letter-spacing:.04em; } .actions button { font-size:17px; } .addg { grid-template-columns:1fr auto; } .addg input:nth-child(2) { grid-row:2; } }
+</style>
+</head>
+<body>
+
+<!-- ================================================================ Login -->
+<div id="login">
+  <div class="loginbox">
+    <div class="logo">RC <b>●</b> CAMPO<small>RC HEADLINE · EQUIPE DE CAMPO</small></div>
+    <form id="loginForm" autocomplete="on">
+      <label class="f" for="lUser">Usuário</label>
+      <input id="lUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      <label class="f" for="lPass">Senha</label>
+      <div class="pw"><input id="lPass" name="password" type="password" autocomplete="current-password" required><button type="button" id="lShow">mostrar</button></div>
+      <button class="primary" type="submit" id="lBtn">ENTRAR</button>
+      <div class="err" id="lErr"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ================================================================== App -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">RC <b>●</b> CAMPO</div>
+    <div class="who" id="who"></div>
+    <button id="themeBtn" title="Claro / escuro" aria-label="Alternar tema claro e escuro"><svg width="16" height="16" viewBox="0 0 16 16" style="vertical-align:-3px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    <button id="logout">Sair</button>
+  </header>
+
+  <section class="status" id="status" aria-live="polite">
+    <span class="dot"></span>
+    <div class="tx"><div class="big" id="stBig">CONECTANDO…</div><div class="sub" id="stSub"></div></div>
+    <div class="tm" id="stTime"></div>
+  </section>
+
+  <main>
+    <section class="card">
+      <h2>Manchete</h2>
+      <div class="seg" id="varSeg" role="radiogroup" aria-label="Variação">
+        <button class="v-normal" data-v="normal" role="radio">NORMAL</button>
+        <button class="v-urgente" data-v="urgente" role="radio">URGENTE</button>
+        <button class="v-critico" data-v="critico" role="radio">CRÍTICO</button>
+      </div>
+      <div class="vdesc" id="vDesc"></div>
+      <label class="f" for="fTitle">Título <small id="cTitle"></small></label>
+      <input id="fTitle" maxlength="80" placeholder="Ex.: Ao vivo · Centro" enterkeyhint="next">
+      <label class="f" for="fHeadline">Manchete <small id="cHead"></small></label>
+      <textarea id="fHeadline" maxlength="160" rows="3" placeholder="Ex.: Incêndio atinge depósito | Bombeiros controlam as chamas" enterkeyhint="done"></textarea>
+      <div class="hint">Use <b>|</b> para forçar a segunda linha. Sem ele, a quebra é automática.</div>
+      <div class="sw" id="swTagRow"><div class="l" id="swTagLbl">Mostrar selo<small>no canto superior da tela</small></div><label class="tg"><input type="checkbox" id="optTag"><span></span></label></div>
+      <div class="sw"><div class="l">Manter o ticker da redação<small>a faixa de notícias continua rodando</small></div><label class="tg"><input type="checkbox" id="optTicker" checked><span></span></label></div>
+      <div class="sw"><div class="l">Relógio</div><label class="tg"><input type="checkbox" id="optClock" checked><span></span></label></div>
+    </section>
+
+    <section class="card">
+      <h2>Convidados <span class="sp"></span><small id="gCount" style="font-weight:600;letter-spacing:0;text-transform:none"></small></h2>
+      <form class="addg" id="guestForm">
+        <input id="gName" placeholder="Nome" maxlength="60" autocapitalize="words" enterkeyhint="next">
+        <input id="gRole" placeholder="Função / cargo" maxlength="80" autocapitalize="sentences" enterkeyhint="done">
+        <button type="submit" aria-label="Adicionar convidado">＋</button>
+      </form>
+      <div class="durs" id="durs"><span>Tempo<br>em tela</span></div>
+      <ul class="guests" id="guests"></ul>
+      <div class="hint" id="gHint">Os convidados ficam salvos neste aparelho. "NO AR" mostra o nome sobre o título — disponível depois de disparar a manchete.</div>
+    </section>
+
+    <section class="card">
+      <h2>Prévia <span class="sp"></span>
+        <span class="pvtabs"><button class="pv" data-pv="draft">Rascunho</button><button class="pg" data-pv="pgm">Programa</button><button data-pv="off">Ocultar</button></span>
+      </h2>
+      <div id="pvBox" hidden>
+        <div class="screen16" id="pvScreen"><iframe id="pvFrame" title="Prévia" tabindex="-1"></iframe></div>
+        <div class="pvcap" id="pvCap"></div>
+      </div>
+    </section>
+    <div style="height:8px"></div>
+  </main>
+
+  <footer class="actions">
+    <div class="wrap">
+      <button id="btnFire">DISPARAR<small id="fireSub">coloca no ar</small></button>
+      <button id="btnEnd" disabled>FINALIZAR<small>devolve à redação</small></button>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/gc-ui.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const VL = { normal: 'NORMAL', urgente: 'URGENTE', critico: 'CRÍTICO' };
+  const VDESC = {
+    normal: 'Visual normal do programa.',
+    urgente: 'Plantão / notícia extraordinária: cores de alerta.',
+    critico: 'Fatais, policiais, tragédias: visual sóbrio, sem nada piscando.',
+  };
+  const SKEY = 'rc-field-session';
+  let session = null;      // { session, user, name }
+  let me = null;           // última resposta de /api/field/me
+  let clockOffset = 0;
+  let wasMine = false;
+  let pollT = null, failures = 0;
+
+  /* ------------------------------------------------------------ util */
+  let toastT;
+  function toast(msg, err) {
+    const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+    clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'toast' + (err ? ' err' : ''); }, err ? 4200 : 2600);
+  }
+  const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* ok */ } };
+  async function api(method, path, body) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (session) headers['X-Field-Session'] = session.session;
+    let r;
+    try { r = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }); }
+    catch (e) { return { ok: false, offline: true, error: 'sem conexão com o servidor' }; }
+    let j = {};
+    try { j = await r.json(); } catch (e) { /* ok */ }
+    if (r.status === 401 && j.login && session) { logout(true, 'Sua sessão expirou. Entre novamente.'); }
+    return Object.assign({ status: r.status }, j);
+  }
+  const fmt = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); const m = Math.floor(t / 60), s = t % 60; return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; };
+
+  /* ----------------------------------------------------------- login */
+  $('#lShow').addEventListener('click', () => { const p = $('#lPass'); p.type = p.type === 'password' ? 'text' : 'password'; $('#lShow').textContent = p.type === 'password' ? 'mostrar' : 'ocultar'; });
+  $('#loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('#lErr').textContent = ''; $('#lBtn').disabled = true; $('#lBtn').textContent = 'ENTRANDO…';
+    const r = await api('POST', '/api/field/login', { user: $('#lUser').value, password: $('#lPass').value });
+    $('#lBtn').disabled = false; $('#lBtn').textContent = 'ENTRAR';
+    if (!r.ok) { $('#lErr').textContent = r.error || 'não foi possível entrar'; buzz(120); return; }
+    session = { session: r.session, user: r.user, name: r.name };
+    try { localStorage.setItem(SKEY, JSON.stringify(session)); localStorage.setItem('rc-field-lastuser', r.user); } catch (e2) { /* ok */ }
+    $('#lPass').value = '';
+    enterApp();
+  });
+  async function logout(silent, msg) {
+    if (!silent && session) {
+      if (me && me.mine && !(await GCUI.confirm({ title: 'Sair com a manchete no ar?', message: 'A exibição continua no ar até você (ou o operador) finalizar.', tone: 'warn', confirmText: 'Sair mesmo assim' }))) return;
+      api('POST', '/api/field/logout');
+    }
+    session = null; me = null; wasMine = false;
+    try { localStorage.removeItem(SKEY); } catch (e) { /* ok */ }
+    clearTimeout(pollT); releaseWake();
+    $('#app').hidden = true; $('#login').hidden = false;
+    $('#lErr').textContent = msg || '';
+    $('#lUser').value = localStorage.getItem('rc-field-lastuser') || '';
+    ($('#lUser').value ? $('#lPass') : $('#lUser')).focus();
+  }
+  $('#logout').addEventListener('click', () => logout(false));
+  $('#themeBtn').addEventListener('click', () => { GCTheme.toggleLight(); syncThemeColor(); });
+  function syncThemeColor() { const c = getComputedStyle(document.documentElement).getPropertyValue('--p1').trim(); $('meta[name=theme-color]').setAttribute('content', c || '#0c0d10'); }
+
+  function enterApp() {
+    $('#login').hidden = true; $('#app').hidden = false;
+    $('#who').innerHTML = ''; $('#who').append('Olá, ', Object.assign(document.createElement('b'), { textContent: session.name.split(' ')[0] }));
+    loadDraft(); renderGuests(); syncThemeColor();
+    poll();
+  }
+
+  /* ---------------------------------------------------------- rascunho */
+  const dkey = () => 'rc-field-draft:' + (session ? session.user : '');
+  const gkey = () => 'rc-field-guests:' + (session ? session.user : '');
+  let draft = { variation: 'normal', title: '', headline: '', tag: false, keepTicker: true, clock: true, dur: 8 };
+  let guests = [];
+  function loadDraft() {
+    try { draft = Object.assign(draft, JSON.parse(localStorage.getItem(dkey()) || '{}')); } catch (e) { /* ok */ }
+    try { guests = JSON.parse(localStorage.getItem(gkey()) || '[]'); } catch (e) { guests = []; }
+    $('#fTitle').value = draft.title; $('#fHeadline').value = draft.headline;
+    $('#optTag').checked = !!draft.tag; $('#optTicker').checked = draft.keepTicker !== false; $('#optClock').checked = draft.clock !== false;
+    renderVariation(); counters(); renderDurs();
+  }
+  function saveDraft() { try { localStorage.setItem(dkey(), JSON.stringify(draft)); } catch (e) { /* ok */ } }
+  function saveGuests() { try { localStorage.setItem(gkey(), JSON.stringify(guests)); } catch (e) { /* ok */ } }
+
+  function renderVariation() {
+    $$('#varSeg button').forEach((b) => { const on = b.dataset.v === draft.variation; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    $('#vDesc').textContent = VDESC[draft.variation];
+    $('#swTagRow').hidden = draft.variation === 'normal';
+    $('#swTagLbl').firstChild.textContent = `Mostrar selo ${tagText ? '“' + tagText + '”' : ''}`;
+  }
+  $('#varSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const v = b.dataset.v; if (v === draft.variation) return;
+    draft.variation = v;
+    if (v === 'urgente') { draft.tag = true; $('#optTag').checked = true; }
+    if (v === 'normal') { draft.tag = false; $('#optTag').checked = false; }
+    buzz(15); saveDraft(); renderVariation(); updateFire(); schedulePreview(); tagLook();
+  });
+  function counters() {
+    const t = $('#fTitle').value.length, h = $('#fHeadline').value.length;
+    $('#cTitle').textContent = t ? `${t}/80` : '';
+    $('#cHead').textContent = h ? `${h}/160` : '';
+    $('#cHead').classList.toggle('over', h > 120);
+  }
+  $('#fTitle').addEventListener('input', () => { draft.title = $('#fTitle').value; counters(); saveDraft(); updateFire(); schedulePreview(); });
+  $('#fHeadline').addEventListener('input', () => { draft.headline = $('#fHeadline').value.replace(/\n/g, ' | '); if (/\n/.test($('#fHeadline').value)) $('#fHeadline').value = draft.headline; counters(); saveDraft(); updateFire(); schedulePreview(); });
+  $('#fTitle').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#fHeadline').focus(); } });
+  [['#optTag', 'tag'], ['#optTicker', 'keepTicker'], ['#optClock', 'clock']].forEach(([sel, k]) => $(sel).addEventListener('change', () => { draft[k] = $(sel).checked; saveDraft(); updateFire(); schedulePreview(); }));
+
+  /* -------------------------------------------------------- convidados */
+  const DURS = [5, 8, 12, 20, 0];
+  function renderDurs() {
+    const box = $('#durs'); $$('button', box).forEach((b) => b.remove());
+    DURS.forEach((d) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = d ? d + ' s' : 'fixo'; b.title = d ? `${d} segundos` : 'fica até você tirar'; b.className = draft.dur === d ? 'on' : ''; b.onclick = () => { draft.dur = d; saveDraft(); renderDurs(); }; box.append(b); });
+  }
+  $('#guestForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('#gName').value.trim(); const role = $('#gRole').value.trim();
+    if (!name) { $('#gName').focus(); return; }
+    guests.unshift({ id: Date.now().toString(36), name, role });
+    saveGuests(); renderGuests();
+    $('#gName').value = ''; $('#gRole').value = ''; $('#gName').focus(); buzz(10);
+  });
+  $('#gRole').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#guestForm').requestSubmit(); } });
+  $('#gName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#gRole').focus(); } });
+  function guestOnAir(g) { return me && me.onAir && me.onAir.guest && me.onAir.guest.name === g.name && (me.onAir.guest.role || '') === (g.role || ''); }
+  function renderGuests() {
+    const ul = $('#guests'); ul.innerHTML = '';
+    $('#gCount').textContent = guests.length ? guests.length + (guests.length > 1 ? ' salvos' : ' salvo') : '';
+    if (!guests.length) { ul.innerHTML = '<li class="empty" style="display:block;border:0">Nenhum convidado. Adicione nome e função acima.</li>'; return; }
+    const mine = !!(me && me.mine);
+    guests.forEach((g) => {
+      const li = document.createElement('li');
+      const on = guestOnAir(g);
+      const rem = on && me.onAir.guest.remainingMs ? ' ' + Math.ceil(me.onAir.guest.remainingMs / 1000) + 's' : '';
+      li.innerHTML = `<div class="g"><b></b><small></small></div><button class="go${on ? ' onair' : ''}" ${mine ? '' : 'disabled'}>${on ? 'TIRAR' + rem : 'NO AR'}</button><button class="rm" aria-label="Remover">✕</button>`;
+      $('b', li).textContent = g.name; $('small', li).textContent = g.role || '—';
+      $('.go', li).onclick = () => (on ? guestOut() : guestIn(g));
+      $('.rm', li).onclick = async () => { if (await GCUI.confirm({ title: `Remover ${g.name}?`, message: 'Só remove da lista deste aparelho.', tone: 'danger', confirmText: 'Remover' })) { guests = guests.filter((x) => x.id !== g.id); saveGuests(); renderGuests(); } };
+      ul.append(li);
+    });
+  }
+  async function guestIn(g) {
+    const r = await api('POST', '/api/field/guest', { name: g.name, role: g.role, duration: draft.dur });
+    if (r.ok) { buzz(30); toast(`${g.name} no ar`); refresh(); } else toast(r.error || 'erro', true);
+  }
+  async function guestOut() {
+    const r = await api('POST', '/api/field/guest-out');
+    if (r.ok) { toast('Convidado fora do ar'); refresh(); } else toast(r.error || 'erro', true);
+  }
+
+  /* ------------------------------------------------- DISPARAR / FINALIZAR */
+  function payload() {
+    return {
+      title: draft.title.trim(), headline: draft.headline.trim().replace(/\s*\|\s*/g, ' | '),
+      variation: draft.variation, tag: draft.variation !== 'normal' && draft.tag,
+      keepTicker: draft.keepTicker, clock: draft.clock,
+    };
+  }
+  let sentKey = '';
+  const draftKey = () => JSON.stringify(payload());
+  function updateFire() {
+    const btn = $('#btnFire'), mine = !!(me && me.mine);
+    const can = !!me && !me.busy && (!me.fieldBlocked || mine) && !!draft.headline.trim();
+    btn.disabled = !can;
+    const changed = draftKey() !== sentKey;
+    btn.classList.toggle('upd', mine && changed);
+    $('#fireSub').textContent = !draft.headline.trim() ? 'escreva a manchete' : !mine ? `entra em ${VL[draft.variation]}` : changed ? 'atualiza o que está no ar' : 'já está no ar';
+    $('#btnEnd').disabled = !mine;
+  }
+  $('#btnFire').addEventListener('click', async () => {
+    const p = payload(); const mine = !!(me && me.mine);
+    if (!p.headline) return toast('Escreva a manchete', true);
+    const ok = await GCUI.confirm({
+      title: mine ? 'Atualizar o que está no ar?' : 'Disparar no ar?',
+      message: `${VL[p.variation]}${p.title ? ' · ' + p.title : ''}\n${p.headline}`,
+      tone: p.variation === 'urgente' ? 'danger' : 'ok', confirmText: mine ? 'ATUALIZAR' : 'DISPARAR',
+    });
+    if (!ok) return;
+    $('#btnFire').disabled = true;
+    const r = await api('POST', mine ? '/api/field/update' : '/api/field/start', p);
+    if (r.ok) { sentKey = JSON.stringify(p); buzz([40, 60, 40]); toast(mine ? 'Atualizado no ar' : 'No ar!'); }
+    else { buzz(200); toast(r.error || 'não foi possível disparar', true); }
+    refresh();
+  });
+  $('#btnEnd').addEventListener('click', async () => {
+    const ok = await GCUI.confirm({ title: 'Finalizar e devolver à redação?', message: 'Sua manchete sai do ar e a programação da redação volta como estava.', tone: 'danger', confirmText: 'FINALIZAR' });
+    if (!ok) return;
+    $('#btnEnd').disabled = true;
+    const r = await api('POST', '/api/field/end');
+    if (r.ok) { buzz(60); toast('Finalizado — playout devolvido à redação'); wasMine = false; sentKey = ''; }
+    else toast(r.error || 'não foi possível finalizar', true);
+    refresh();
+  });
+
+  /* ------------------------------------------------------------ estado */
+  function setStatus(cls, big, sub) {
+    const st = $('#status'); st.className = 'status ' + cls;
+    $('#stBig').textContent = big; $('#stSub').textContent = sub || '';
+  }
+  function renderStatus() {
+    if (!me) return;
+    const t = me.takeover || {};
+    if (me.mine) setStatus('air', 'NO AR — VOCÊ', `${VL[me.variation] || ''} · ${me.onAir && me.onAir.headline ? me.onAir.headline : t.headline}`);
+    else if (me.busy && t.kind === 'commercial') setStatus('busy', 'VT COMERCIAL NO AR', 'Aguarde o fim do VT para disparar');
+    else if (me.busy) setStatus('busy', 'OCUPADO', `${t.client || 'Outro repórter'} está no ar`);
+    else if (me.fieldBlocked) setStatus('blocked', 'BLOQUEADO', 'O operador da redação bloqueou os disparos de campo');
+    else setStatus('free', 'LIVRE', `Pronto para disparar · perfil ${me.profileName}`);
+    tickTimer();
+  }
+  function tickTimer() {
+    const t = me && me.takeover;
+    $('#stTime').textContent = me && (me.mine || me.busy) && t && t.startedAt ? fmt(Date.now() + clockOffset - t.startedAt) : '';
+  }
+  setInterval(() => {
+    tickTimer();
+    if (me && me.onAir && me.onAir.guest && me.onAir.guest.remainingMs) { me.onAir.guest.remainingMs = Math.max(0, me.onAir.guest.remainingMs - 1000); renderGuests(); }
+  }, 1000);
+  async function refresh() {
+    if (!session) return;
+    const r = await api('GET', '/api/field/me');
+    if (!session) return;
+    if (!r.ok) {
+      if (r.offline || r.status >= 500) { failures++; if (failures > 1) setStatus('off', 'SEM CONEXÃO', 'Tentando reconectar…'); }
+      return;
+    }
+    failures = 0;
+    const prevVar = me && me.variation, prevProf = me && me.profile;
+    me = r; clockOffset = r.serverTime - Date.now();
+    if (wasMine && !me.mine) { buzz([200, 100, 200]); toast('Sua exibição foi encerrada' + (me.takeover.active ? '' : ' pela redação'), true); sentKey = ''; }
+    if (me.mine && !sentKey && me.onAir && me.onAir.headline === payload().headline) sentKey = draftKey(); // página recarregada
+    wasMine = me.mine;
+    me.mine ? keepAwake() : releaseWake();
+    renderStatus(); renderGuests(); updateFire();
+    if (prevProf !== me.profile) { tagLook(); schedulePreview(); }
+    else if (prevVar !== me.variation) schedulePreview();
+  }
+  function poll() {
+    clearTimeout(pollT);
+    refresh().finally(() => { pollT = setTimeout(poll, document.hidden ? 8000 : 2500); });
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && session) poll(); });
+
+  /* ---- tela acesa enquanto estiver no ar */
+  let wake = null;
+  async function keepAwake() { try { if (!wake && navigator.wakeLock && !document.hidden) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) { /* ok */ } }
+  function releaseWake() { try { if (wake) wake.release(); } catch (e) { /* ok */ } wake = null; }
+
+  /* ------------------------------------------------------------ prévia */
+  let tagText = '';
+  const lookCache = {};
+  async function lookFor(v) {
+    if (!me) return null;
+    const key = me.profile + '|' + v;
+    if (!lookCache[key]) { const r = await api('GET', `/api/profiles/${encodeURIComponent(me.profile)}/look?variation=${v}`); if (!r.ok) return null; lookCache[key] = r; }
+    return lookCache[key];
+  }
+  async function tagLook() {
+    const l = await lookFor(draft.variation === 'normal' ? 'urgente' : draft.variation);
+    tagText = l && l.data && l.data.tag ? l.data.tag.text : '';
+    renderVariation();
+  }
+  let pvMode = localStorage.getItem('rc-field-pv') || 'draft';
+  let ticker = null, tickerAt = 0;
+  function setPv(m) {
+    pvMode = m; try { localStorage.setItem('rc-field-pv', m); } catch (e) { /* ok */ }
+    $$('.pvtabs button').forEach((b) => b.classList.toggle('on', b.dataset.pv === m));
+    $('#pvBox').hidden = m === 'off';
+    const f = $('#pvFrame');
+    const want = m === 'draft' ? 'playout.html?standalone=1&fit=1&noreport=1&bg=2b3340' : m === 'pgm' ? 'playout.html?fit=1&noreport=1&bg=2b3340' : 'about:blank';
+    if (f.dataset.src !== want) { f.dataset.src = want; pvReady = false; f.src = want; }
+    $('#pvScreen').className = 'screen16 ' + (m === 'pgm' ? 'pg' : 'pv');
+    $('#pvCap').textContent = m === 'pgm' ? 'Programa: o que está no ar agora.' : 'Rascunho: como a manchete vai entrar (ainda não está no ar).';
+  }
+  $$('.pvtabs button').forEach((b) => b.addEventListener('click', () => setPv(b.dataset.pv)));
+  let pvReady = false, pvT;
+  $('#pvFrame').addEventListener('load', () => { pvReady = true; schedulePreview(); });
+  function schedulePreview() { clearTimeout(pvT); pvT = setTimeout(drawPreview, 250); }
+  async function drawPreview() {
+    if (pvMode !== 'draft' || !pvReady || !me) return;
+    const w = $('#pvFrame').contentWindow; const gc = w && w.GC;
+    if (!gc) return;
+    const l = await lookFor(draft.variation);
+    if (!l) return;
+    if (draft.keepTicker && (!ticker || Date.now() - tickerAt > 60000)) {
+      const r = await api('GET', '/api/status/ticker'); tickerAt = Date.now();
+      ticker = r && r.data && r.data.items && r.data.items.length ? r.data : null;
+    }
+    gc.applyLook(l.look);
+    for (const [el, d] of Object.entries(l.data || {})) gc.exec({ element: el, action: 'update', data: d });
+    await gc.exec({ group: 'all', action: 'out', cut: true });
+    const p = payload();
+    const cmds = [];
+    if (p.headline) cmds.push({ element: 'headline', action: 'in', data: { text: p.headline } });
+    if (p.title) cmds.push({ element: 'title', action: 'in', data: { text: p.title, sub: '' } });
+    if (p.clock) cmds.push({ element: 'clock', action: 'in' });
+    if (p.keepTicker && ticker) cmds.push({ element: 'ticker', action: 'in', data: { items: ticker.items, speed: ticker.speed } });
+    if (p.tag) cmds.push({ element: 'tag', action: 'in' });
+    for (const c of cmds) await gc.exec(Object.assign({ cut: true }, c));
+  }
+
+  /* -------------------------------------------------------------- início */
+  try { session = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { session = null; }
+  setPv(pvMode);
+  if (session && session.session) enterApp();
+  else logout(true);
+  GCTheme.onChange(syncThemeColor);
+  tagLook();
+})();
+</script>
+</body>
+</html>

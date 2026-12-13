@@ -1,6 +1,5 @@
 {
   "normal": {
-    "id": "normal",
     "name": "RC Padrão",
     "description": "Visual padrão definido no theme.css.",
     "vars": {},
@@ -138,7 +137,6 @@
     }
   },
   "avozdacidade": {
-    "id": "avozdacidade",
     "name": "A Voz da Cidade",
     "description": "Identidade do programa: azul profundo, moldura dourada, títulos em vermelho, fonte itálica pesada e logo sobre a faixa.",
     "vars": {
@@ -161,11 +159,13 @@
         "--st-c": "#D5041A",
         "--c-breaking": "#D5041A"
       },
-      "tag": {
+      "headline": {
         "--font-style": "italic",
-        "--weight": "900",
-        "--fg": "#0A0B7F",
-        "--pad-x": "16px"
+        "--single-weight": "900",
+        "--l1-weight": "900",
+        "--single-scale-y": "1.22",
+        "--pad-x": "26px",
+        "--l2-weight": "500"
       },
       "title": {
         "--font-style": "italic",
@@ -180,13 +180,11 @@
         "--fg": "#0A0B7F",
         "--max-width": "calc(1920px - var(--safe-left) - var(--safe-right) - 440px)"
       },
-      "headline": {
+      "tag": {
         "--font-style": "italic",
-        "--single-weight": "900",
-        "--l1-weight": "900",
-        "--single-scale-y": "1.22",
-        "--pad-x": "26px",
-        "--l2-weight": "500"
+        "--weight": "900",
+        "--fg": "#0A0B7F",
+        "--pad-x": "16px"
       },
       "clock": {
         "--font-style": "italic",
@@ -200,11 +198,21 @@
       }
     },
     "data": {
+      "logo": {
+        "src": "img/a-voz-da-cidade.png",
+        "alt": "A Voz da Cidade",
+        "effectIn": "pop",
+        "effectOut": "fade"
+      },
       "tag": {
         "text": "URGENTE",
         "variant": "",
         "effectIn": "skew",
         "effectOut": "skew"
+      },
+      "headline": {
+        "effectIn": "diagonal",
+        "effectOut": "diagonal"
       },
       "title": {
         "effectIn": "skew",
@@ -214,23 +222,13 @@
         "effectIn": "skew",
         "effectOut": "skew"
       },
-      "headline": {
-        "effectIn": "diagonal",
-        "effectOut": "diagonal"
-      },
-      "ticker": {
-        "effectIn": "",
-        "effectOut": ""
-      },
       "live": {
         "effectIn": "skew",
         "effectOut": "skew"
       },
-      "logo": {
-        "src": "img/a-voz-da-cidade.png",
-        "alt": "A Voz da Cidade",
-        "effectIn": "pop",
-        "effectOut": "fade"
+      "ticker": {
+        "effectIn": "",
+        "effectOut": ""
       }
     },
     "variations": {
@@ -259,11 +257,13 @@
             "--st-c": "#D5041A",
             "--c-breaking": "#C4001A"
           },
-          "tag": {
+          "headline": {
             "--font-style": "italic",
-            "--weight": "900",
-            "--fg": "#0A0B7F",
-            "--pad-x": "16px"
+            "--single-weight": "900",
+            "--l1-weight": "900",
+            "--single-scale-y": "1.22",
+            "--pad-x": "26px",
+            "--l2-weight": "500"
           },
           "title": {
             "--font-style": "italic",
@@ -279,13 +279,11 @@
             "--fg": "#0A0B7F",
             "--max-width": "calc(1920px - var(--safe-left) - var(--safe-right) - 440px)"
           },
-          "headline": {
+          "tag": {
             "--font-style": "italic",
-            "--single-weight": "900",
-            "--l1-weight": "900",
-            "--single-scale-y": "1.22",
-            "--pad-x": "26px",
-            "--l2-weight": "500"
+            "--weight": "900",
+            "--fg": "#0A0B7F",
+            "--pad-x": "16px"
           },
           "clock": {
             "--font-style": "italic",
@@ -306,6 +304,10 @@
             "effectIn": "pop",
             "effectOut": "fade"
           },
+          "headline": {
+            "effectIn": "stretch",
+            "effectOut": "wipe"
+          },
           "title": {
             "effectIn": "skew",
             "effectOut": "skew"
@@ -314,17 +316,13 @@
             "effectIn": "skew",
             "effectOut": "skew"
           },
-          "headline": {
-            "effectIn": "stretch",
-            "effectOut": "wipe"
+          "live": {
+            "effectIn": "pop",
+            "effectOut": "fade"
           },
           "ticker": {
             "effectIn": "",
             "effectOut": ""
-          },
-          "live": {
-            "effectIn": "pop",
-            "effectOut": "fade"
           },
           "breaking": {
             "effectIn": "stretch",
@@ -358,11 +356,14 @@
             "--c-breaking": "#111116",
             "--c-panel": "rgba(17,17,22,0.94)"
           },
-          "tag": {
+          "headline": {
             "--font-style": "italic",
-            "--weight": "900",
-            "--fg": "#111111",
-            "--pad-x": "16px"
+            "--single-weight": "900",
+            "--l1-weight": "900",
+            "--single-scale-y": "1.22",
+            "--pad-x": "26px",
+            "--l2-weight": "500",
+            "--l2-color": "#C8C8C8"
           },
           "title": {
             "--font-style": "italic",
@@ -377,14 +378,11 @@
             "--fg": "#F0F0F0",
             "--max-width": "calc(1920px - var(--safe-left) - var(--safe-right) - 440px)"
           },
-          "headline": {
+          "tag": {
             "--font-style": "italic",
-            "--single-weight": "900",
-            "--l1-weight": "900",
-            "--single-scale-y": "1.22",
-            "--pad-x": "26px",
-            "--l2-weight": "500",
-            "--l2-color": "#C8C8C8"
+            "--weight": "900",
+            "--fg": "#111111",
+            "--pad-x": "16px"
           },
           "clock": {
             "--font-style": "italic",
@@ -393,18 +391,22 @@
           "live": {
             "--font-style": "italic"
           },
+          "countdown": {
+            "--label-bg": "#3A3A44"
+          },
           "logo": {
             "--logo-filter": "grayscale(1) brightness(1.05)",
             "--opacity": "0.92"
-          },
-          "countdown": {
-            "--label-bg": "#3A3A44"
           }
         },
         "data": {
           "tag": {
             "text": "ATENÇÃO",
             "variant": "",
+            "effectIn": "fade",
+            "effectOut": "fade"
+          },
+          "headline": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
@@ -416,15 +418,11 @@
             "effectIn": "fade",
             "effectOut": "fade"
           },
-          "headline": {
+          "live": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
           "ticker": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
-          "live": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
@@ -437,7 +435,6 @@
     }
   },
   "redacao": {
-    "id": "redacao",
     "name": "Redação 24h",
     "description": "Estilo de canal de notícias 24 horas: faixa branca com texto escuro, títulos em vermelho vivo, ticker preto e transições secas.",
     "vars": {
@@ -465,9 +462,6 @@
         "--l2-weight": "500",
         "--pad-x": "34px"
       },
-      "live": {
-        "--time-bg": "#333333"
-      },
       "infobox": {
         "--head-bg": "#CC0000"
       },
@@ -479,14 +473,24 @@
       },
       "countdown": {
         "--label-bg": "#CC0000"
+      },
+      "live": {
+        "--time-bg": "#333333"
       }
     },
     "data": {
+      "logo": {
+        "src": ""
+      },
       "tag": {
         "text": "AO VIVO",
         "variant": "",
         "effectIn": "wipe-right",
         "effectOut": "wipe-right"
+      },
+      "headline": {
+        "effectIn": "wipe",
+        "effectOut": "wipe"
       },
       "title": {
         "effectIn": "wipe",
@@ -495,13 +499,6 @@
       "name": {
         "effectIn": "wipe",
         "effectOut": "wipe"
-      },
-      "headline": {
-        "effectIn": "wipe",
-        "effectOut": "wipe"
-      },
-      "logo": {
-        "src": ""
       },
       "breaking": {
         "effectIn": "stretch",
@@ -523,12 +520,12 @@
             "--st-b": "#CC0000",
             "--st-c": "#FFFFFF"
           },
-          "tag": {
-            "--fg": "#CC0000"
-          },
           "headline": {
             "--fg": "#FFFFFF",
             "--l2-color": "#FFD6D6"
+          },
+          "tag": {
+            "--fg": "#CC0000"
           }
         },
         "data": {
@@ -586,19 +583,15 @@
             "effectIn": "fade",
             "effectOut": "fade"
           },
+          "headline": {
+            "effectIn": "fade",
+            "effectOut": "fade"
+          },
           "title": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
           "name": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
-          "headline": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
-          "ticker": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
@@ -609,13 +602,16 @@
           "breaking": {
             "effectIn": "fade",
             "effectOut": "fade"
+          },
+          "ticker": {
+            "effectIn": "fade",
+            "effectOut": "fade"
           }
         }
       }
     }
   },
   "global": {
-    "id": "global",
     "name": "Global News",
     "description": "Linguagem de agência internacional: azul-marinho em degradê, vermelho institucional e entradas empurradas.",
     "vars": {
@@ -650,9 +646,16 @@
       }
     },
     "data": {
+      "logo": {
+        "src": ""
+      },
       "tag": {
         "text": "URGENTE",
         "variant": "",
+        "effectIn": "push",
+        "effectOut": "push"
+      },
+      "headline": {
         "effectIn": "push",
         "effectOut": "push"
       },
@@ -663,13 +666,6 @@
       "name": {
         "effectIn": "push",
         "effectOut": "push"
-      },
-      "headline": {
-        "effectIn": "push",
-        "effectOut": "push"
-      },
-      "logo": {
-        "src": ""
       },
       "breaking": {
         "effectIn": "push",
@@ -737,9 +733,6 @@
           "tag": {
             "--fg": "#1A1A1A"
           },
-          "logo": {
-            "--logo-filter": "grayscale(1)"
-          },
           "infobox": {
             "--head-bg": "#4A4D55"
           },
@@ -751,12 +744,19 @@
           },
           "countdown": {
             "--label-bg": "#4A4D55"
+          },
+          "logo": {
+            "--logo-filter": "grayscale(1)"
           }
         },
         "data": {
           "tag": {
             "text": "ATENÇÃO",
             "variant": "",
+            "effectIn": "fade",
+            "effectOut": "fade"
+          },
+          "headline": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
@@ -768,19 +768,15 @@
             "effectIn": "fade",
             "effectOut": "fade"
           },
-          "headline": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
-          "ticker": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
           "live": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
           "breaking": {
+            "effectIn": "fade",
+            "effectOut": "fade"
+          },
+          "ticker": {
             "effectIn": "fade",
             "effectOut": "fade"
           }
@@ -789,7 +785,6 @@
     }
   },
   "grafite": {
-    "id": "grafite",
     "name": "Estúdio Grafite",
     "description": "Estética de equipamento de estúdio: grafite escuro, filetes laranja, tipografia mais leve e movimentos suaves.",
     "vars": {
@@ -812,6 +807,12 @@
         "--st-b": "#FF5A1F",
         "--st-c": "#3A3B40"
       },
+      "headline": {
+        "--l1-weight": "700",
+        "--single-weight": "700",
+        "--l2-weight": "400",
+        "--l2-color": "#B8B9BE"
+      },
       "title": {
         "--fg": "#FF7A3D",
         "--weight": "600"
@@ -819,12 +820,6 @@
       "name": {
         "--fg": "#FF7A3D",
         "--weight": "600"
-      },
-      "headline": {
-        "--l1-weight": "700",
-        "--single-weight": "700",
-        "--l2-weight": "400",
-        "--l2-color": "#B8B9BE"
       },
       "breaking": {
         "--label-bg": "#FF5A1F",
@@ -844,10 +839,17 @@
       }
     },
     "data": {
+      "logo": {
+        "src": ""
+      },
       "tag": {
         "text": "AO VIVO",
         "variant": "",
         "effectIn": "fade",
+        "effectOut": "fade"
+      },
+      "headline": {
+        "effectIn": "slide-up",
         "effectOut": "fade"
       },
       "title": {
@@ -857,13 +859,6 @@
       "name": {
         "effectIn": "fade",
         "effectOut": "fade"
-      },
-      "headline": {
-        "effectIn": "slide-up",
-        "effectOut": "fade"
-      },
-      "logo": {
-        "src": ""
       },
       "breaking": {
         "effectIn": "wipe-up",
@@ -939,9 +934,6 @@
           "name": {
             "--fg": "#D0D0D4"
           },
-          "logo": {
-            "--logo-filter": "grayscale(1)"
-          },
           "breaking": {
             "--label-bg": "#3A3B40"
           },
@@ -956,12 +948,19 @@
           },
           "countdown": {
             "--label-bg": "#3A3B40"
+          },
+          "logo": {
+            "--logo-filter": "grayscale(1)"
           }
         },
         "data": {
           "tag": {
             "text": "ATENÇÃO",
             "variant": "",
+            "effectIn": "fade",
+            "effectOut": "fade"
+          },
+          "headline": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
@@ -973,19 +972,15 @@
             "effectIn": "fade",
             "effectOut": "fade"
           },
-          "headline": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
-          "ticker": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
           "live": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
           "breaking": {
+            "effectIn": "fade",
+            "effectOut": "fade"
+          },
+          "ticker": {
             "effectIn": "fade",
             "effectOut": "fade"
           }
@@ -994,7 +989,6 @@
     }
   },
   "claro": {
-    "id": "claro",
     "name": "Claro institucional",
     "description": "Visual claro e limpo para programas institucionais, entrevistas e conteúdo de serviço.",
     "vars": {
@@ -1024,12 +1018,6 @@
         "--fg": "#1A1A1A",
         "--sep-color": "#E30613"
       },
-      "live": {
-        "--time-bg": "#1A1A1A"
-      },
-      "credit": {
-        "--fg": "#1A1A1A"
-      },
       "infobox": {
         "--fg": "#1A1A1A",
         "--head-bg": "#1A1A1A"
@@ -1042,16 +1030,29 @@
         "--fg": "#1A1A1A",
         "--icon-bg": "#1A1A1A"
       },
+      "credit": {
+        "--fg": "#1A1A1A"
+      },
+      "live": {
+        "--time-bg": "#1A1A1A"
+      },
       "countdown": {
         "--label-bg": "#E30613"
       }
     },
     "data": {
+      "logo": {
+        "src": ""
+      },
       "tag": {
         "text": "AO VIVO",
         "variant": "",
         "effectIn": "fade",
         "effectOut": "fade"
+      },
+      "headline": {
+        "effectIn": "wipe",
+        "effectOut": "wipe"
       },
       "title": {
         "effectIn": "fade",
@@ -1060,13 +1061,6 @@
       "name": {
         "effectIn": "fade",
         "effectOut": "fade"
-      },
-      "headline": {
-        "effectIn": "wipe",
-        "effectOut": "wipe"
-      },
-      "logo": {
-        "src": ""
       }
     },
     "variations": {
@@ -1114,20 +1108,24 @@
           "ticker": {
             "--sep-color": "#8A8A8A"
           },
-          "logo": {
-            "--logo-filter": "grayscale(1)"
-          },
           "quote": {
             "--mark-color": "#8A8A8A"
           },
           "countdown": {
             "--label-bg": "#4A4A4A"
+          },
+          "logo": {
+            "--logo-filter": "grayscale(1)"
           }
         },
         "data": {
           "tag": {
             "text": "ATENÇÃO",
             "variant": "",
+            "effectIn": "fade",
+            "effectOut": "fade"
+          },
+          "headline": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
@@ -1139,19 +1137,15 @@
             "effectIn": "fade",
             "effectOut": "fade"
           },
-          "headline": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
-          "ticker": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
           "live": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
           "breaking": {
+            "effectIn": "fade",
+            "effectOut": "fade"
+          },
+          "ticker": {
             "effectIn": "fade",
             "effectOut": "fade"
           }
@@ -1160,7 +1154,6 @@
     }
   },
   "eleicoes": {
-    "id": "eleicoes",
     "name": "Eleições / apuração",
     "description": "Tema para cobertura eleitoral: roxo profundo e ciano, com aberturas a partir do centro.",
     "vars": {
@@ -1181,9 +1174,6 @@
         "--st-b": "#00B8D9",
         "--st-c": "#1E0F4F"
       },
-      "tag": {
-        "--fg": "#0B0B2B"
-      },
       "title": {
         "--fg": "#0B0B2B",
         "--sub-color": "#0B0B2B"
@@ -1193,6 +1183,9 @@
         "--sub-color": "#0B0B2B"
       },
       "clock": {
+        "--fg": "#0B0B2B"
+      },
+      "tag": {
         "--fg": "#0B0B2B"
       },
       "live": {
@@ -1216,9 +1209,16 @@
       }
     },
     "data": {
+      "logo": {
+        "src": ""
+      },
       "tag": {
         "text": "APURAÇÃO",
         "variant": "",
+        "effectIn": "center",
+        "effectOut": "center"
+      },
+      "headline": {
         "effectIn": "center",
         "effectOut": "center"
       },
@@ -1229,13 +1229,6 @@
       "name": {
         "effectIn": "wipe",
         "effectOut": "wipe"
-      },
-      "headline": {
-        "effectIn": "center",
-        "effectOut": "center"
-      },
-      "logo": {
-        "src": ""
       },
       "breaking": {
         "effectIn": "center",
@@ -1300,9 +1293,6 @@
             "--st-b": "#BFC3CC",
             "--st-c": "#15151C"
           },
-          "logo": {
-            "--logo-filter": "grayscale(1)"
-          },
           "breaking": {
             "--label-bg": "#BFC3CC"
           },
@@ -1315,12 +1305,19 @@
           },
           "countdown": {
             "--label-bg": "#BFC3CC"
+          },
+          "logo": {
+            "--logo-filter": "grayscale(1)"
           }
         },
         "data": {
           "tag": {
             "text": "ATENÇÃO",
             "variant": "",
+            "effectIn": "fade",
+            "effectOut": "fade"
+          },
+          "headline": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
@@ -1332,19 +1329,15 @@
             "effectIn": "fade",
             "effectOut": "fade"
           },
-          "headline": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
-          "ticker": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
           "live": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
           "breaking": {
+            "effectIn": "fade",
+            "effectOut": "fade"
+          },
+          "ticker": {
             "effectIn": "fade",
             "effectOut": "fade"
           }
@@ -1353,7 +1346,6 @@
     }
   },
   "esporte": {
-    "id": "esporte",
     "name": "Esporte",
     "description": "Exemplo de tema temático: verde e amarelo com entradas inclinadas.",
     "vars": {
@@ -1473,19 +1465,15 @@
             "effectIn": "fade",
             "effectOut": "fade"
           },
+          "headline": {
+            "effectIn": "fade",
+            "effectOut": "fade"
+          },
           "title": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
           "name": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
-          "headline": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
-          "ticker": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
@@ -1496,13 +1484,16 @@
           "breaking": {
             "effectIn": "fade",
             "effectOut": "fade"
+          },
+          "ticker": {
+            "effectIn": "fade",
+            "effectOut": "fade"
           }
         }
       }
     }
   },
   "comercial": {
-    "id": "comercial",
     "name": "Temática / comercial",
     "description": "Paleta de marca (verde-água e dourado) para conteúdos temáticos e informes publicitários.",
     "vars": {
@@ -1632,6 +1623,10 @@
             "effectIn": "fade",
             "effectOut": "fade"
           },
+          "headline": {
+            "effectIn": "fade",
+            "effectOut": "fade"
+          },
           "title": {
             "effectIn": "fade",
             "effectOut": "fade"
@@ -1640,19 +1635,15 @@
             "effectIn": "fade",
             "effectOut": "fade"
           },
-          "headline": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
-          "ticker": {
-            "effectIn": "fade",
-            "effectOut": "fade"
-          },
           "live": {
             "effectIn": "fade",
             "effectOut": "fade"
           },
           "breaking": {
+            "effectIn": "fade",
+            "effectOut": "fade"
+          },
+          "ticker": {
             "effectIn": "fade",
             "effectOut": "fade"
           }

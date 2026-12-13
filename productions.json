@@ -6,6 +6,36 @@
     "profile": "avozdacidade",
     "items": [
       {
+        "id": "it-pums4wf",
+        "kind": "manchete",
+        "label": "Abertura",
+        "notes": "",
+        "data": {
+          "title": "Cidade",
+          "sub": "",
+          "headline": "Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março",
+          "mode": "auto",
+          "urgent": false,
+          "variation": "",
+          "profile": ""
+        }
+      },
+      {
+        "id": "it-ryaamx7",
+        "kind": "manchete",
+        "label": "VT 1 — Incêndio",
+        "notes": "",
+        "data": {
+          "title": "Urgente",
+          "sub": "",
+          "headline": "Incêndio atinge depósito no bairro Industrial | Bombeiros controlam as chamas",
+          "mode": "auto",
+          "urgent": false,
+          "variation": "",
+          "profile": ""
+        }
+      },
+      {
         "id": "it-rtsgoqm",
         "kind": "live",
         "label": "Link — Ana Lima",
@@ -17,6 +47,21 @@
           "detail": "Repórter Ana Lima",
           "showTime": true,
           "timezone": ""
+        }
+      },
+      {
+        "id": "it-na6r4s6",
+        "kind": "manchete",
+        "label": "VT 2 — Saúde",
+        "notes": "",
+        "data": {
+          "title": "Saúde",
+          "sub": "",
+          "headline": "Campanha de vacinação é ampliada para todas as idades",
+          "mode": "auto",
+          "urgent": false,
+          "variation": "",
+          "profile": ""
         }
       },
       {
@@ -79,6 +124,21 @@
         }
       },
       {
+        "id": "it-9c2jg8o",
+        "kind": "manchete",
+        "label": "Entrevista — trânsito",
+        "notes": "",
+        "data": {
+          "title": "Trânsito",
+          "sub": "Ao vivo",
+          "headline": "Moradores cobram semáforo no cruzamento da Rua 7 | Prefeitura promete estudo",
+          "mode": "auto",
+          "urgent": false,
+          "variation": "",
+          "profile": ""
+        }
+      },
+      {
         "id": "it-2gc79xb",
         "kind": "countdown",
         "label": "Volta do intervalo",
@@ -109,11 +169,51 @@
     ],
     "guests": [
       {
-        "id": "gc-3ez8ybt",
+        "id": "gc-pfbrd50",
         "kind": "gc",
         "notes": "",
-        "name": "Carla Kamel",
+        "name": "Carla Abu Câmbio",
         "role": "Apresentadora",
+        "duration": 8
+      },
+      {
+        "id": "gc-uohz8ks",
+        "kind": "gc",
+        "notes": "",
+        "name": "João Mendes",
+        "role": "Secretário de Obras",
+        "duration": 8
+      },
+      {
+        "id": "gc-a40i4dm",
+        "kind": "gc",
+        "notes": "",
+        "name": "Dra. Marta Silva",
+        "role": "Secretária de Saúde",
+        "duration": 8
+      },
+      {
+        "id": "gc-xi7hfsf",
+        "kind": "gc",
+        "notes": "",
+        "name": "Cap. Ricardo Alves",
+        "role": "Corpo de Bombeiros",
+        "duration": 8
+      },
+      {
+        "id": "gc-tdk6czp",
+        "kind": "gc",
+        "notes": "",
+        "name": "Seu Antônio",
+        "role": "Morador do bairro Industrial",
+        "duration": 6
+      },
+      {
+        "id": "gc-mlesl1o",
+        "kind": "gc",
+        "notes": "",
+        "name": "Cido Ferrai",
+        "role": "Prefeito",
         "duration": 8
       }
     ],
@@ -215,142 +315,7 @@
         ]
       }
     ],
-    "lastTaken": "it-ryaamx7",
-    "updatedAt": 1797183806089
-  },
-  "a-voz-da-cidade-base": {
-    "id": "a-voz-da-cidade-base",
-    "name": "A Voz da Cidade - Base",
-    "notes": "",
-    "profile": "avozdacidade",
-    "items": [
-      {
-        "id": "it-xahfkvu",
-        "kind": "live",
-        "label": "Tag AO VIVO",
-        "notes": "",
-        "data": {
-          "kind": "aovivo",
-          "label": "",
-          "location": "Jardim do Bosque",
-          "detail": "",
-          "showTime": false,
-          "timezone": ""
-        }
-      },
-      {
-        "id": "it-b9b0vb0",
-        "kind": "manchete",
-        "label": "VT - VAZAMENTO DE ÁGUA BOSQUE",
-        "notes": "",
-        "data": {
-          "title": "ÁGUAS DE MATÃO",
-          "sub": "VAZAMENTO DE ÁGUA",
-          "headline": "VAZAMENTO DE ÁGUA NO JARDIM DO BOSQUE|\nVAZAMENTO COMEÇOU APÓS OBRAS DA CONCESSIONÁRIA",
-          "mode": "auto",
-          "urgent": false,
-          "variation": "",
-          "profile": ""
-        }
-      },
-      {
-        "id": "it-mkxsdkn",
-        "kind": "manchete",
-        "label": "VIVO - Buracos Major",
-        "notes": "",
-        "data": {
-          "title": "PROBLEMAS NA RUA",
-          "sub": "",
-          "headline": "BURACOS NA RUA MAJOR JOAQUIN GABRIEL DE CARVALHO|\nPREOCUPAM MOTORISTAS DO JARDIM DO BOSQUE",
-          "mode": "auto",
-          "urgent": false,
-          "variation": "",
-          "profile": ""
-        }
-      },
-      {
-        "id": "it-klj16va",
-        "kind": "breaking",
-        "label": "VT Plantao",
-        "notes": "",
-        "data": {
-          "label": "URGENTE",
-          "text": "Plantao Polícial",
-          "sub": "",
-          "variation": ""
-        }
-      }
-    ],
-    "guests": [
-      {
-        "id": "gc-j48klxh",
-        "kind": "gc",
-        "notes": "",
-        "name": "Carla Kamel",
-        "role": "Apresentadora",
-        "duration": 8
-      },
-      {
-        "id": "gc-xvdy94v",
-        "kind": "gc",
-        "notes": "",
-        "name": "Deyvi Souza",
-        "role": "Repórter",
-        "duration": 3
-      },
-      {
-        "id": "gc-ejjkw3m",
-        "kind": "gc",
-        "notes": "",
-        "name": "Carla Kamel",
-        "role": "Repórter",
-        "duration": 3
-      }
-    ],
-    "groups": [
-      {
-        "id": "gr-9mx09y1",
-        "kind": "group",
-        "name": "Base (Ticker)",
-        "structural": true,
-        "stagger": 120,
-        "notes": "",
-        "items": [
-          {
-            "id": "it-qul1g1u",
-            "kind": "logo",
-            "label": "",
-            "notes": "",
-            "data": {
-              "src": "img/a-voz-da-cidade.png"
-            }
-          },
-          {
-            "id": "it-ghwxqln",
-            "kind": "ticker",
-            "label": "",
-            "notes": "",
-            "data": {
-              "items": [
-                "Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região"
-              ],
-              "speed": 150
-            }
-          },
-          {
-            "id": "it-6skvp2a",
-            "kind": "clock",
-            "label": "",
-            "notes": "",
-            "data": {
-              "format": "HH:mm A",
-              "timezone": ""
-            }
-          }
-        ]
-      }
-    ],
-    "lastTaken": "it-klj16va",
-    "updatedAt": 1797180172933
+    "lastTaken": "it-pums4wf",
+    "updatedAt": 1797200741441
   }
 }

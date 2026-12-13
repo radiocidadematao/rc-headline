@@ -28,6 +28,7 @@ const FILES = {
   productions: path.join(ROOT, 'productions.json'),
 };
 const USERS_FILE = path.join(ROOT, 'users.json'); // usuários da página de campo
+const COMMERCIALS_FILE = path.join(ROOT, 'commercials.json'); // clientes e GCs dos comerciais
 const ASRUN_DIR = path.join(ROOT, 'asrun');     // relatório as-run (CSV por dia)
 const BACKUP_DIR = path.join(ROOT, 'backups');  // backups automáticos do projeto
 const NAME_ANIM_MARGIN_MS = 800;
@@ -282,7 +283,7 @@ function freshElements() {
 let state = {
   elements: freshElements(),
   look: { profile: profiles[config.defaultProfile] ? config.defaultProfile : 'normal', variation: 'normal', overrides: {} },
-  saved: { logo: null, effects: {} },   // posição da logo e animações fixadas pelo operador
+  saved: { logo: null, effects: {}, commercialIdx: {} },   // posição da logo, animações fixadas, rodízio dos GCs de cada cliente
   takeover: null,       // exibição externa ativa (VT comercial / equipe de campo)
   suspended: null,      // playout do operador guardado durante a exibição externa
   fieldBlocked: false,  // operador bloqueou disparos da equipe de campo
@@ -328,6 +329,7 @@ if (config.persistState) {
     }
     if (saved.saved && saved.saved.logo) state.saved.logo = logoPos(saved.saved.logo);
     if (saved.saved && saved.saved.effects) state.saved.effects = sanitizeEffects(saved.saved.effects);
+    if (saved.saved && saved.saved.commercialIdx && typeof saved.saved.commercialIdx === 'object') state.saved.commercialIdx = saved.saved.commercialIdx;
     if (saved.takeover && saved.suspended) { state.takeover = saved.takeover; state.suspended = saved.suspended; }
     state.fieldBlocked = !!saved.fieldBlocked;
     console.log('[state] estado anterior restaurado de state.json');
@@ -638,7 +640,7 @@ function asRun(source, element, action, text, delay) {
   const now = Date.now() + (Number(delay) || 0);
   const { date, time } = localParts(now);
   const file = path.join(ASRUN_DIR, `${date}.csv`);
-  const label = element === 'perfil' ? 'perfil' : (S.ELEMENT_LABELS[element] || element);
+  const label = element === 'perfil' ? 'perfil' : element === 'commercial' ? 'VT comercial' : (S.ELEMENT_LABELS[element] || element);
   const act = { in: 'ENTROU', out: 'SAIU', look: 'TROCA' }[action] || action;
   const row = [date, time, source, label, act, text, state.look.profile, S.VARIATION_LABELS[state.look.variation] || '', Number(delay) || 0].map(csvCell).join(';') + '\r\n';
   try {
@@ -761,6 +763,132 @@ function takeoverInfo() {
   };
 }
 
+/* ===================================== Comerciais (commercials.json) */
+// Base de clientes para o disparo automático de VTs:
+// { "clients": [ { id, name, active, profile, variation, clock, mode, notes,
+//   gcs: [ { id, label, title, headline, ticker: [], duration, active, validFrom, validUntil } ] } ] }
+// O arquivo pode ser editado à mão: é relido sempre que muda no disco.
+let commercialsCache = { mtime: -1, clients: [] };
+const slug = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+function sanitizeGc(g, i) {
+  g = g && typeof g === 'object' ? g : {};
+  const ticker = (Array.isArray(g.ticker) ? g.ticker : String(g.ticker || '').split(/\r?\n/)).map((x) => String(x).trim()).filter(Boolean).slice(0, 30).map((x) => x.slice(0, 300));
+  return {
+    id: slug(g.id) || `gc-${i + 1}`,
+    label: String(g.label || g.title || `GC ${i + 1}`).slice(0, 80),
+    title: String(g.title || '').slice(0, 120),
+    headline: String(g.headline || '').slice(0, 300),
+    ticker,
+    duration: Math.max(0, Math.min(3600, Math.round(Number(g.duration) || 0))),
+    active: g.active !== false,
+    validFrom: DATE_RE.test(g.validFrom || '') ? g.validFrom : '',
+    validUntil: DATE_RE.test(g.validUntil || '') ? g.validUntil : '',
+  };
+}
+function sanitizeClient(c) {
+  c = c && typeof c === 'object' ? c : {};
+  const name = String(c.name || '').trim().slice(0, 120);
+  const out = {
+    id: slug(c.id) || slug(name),
+    name: name || String(c.id || ''),
+    active: c.active !== false,
+    profile: c.profile === '' ? '' : String(c.profile || 'comercial').slice(0, 60),
+    variation: S.toVariation(c.variation) || 'normal',
+    clock: c.clock !== false,
+    mode: ['sequence', 'first', 'random'].includes(c.mode) ? c.mode : 'sequence',
+    notes: String(c.notes || '').slice(0, 1000),
+    gcs: [],
+  };
+  const seen = new Set();
+  (Array.isArray(c.gcs) ? c.gcs : []).slice(0, 50).forEach((g, i) => {
+    const x = sanitizeGc(g, i);
+    while (seen.has(x.id)) x.id += '-2';
+    seen.add(x.id); out.gcs.push(x);
+  });
+  return out;
+}
+function commercialClients() {
+  let mtime = 0;
+  try { mtime = fs.statSync(COMMERCIALS_FILE).mtimeMs; } catch (e) { mtime = 0; }
+  if (mtime !== commercialsCache.mtime) {
+    let raw;
+    try { raw = mtime ? JSON.parse(fs.readFileSync(COMMERCIALS_FILE, 'utf8')) : { clients: [] }; }
+    catch (e) { console.error('[comerciais] commercials.json inválido — mantendo a versão anterior:', e.message); return commercialsCache.clients; }
+    const list = Array.isArray(raw) ? raw : Array.isArray(raw.clients) ? raw.clients : [];
+    const seen = new Set();
+    commercialsCache = { mtime, clients: list.map(sanitizeClient).filter((c) => c.id && !seen.has(c.id) && seen.add(c.id)) };
+  }
+  return commercialsCache.clients;
+}
+function saveCommercials(clients) {
+  const seen = new Set();
+  const list = clients.map(sanitizeClient).filter((c) => c.id && !seen.has(c.id) && seen.add(c.id));
+  const tmp = COMMERCIALS_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify({ clients: list }, null, 2));
+  fs.renameSync(tmp, COMMERCIALS_FILE);
+  commercialsCache = { mtime: fs.statSync(COMMERCIALS_FILE).mtimeMs, clients: list };
+  scheduleBackup();
+  broadcast('commercials', { count: list.length, updatedAt: Date.now() });
+  return list;
+}
+/** Cliente pelo id ou pelo nome (sem diferenciar maiúsculas e acentos). */
+function findClient(key) {
+  const k = slug(key);
+  if (!k) throw new ApiError(400, 'informe o cliente ("client": id ou nome)');
+  const list = commercialClients();
+  const c = list.find((x) => x.id === k) || list.find((x) => slug(x.name) === k);
+  if (!c) throw new ApiError(404, `cliente não cadastrado em commercials.json: "${key}"`);
+  return c;
+}
+/** GCs que podem ir ao ar hoje (ativos e dentro da validade). */
+function validGcs(c, today) {
+  return c.gcs.filter((g) => g.active && (!g.validFrom || g.validFrom <= today) && (!g.validUntil || g.validUntil >= today) && (g.headline || g.ticker.length));
+}
+function pickGc(c, gcKey) {
+  const today = localParts(Date.now()).date;
+  if (gcKey) {
+    const g = c.gcs.find((x) => x.id === slug(gcKey) || slug(x.label) === slug(gcKey));
+    if (!g) throw new ApiError(404, `GC "${gcKey}" não existe para ${c.name}`);
+    if (!validGcs(c, today).includes(g)) throw new ApiError(409, `GC "${g.label}" de ${c.name} está inativo, fora da validade ou vazio`);
+    return g;
+  }
+  const ok = validGcs(c, today);
+  if (!ok.length) throw new ApiError(409, `${c.name} não tem GC ativo e válido para hoje (${today})`);
+  if (c.mode === 'first') return ok[0];
+  if (c.mode === 'random') return ok[Math.floor(Math.random() * ok.length)];
+  const idx = state.saved.commercialIdx || (state.saved.commercialIdx = {});
+  const n = ((Number(idx[c.id]) || 0)) % ok.length;
+  idx[c.id] = n + 1;
+  return ok[n];
+}
+/** Parâmetros de /api/commercial/start a partir do cadastro. */
+function commercialParams(c, g, extra) {
+  const p = {
+    client: c.name, id: `${c.id}/${g.id}`, note: g.label,
+    title: g.title, headline: g.headline, clock: c.clock,
+    duration: extra.duration !== undefined && extra.duration !== '' ? Number(extra.duration) : g.duration,
+    replace: true,
+  };
+  if (g.ticker.length) p.ticker = g.ticker;
+  if (c.profile) p.profile = c.profile;
+  if (c.variation && c.variation !== 'normal') p.variation = c.variation;
+  else if (c.profile) p.variation = 'normal';
+  if (extra.cut !== undefined) p.cut = extra.cut;
+  return p;
+}
+function commercialStats(today) {
+  const rows = asRunRows(today) || [];
+  const out = {};
+  for (const r of rows) {
+    if (r.elemento !== 'VT comercial' || r.acao !== 'ENTROU') continue;
+    const name = String(r.texto || '').split(' · ')[0];
+    const o = out[name] || (out[name] = { today: 0, last: '' });
+    o.today++; o.last = r.hora;
+  }
+  return out;
+}
+
 /* ======================================== Usuários da página de campo */
 // users.json: [{ "name": "Ana Lima", "user": "ana", "password": "senha" }]
 // Lido a cada login: editar o arquivo vale na hora, sem reiniciar.
@@ -849,6 +977,13 @@ function takeoverStart(kind, params, source) {
     state.suspended = { elements: JSON.parse(JSON.stringify(state.elements)), look: JSON.parse(JSON.stringify(state.look)), at: now };
     cmds.push({ group: 'all', action: 'out', cut: S.toBool(params.cut || false) });
   }
+  if (!fresh && S.toBool(params.replace || false)) {
+    // troca de cliente com o VT no ar: sai o que o novo GC não tem
+    const keep = new Set(graphics.map((c) => c.element));
+    for (const el of ['headline', 'title', 'ticker', 'clock', 'tag', 'live', 'credit', 'logo', 'name']) {
+      if (!keep.has(el) && state.elements[el].visible) cmds.push({ element: el, action: 'out', cut: S.toBool(params.cut || false) });
+    }
+  }
   if (params.profile || params.variation) cmds.push({ profile: params.profile ? String(params.profile) : undefined, variation: params.variation || undefined, keepOverrides: true });
   const base = fresh && !S.toBool(params.cut || false) ? 550 : 0;
   graphics.forEach((c) => cmds.push({ ...c, cut: S.toBool(params.cut || false), delay: (c.delay || 0) + base }));
@@ -866,6 +1001,9 @@ function takeoverStart(kind, params, source) {
     owner: params._owner || (cur && !fresh ? cur.owner : '') || '',
   };
   const executed = run(cmds, `${kind}:${source}`);
+  if (kind === 'commercial' && (fresh || (cur && (cur.client !== state.takeover.client || cur.id !== state.takeover.id)))) {
+    asRun(source, 'commercial', 'in', [state.takeover.client, state.takeover.note].filter(Boolean).join(' · '), 0);
+  }
   clearTimeout(timers.takeover);
   if (state.takeover.endsAt) {
     timers.takeover = setTimeout(() => { try { takeoverEnd('tempo esgotado', 'timer'); } catch (e) { /* já encerrado */ } }, state.takeover.endsAt - now);
@@ -883,6 +1021,7 @@ function takeoverEnd(reason, source, opts = {}) {
   state.takeover = null;
   state.suspended = null;
   const executed = run([{ group: 'all', action: 'out', cut: !!opts.cut }], `${t.kind}:${source}`);
+  if (t.kind === 'commercial') asRun(source, 'commercial', 'out', `${[t.client, t.note].filter(Boolean).join(' · ')} (${reason}, ${Math.round((Date.now() - t.startedAt) / 1000)} s)`, 0);
   if (snap && opts.restore !== false) {
     const wait = opts.cut ? 0 : 600;
     // dados de todos os elementos voltam; os que estavam no ar entram de novo
@@ -982,6 +1121,7 @@ function exportProject() {
     format: 'rc-headline-project', version: S.VERSION, exportedAt: new Date().toISOString(),
     config: { groups: config.groups, stagger: config.stagger, defaultProfile: config.defaultProfile },
     look: state.look, saved: state.saved, elements, profiles, presets, productions,
+    commercials: { clients: commercialClients() },
   };
 }
 
@@ -1024,7 +1164,8 @@ function importProject(pj, source) {
     const st = S.toStyle((look.overrides || {})[scope]);
     if (Object.keys(st).length) state.look.overrides[scope] = st;
   }
-  state.saved = { logo: pj.saved && pj.saved.logo ? logoPos(pj.saved.logo) : null, effects: sanitizeEffects(pj.saved && pj.saved.effects) };
+  state.saved = { logo: pj.saved && pj.saved.logo ? logoPos(pj.saved.logo) : null, effects: sanitizeEffects(pj.saved && pj.saved.effects), commercialIdx: {} };
+  if (pj.commercials && Array.isArray(pj.commercials.clients)) saveCommercials(pj.commercials.clients);
   state.takeover = null; state.suspended = null; clearTimeout(timers.takeover);
   state.elements = freshElements();
   for (const el of S.ELEMENTS) {
@@ -1192,6 +1333,21 @@ async function handleApi(req, res, url) {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="${f}"` });
     return fs.createReadStream(path.join(BACKUP_DIR, f)).pipe(res);
   }
+  // ----- Cadastro de comerciais (leitura)
+  if (p0 === 'commercials' && req.method === 'GET') {
+    const list = commercialClients();
+    if (parts[1] === 'export') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="commercials.json"' });
+      return res.end(JSON.stringify({ clients: list }, null, 2));
+    }
+    const today = localParts(Date.now()).date;
+    const stats = commercialStats(today);
+    const info = (c) => ({ ...c, validToday: validGcs(c, today).map((g) => g.id), stats: stats[c.name] || { today: 0, last: '' } });
+    if (!parts[1]) return json(res, 200, { ok: true, today, file: path.basename(COMMERCIALS_FILE), clients: list.map(info) });
+    const c = list.find((x) => x.id === slug(parts[1]));
+    if (!c) throw new ApiError(404, `cliente inexistente: "${parts[1]}"`);
+    return json(res, 200, { ok: true, today, client: info(c) });
+  }
   // ----- Rodízio
   if (p0 === 'rotation' && req.method === 'GET' && !parts[1]) return json(res, 200, { ok: true, ...rotationInfo() });
   if (p0 === 'variation' && req.method === 'GET' && !parts[1]) {
@@ -1266,6 +1422,15 @@ async function handleApi(req, res, url) {
     const t = state.takeover;
     // um repórter não mexe na exibição de outro (o operador pode encerrar qualquer uma)
     const foreign = sess && t && t.kind === 'field' && t.owner && t.owner !== sess.user;
+    if (p0 === 'commercial' && op === 'auto') {
+      // disparo automático: só o cliente; os GCs vêm de commercials.json
+      const c = findClient(parts[2] || params.client || params.name || params.id);
+      if (!c.active) throw new ApiError(409, `${c.name} está inativo no cadastro`);
+      const g = pickGc(c, parts[3] || params.gc);
+      const executed = takeoverStart('commercial', commercialParams(c, g, params), src);
+      persist();
+      return json(res, 200, { ok: true, client: { id: c.id, name: c.name }, gc: g, takeover: takeoverInfo(), executed });
+    }
     if (p0 === 'field' && op === 'me') {
       if (!sess) throw new ApiError(400, 'rota da página de campo: envie X-Field-Session');
       const lk = effectiveLook();
@@ -1305,12 +1470,49 @@ async function handleApi(req, res, url) {
       const executed = takeoverEnd(p0 === 'commercial' ? 'fim do VT' : 'fim pela equipe de campo', src, { cut: S.toBool(params.cut || false) });
       return json(res, 200, { ok: true, takeover: takeoverInfo(), executed });
     }
-    throw new ApiError(404, p0 === 'field' ? 'use /api/field/login, /me, /start, /update, /guest, /guest-out, /end ou /logout' : `use /api/${p0}/start, /update ou /end`);
+    throw new ApiError(404, p0 === 'field' ? 'use /api/field/login, /me, /start, /update, /guest, /guest-out, /end ou /logout' : 'use /api/commercial/auto, /start, /update ou /end');
   }
 
   /* ------------------------------------------------- Comandos (token) */
   if (!authorized(req, url, params)) return json(res, 401, { ok: false, error: 'token inválido ou ausente' });
   const source = clientIp(req);
+
+  // ----- Cadastro de comerciais (gravação)
+  //   POST /api/commercials/{id}          cria/atualiza o cliente (com os GCs)
+  //   POST /api/commercials/{id}/delete   exclui
+  //   POST /api/commercials/import        substitui a base: {"clients":[...]}
+  if (p0 === 'commercials' && parts[1]) {
+    let list = commercialClients().slice();
+    if (parts[1] === 'import') {
+      const src = params.clients || (params.data && params.data.clients) || (Array.isArray(params) ? params : null);
+      if (!Array.isArray(src)) throw new ApiError(400, 'envie {"clients":[...]}');
+      list = saveCommercials(params.merge ? list.filter((c) => !src.some((n) => slug(n.id || n.name) === c.id)).concat(src) : src);
+      addLog(source, { note: `comerciais: base importada (${list.length} clientes)` });
+      return json(res, 200, { ok: true, count: list.length });
+    }
+    const id = slug(parts[1]);
+    if (parts[2] === 'delete' || req.method === 'DELETE') {
+      if (!list.some((c) => c.id === id)) throw new ApiError(404, `cliente inexistente: "${parts[1]}"`);
+      saveCommercials(list.filter((c) => c.id !== id));
+      if (state.saved.commercialIdx) delete state.saved.commercialIdx[id];
+      addLog(source, { note: `comerciais: cliente "${id}" excluído` });
+      return json(res, 200, { ok: true, deleted: id });
+    }
+    if (parts[2]) throw new ApiError(404, 'use POST /api/commercials/{id} ou /api/commercials/{id}/delete');
+    const prev = list.find((c) => c.id === id);
+    const renameFrom = params.renameFrom ? slug(params.renameFrom) : '';
+    const merged = sanitizeClient({ ...(prev || {}), ...params, id });
+    if (!merged.name) throw new ApiError(400, 'informe o nome do cliente');
+    if (renameFrom && renameFrom !== id) {
+      if (list.some((c) => c.id === id)) throw new ApiError(409, `já existe um cliente com o id "${id}"`);
+      list = list.filter((c) => c.id !== renameFrom);
+    }
+    const i = list.findIndex((c) => c.id === id);
+    if (i >= 0) list[i] = merged; else list.push(merged);
+    saveCommercials(list);
+    addLog(source, { note: `comerciais: cliente "${merged.name}" ${prev ? 'atualizado' : 'criado'}` });
+    return json(res, 200, { ok: true, created: !prev, client: merged });
+  }
 
   // ----- Controle da exibição externa pelo operador
   if (p0 === 'takeover') {
@@ -1670,6 +1872,7 @@ function serveStatic(req, res, url) {
   if (p === '/control') p = '/control.html';
   if (p === '/producao') p = '/producao.html';
   if (p === '/campo') p = '/campo.html';
+  if (p === '/comerciais') p = '/comerciais.html';
   const file = path.normalize(path.join(PUBLIC_DIR, p));
   if (!file.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end('forbidden'); }
   fs.stat(file, (err, st) => {
@@ -1707,6 +1910,7 @@ server.listen(config.port, config.host, () => {
   console.log(`  Painel de controle:           ${base}/control.html`);
   console.log(`  Produção (operação rápida):   ${base}/producao.html`);
   console.log(`  Campo (celular, com login):   ${base}/campo.html  · ${loadUsers().length} usuário(s) em users.json`);
+  console.log(`  Comerciais (clientes e GCs):  ${base}/comerciais.html  · ${commercialClients().length} cliente(s) em commercials.json`);
   console.log(`  API:                          ${base}/api   (esquema: ${base}/api/schema)`);
   console.log(`  Perfil ativo: ${state.look.profile} (${S.VARIATION_LABELS[state.look.variation]}) · Token: ${config.token ? 'ativado' : 'desativado'}`);
   console.log(`  As-run: ${ASRUN_DIR} · Backups: ${BACKUP_DIR}`);

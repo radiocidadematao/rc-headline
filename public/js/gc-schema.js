@@ -11,7 +11,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '2.6.0';
+  const VERSION = '2.7.0';
 
   /* ------------------------------------------------------------ Elementos */
   const ELEMENTS = ['tag', 'title', 'name', 'headline', 'ticker', 'clock', 'live', 'credit', 'countdown', 'logo', 'breaking', 'infobox', 'quote', 'social', 'stinger'];

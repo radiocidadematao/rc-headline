@@ -1,0 +1,169 @@
+{
+  "clients": [
+    {
+      "id": "bom-preco",
+      "name": "Supermercado Bom Preço",
+      "active": true,
+      "profile": "comercial",
+      "variation": "normal",
+      "clock": true,
+      "mode": "sequence",
+      "notes": "Contrato até março. Alternar as ofertas a cada intervalo.",
+      "gcs": [
+        {
+          "id": "picanha",
+          "label": "Oferta picanha",
+          "title": "Oferta da semana",
+          "headline": "Picanha a R$ 49,90 o quilo | Só neste fim de semana",
+          "ticker": [
+            "Aberto todos os dias até 22h",
+            "Entrega grátis acima de R$ 150"
+          ],
+          "duration": 30,
+          "active": true,
+          "validFrom": "",
+          "validUntil": ""
+        },
+        {
+          "id": "hortifruti",
+          "label": "Terça do hortifrúti",
+          "title": "Terça verde",
+          "headline": "Frutas e verduras com até 40% de desconto",
+          "ticker": [
+            "Toda terça-feira",
+            "Bom Preço — perto de você"
+          ],
+          "duration": 30,
+          "active": true,
+          "validFrom": "",
+          "validUntil": ""
+        }
+      ]
+    },
+    {
+      "id": "auto-center-avenida",
+      "name": "Auto Center Avenida",
+      "active": true,
+      "profile": "comercial",
+      "variation": "normal",
+      "clock": true,
+      "mode": "first",
+      "notes": "",
+      "gcs": [
+        {
+          "id": "revisao",
+          "label": "Revisão completa",
+          "title": "Auto Center Avenida",
+          "headline": "Revisão completa em até 10x sem juros",
+          "ticker": [
+            "Av. Brasil, 1500",
+            "Agende: (11) 4000-0000"
+          ],
+          "duration": 20,
+          "active": true,
+          "validFrom": "",
+          "validUntil": ""
+        }
+      ]
+    },
+    {
+      "id": "clinica-sorriso",
+      "name": "Clínica Sorriso",
+      "active": true,
+      "profile": "comercial",
+      "variation": "normal",
+      "clock": false,
+      "mode": "sequence",
+      "notes": "Campanha de dezembro.",
+      "gcs": [
+        {
+          "id": "clareamento",
+          "label": "Clareamento dezembro",
+          "title": "Clínica Sorriso",
+          "headline": "Clareamento dental com 30% de desconto | Válido em dezembro",
+          "ticker": [],
+          "duration": 25,
+          "active": true,
+          "validFrom": "2026-12-01",
+          "validUntil": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "id": "199dabuscardi",
+      "name": "199 Da Buscardi",
+      "active": true,
+      "profile": "avozdacidade",
+      "variation": "normal",
+      "clock": true,
+      "mode": "sequence",
+      "notes": "versão do comercial 001",
+      "gcs": [
+        {
+          "id": "gc-1",
+          "label": "GC 1",
+          "title": "",
+          "headline": "199 da buscardi|Av. Sinharinha Frota, 1660 / (16) 99482-2312 / (16) 3384-2933",
+          "ticker": [
+            "Venha conferir as novidades para o natal na loja 199 da buscardi",
+            "todos os items em promoções",
+            "pisca-pisca para enfeitar toda a sua casa"
+          ],
+          "duration": 0,
+          "active": true,
+          "validFrom": "",
+          "validUntil": ""
+        }
+      ]
+    },
+    {
+      "id": "colorirtintas",
+      "name": "Colorir Tintas",
+      "active": true,
+      "profile": "avozdacidade",
+      "variation": "normal",
+      "clock": true,
+      "mode": "sequence",
+      "notes": "",
+      "gcs": [
+        {
+          "id": "gc-1",
+          "label": "GC 1",
+          "title": "venha comprar tinta!",
+          "headline": "COLORIR TINTAS|Avenida São Paulo, 620 / Telefone: (16) 99842-3342",
+          "ticker": [
+            "Venha ver todas as opções incríveis de tintas que temos para você pintar tudo o que quiser",
+            "Todas as tintas são de extrema qualidade"
+          ],
+          "duration": 0,
+          "active": true,
+          "validFrom": "",
+          "validUntil": ""
+        }
+      ]
+    },
+    {
+      "id": "terceirosrestaurante",
+      "name": "Terceiros Restaurante",
+      "active": true,
+      "profile": "avozdacidade",
+      "variation": "normal",
+      "clock": true,
+      "mode": "sequence",
+      "notes": "",
+      "gcs": [
+        {
+          "id": "gc-1",
+          "label": "GC 1",
+          "title": "",
+          "headline": "TERCEIROS RESTAURANTE|Rua Cesário Motta, 1533 - Centro / Telefone: (16) 99332-2344",
+          "ticker": [],
+          "duration": 0,
+          "active": true,
+          "validFrom": "",
+          "validUntil": ""
+        }
+      ]
+    }
+  ]
+}

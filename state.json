@@ -5,7 +5,7 @@
       "data": {
         "text": "URGENTE",
         "variant": "",
-        "effectIn": "",
+        "effectIn": "skew",
         "effectOut": "skew",
         "effectSwap": "",
         "style": {},
@@ -15,13 +15,30 @@
       "since": 0
     },
     "title": {
-      "visible": false,
+      "visible": true,
       "data": {
-        "text": "Urgente",
+        "text": "Cidade",
         "sub": "",
         "variant": "",
-        "effectIn": "",
-        "effectOut": "",
+        "effectIn": "skew",
+        "effectOut": "skew",
+        "effectSwap": "",
+        "style": {},
+        "autoOut": 0
+      },
+      "until": 0,
+      "since": 1797200818276
+    },
+    "name": {
+      "visible": false,
+      "data": {
+        "name": "Carla Abu Câmbio",
+        "role": "Apresentadora",
+        "duration": 8,
+        "duckTitle": true,
+        "variant": "",
+        "effectIn": "skew",
+        "effectOut": "skew",
         "effectSwap": "",
         "style": {},
         "autoOut": 0
@@ -29,27 +46,10 @@
       "until": 0,
       "since": 0
     },
-    "name": {
-      "visible": false,
-      "data": {
-        "name": "Carla Kamel",
-        "role": "Apresentadora",
-        "duration": 8,
-        "duckTitle": true,
-        "variant": "",
-        "effectIn": "",
-        "effectOut": "",
-        "effectSwap": "",
-        "style": {},
-        "autoOut": 0
-      },
-      "until": 0,
-      "since": 1797183808108
-    },
     "headline": {
-      "visible": false,
+      "visible": true,
       "data": {
-        "text": "Incêndio atinge depósito no bairro Industrial | Bombeiros controlam as chamas",
+        "text": "Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março",
         "mode": "auto",
         "variant": "",
         "effectIn": "diagonal",
@@ -59,16 +59,17 @@
         "autoOut": 0
       },
       "until": 0,
-      "since": 0
+      "since": 1797200818156
     },
     "ticker": {
       "visible": true,
       "data": {
         "items": [
-          "Siga a rádio nas redes sociais: @radiocidadedematao e fique por dentro de tudo que acontece em Matão e região"
+          "Incêndio atinge depósito no bairro Industrial",
+          "Bombeiros pedem que moradores evitem a região"
         ],
         "separator": "|",
-        "speed": 150,
+        "speed": 170,
         "apply": "now",
         "variant": "",
         "effectIn": "",
@@ -78,7 +79,7 @@
         "autoOut": 0
       },
       "until": 0,
-      "since": 1797184132744
+      "since": 1797200817915
     },
     "clock": {
       "visible": true,
@@ -93,16 +94,16 @@
         "autoOut": 0
       },
       "until": 0,
-      "since": 1797184133978
+      "since": 1797200818035
     },
     "live": {
-      "visible": false,
+      "visible": true,
       "data": {
         "kind": "aovivo",
         "label": "",
-        "location": "Jardim do Bosque",
-        "detail": "",
-        "showTime": false,
+        "location": "Praça da Matriz",
+        "detail": "Repórter Ana Lima",
+        "showTime": true,
         "timezone": "America/Sao_Paulo",
         "dot": true,
         "variant": "",
@@ -113,7 +114,7 @@
         "autoOut": 0
       },
       "until": 0,
-      "since": 0
+      "since": 1797200818396
     },
     "credit": {
       "visible": false,
@@ -127,7 +128,8 @@
         "style": {},
         "autoOut": 0
       },
-      "until": 0
+      "until": 0,
+      "since": 0
     },
     "countdown": {
       "visible": false,
@@ -152,29 +154,29 @@
       "until": 0
     },
     "logo": {
-      "visible": true,
+      "visible": false,
       "data": {
         "src": "img/a-voz-da-cidade.png",
         "alt": "A Voz da Cidade",
-        "anchor": "bottom-right",
-        "x": 32,
+        "anchor": "lowerthird",
+        "x": 0,
         "y": 0,
-        "scale": 0.7,
+        "scale": 1,
         "variant": "",
-        "effectIn": "slide-left",
-        "effectOut": "slide-left",
+        "effectIn": "pop",
+        "effectOut": "fade",
         "effectSwap": "",
         "style": {},
         "autoOut": 0
       },
       "until": 0,
-      "since": 1797184132377
+      "since": 0
     },
     "breaking": {
       "visible": false,
       "data": {
         "label": "URGENTE",
-        "text": "Plantao Polícial",
+        "text": "",
         "sub": "",
         "variant": "",
         "effectIn": "",
@@ -229,7 +231,8 @@
         "style": {},
         "autoOut": 0
       },
-      "until": 0
+      "until": 0,
+      "since": 0
     },
     "stinger": {
       "visible": false,
@@ -243,8 +246,7 @@
         "style": {},
         "autoOut": 0
       },
-      "until": 0,
-      "since": 1797184023627
+      "until": 0
     }
   },
   "look": {
@@ -253,32 +255,16 @@
     "overrides": {}
   },
   "saved": {
-    "logo": {
-      "anchor": "bottom-right",
-      "x": 32,
-      "y": 0,
-      "scale": 0.7
-    },
-    "effects": {
-      "tag": {
-        "effectIn": ""
-      },
-      "title": {
-        "effectIn": "",
-        "effectOut": ""
-      },
-      "name": {
-        "effectIn": "",
-        "effectOut": ""
-      },
-      "logo": {
-        "effectIn": "slide-left",
-        "effectOut": "slide-left"
-      }
+    "logo": null,
+    "effects": {},
+    "commercialIdx": {
+      "199dabuscardi": 1,
+      "colorirtintas": 1,
+      "terceirosrestaurante": 1
     }
   },
   "takeover": null,
   "suspended": null,
   "fieldBlocked": false,
-  "updatedAt": 1797184133979
+  "updatedAt": 1797200817794
 }

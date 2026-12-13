@@ -1,6 +1,5 @@
 {
   "abertura": {
-    "id": "abertura",
     "name": "Abertura do jornal",
     "description": "Barra do ticker e lower third em sequência.",
     "commands": [
@@ -16,7 +15,6 @@
     ]
   },
   "plantao": {
-    "id": "plantao",
     "name": "Entrar em plantão",
     "description": "Muda o perfil atual para a variação URGENTE e mostra a tag e o lower third.",
     "commands": [
@@ -35,7 +33,6 @@
     ]
   },
   "link-ao-vivo": {
-    "id": "link-ao-vivo",
     "name": "Link ao vivo",
     "description": "Mostra o selo de participação ao vivo com o local configurado.",
     "commands": [
@@ -49,7 +46,6 @@
     ]
   },
   "limpar-campo": {
-    "id": "limpar-campo",
     "name": "Limpar elementos de campo",
     "description": "Tira participação ao vivo e crédito de imagens.",
     "commands": [
@@ -60,7 +56,6 @@
     ]
   },
   "encerramento": {
-    "id": "encerramento",
     "name": "Encerramento",
     "description": "Tira tudo do ar e volta à variação NORMAL.",
     "commands": [
@@ -76,7 +71,6 @@
     ]
   },
   "avc-abertura": {
-    "id": "avc-abertura",
     "name": "A Voz da Cidade — abertura",
     "description": "Aplica o perfil do programa e coloca logo, ticker e lower third no ar.",
     "commands": [
@@ -101,7 +95,6 @@
     ]
   },
   "avc-urgente": {
-    "id": "avc-urgente",
     "name": "A Voz da Cidade — urgente",
     "description": "Muda para a variação urgente e mostra a tag.",
     "commands": [
@@ -116,7 +109,6 @@
     ]
   },
   "avc-dark": {
-    "id": "avc-dark",
     "name": "A Voz da Cidade — dark",
     "description": "Muda para a versão sóbria (fatais/policiais) e tira a tag.",
     "commands": [

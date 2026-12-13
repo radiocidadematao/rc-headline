@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RC Headline — Comerciais</title>
+<link rel="stylesheet" href="css/ui-themes.css">
+<script src="js/gc-uitheme.js"></script>
+<style>
+  /* ==========================================================================
+     RC HEADLINE — COMERCIAIS
+     Cadastro de clientes e GCs (commercials.json) usado pelo disparo
+     automático: POST /api/commercial/auto {"client":"id ou nome"}.
+     ========================================================================== */
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--fg); font:13px/1.4 var(--font); display:flex; flex-direction:column; overflow:hidden; }
+  button { font:inherit; color:var(--fg); background:var(--p3); border:1px solid var(--line2); border-radius:var(--radius); padding:var(--btn-pad); cursor:pointer; white-space:nowrap; }
+  button:hover { background:var(--hov); }
+  button:disabled { opacity:.4; pointer-events:none; }
+  button.ghost { background:transparent; }
+  button.pri { background:var(--sel); border-color:var(--sel); color:var(--on-sel); font-weight:700; }
+  button.take { background:var(--take); border-color:var(--take-l); color:#fff; font-weight:700; }
+  button.danger { background:var(--danger); border-color:var(--danger-l); color:#fff; }
+  button.sm { padding:3px 7px; font-size:11.5px; }
+  input, textarea, select { width:100%; font:inherit; color:var(--fg); background:var(--input); border:1px solid var(--line2); border-radius:var(--radius); padding:6px 8px; outline:none; }
+  input:focus, textarea:focus, select:focus { border-color:var(--sel); }
+  input[type=checkbox] { width:auto; accent-color:var(--sel); }
+  textarea { resize:vertical; line-height:1.35; }
+  label.f { display:flex; justify-content:space-between; gap:8px; font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); margin:10px 0 4px; }
+  label.f small { font-weight:500; text-transform:none; letter-spacing:0; color:var(--dim); }
+  .hint { font-size:11.5px; color:var(--dim); margin-top:4px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  .row4 { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+  .chk { display:flex; align-items:center; gap:7px; font-size:12.5px; cursor:pointer; user-select:none; }
+  [hidden] { display:none !important; }
+
+  /* topo */
+  header { flex:none; display:flex; align-items:center; gap:8px; padding:7px 12px; background:var(--p1); border-bottom:1px solid var(--line); }
+  .brand { font:900 14px var(--font); letter-spacing:.14em; color:var(--strong); white-space:nowrap; }
+  .brand b { color:var(--air); }
+  .sp { flex:1; }
+  .vt { display:flex; align-items:center; gap:8px; padding:3px 4px 3px 10px; border-radius:var(--radius); border:1px solid var(--line2); background:var(--p2); font-size:12px; min-width:0; }
+  .vt .d { width:9px; height:9px; border-radius:50%; background:var(--lt-off); flex:none; }
+  .vt b { letter-spacing:.08em; font-size:11px; }
+  .vt span { color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:360px; }
+  .vt.on { border-color:#8b5cf6; background:linear-gradient(90deg, rgba(124,58,237,.3), transparent), var(--p2); }
+  .vt.on .d { background:#a78bfa; animation:blink 1s infinite; }
+  .vt.field { border-color:#d97706; background:linear-gradient(90deg, rgba(217,119,6,.28), transparent), var(--p2); }
+  @keyframes blink { 50% { opacity:.3; } }
+  .led { width:8px; height:8px; border-radius:50%; background:var(--air); }
+  .led.on { background:var(--ok); }
+
+  /* corpo */
+  .main { flex:1; min-height:0; display:grid; grid-template-columns:300px minmax(0, 1fr); }
+  aside { border-right:1px solid var(--line); background:var(--p1); display:flex; flex-direction:column; min-height:0; }
+  aside .tools { padding:10px; display:flex; gap:6px; border-bottom:1px solid var(--line); }
+  .list { flex:1; overflow:auto; }
+  .cl { padding:9px 12px; border-bottom:1px solid var(--sep); border-left:3px solid transparent; cursor:pointer; }
+  .cl:hover { background:var(--rowh); }
+  .cl.sel { background:color-mix(in srgb, var(--sel) 14%, var(--p1)); border-left-color:var(--sel); }
+  .cl.air { border-left-color:#8b5cf6; }
+  .cl .n { font-weight:700; font-size:13px; display:flex; gap:6px; align-items:center; }
+  .cl .n > span:first-child { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cl .m { font-size:11px; color:var(--mut); margin-top:2px; display:flex; gap:8px; flex-wrap:wrap; }
+  .pill { font:800 9px var(--font); letter-spacing:.08em; padding:2px 5px; border-radius:3px; background:var(--p3); color:var(--mut); border:1px solid var(--line2); }
+  .pill.ok { background:color-mix(in srgb, var(--ok) 20%, transparent); color:var(--ok); border-color:transparent; }
+  .pill.warn { background:color-mix(in srgb, #f59e0b 20%, transparent); color:#f59e0b; border-color:transparent; }
+  .pill.off { opacity:.7; }
+  .pill.air { background:#7c3aed; color:#fff; border-color:transparent; }
+  aside .foot { padding:8px 12px; border-top:1px solid var(--line); font-size:11px; color:var(--dim); }
+
+  .ed { overflow:auto; min-height:0; min-width:0; }
+  .edin { max-width:1280px; padding:14px 18px 60px; display:grid; grid-template-columns:minmax(0, 1fr) 420px; gap:18px; align-items:start; }
+  .edh { grid-column:1 / -1; display:flex; align-items:center; gap:8px; position:sticky; top:0; z-index:5; background:var(--bg); padding:6px 0 10px; border-bottom:1px solid var(--line); }
+  .edh h1 { margin:0; font-size:18px; color:var(--strong); flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dirty { font-size:11px; color:var(--over); font-weight:700; letter-spacing:.06em; }
+  .card { background:var(--p1); border:1px solid var(--line); border-radius:8px; padding:4px 14px 14px; margin-bottom:14px; }
+  .card h2 { display:flex; align-items:center; gap:8px; margin:10px 0 2px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); }
+  .card h2 .sp { flex:1; }
+  .gc { border:1px solid var(--line2); border-radius:6px; margin-top:12px; background:var(--p2); }
+  .gc.sel { border-color:var(--sel); box-shadow:0 0 0 1px var(--sel); }
+  .gc.inactive { opacity:.6; }
+  .gc .gh { display:flex; align-items:center; gap:6px; padding:7px 10px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .gc .gh .num { font:800 11px Consolas, monospace; color:var(--dim); width:18px; }
+  .gc .gh input.lbl { flex:1; font-weight:700; background:transparent; border-color:transparent; padding:3px 6px; }
+  .gc .gh input.lbl:focus { background:var(--input); border-color:var(--sel); }
+  .gc .gb { padding:2px 10px 10px; }
+  .gc .gb textarea.hl { min-height:56px; }
+  .gc .acts { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+  .empty { padding:30px 16px; text-align:center; color:var(--dim); }
+  .api { font:12px/1.5 Consolas, ui-monospace, monospace; background:var(--input); border:1px solid var(--line2); border-radius:var(--radius); padding:8px 10px; display:flex; gap:8px; align-items:center; margin-top:6px; }
+  .api code { flex:1; min-width:0; overflow:auto; white-space:nowrap; color:var(--code); }
+
+  /* coluna da prévia */
+  .side { position:sticky; top:58px; }
+  .mon { background:#000; aspect-ratio:16/9; border-radius:4px; overflow:hidden; position:relative; box-shadow:0 0 0 2px var(--pv); }
+  .mon iframe { position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none; }
+  .moncap { display:flex; justify-content:space-between; gap:8px; font-size:11px; color:var(--mut); margin:6px 0 2px; }
+  .moncap b { color:var(--pv-lbl); letter-spacing:.12em; font-size:10px; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .stat { background:var(--p1); border:1px solid var(--line); border-radius:6px; padding:8px 10px; }
+  .stat b { display:block; font-size:20px; color:var(--strong); }
+  .stat span { font-size:11px; color:var(--mut); }
+
+  .menu { position:fixed; z-index:200; min-width:240px; background:var(--menu); border:1px solid var(--menu-l); border-radius:6px; box-shadow:0 14px 40px var(--shadow); padding:4px; }
+  .menu button { display:flex; justify-content:space-between; gap:14px; width:100%; text-align:left; border:0; background:transparent; padding:7px 10px; }
+  .menu button:hover { background:var(--menu-h); }
+  .menu button small { color:var(--dim); }
+  .toast { position:fixed; right:16px; bottom:16px; z-index:300; background:var(--toast); border:1px solid var(--toast-l); padding:8px 14px; border-radius:6px; box-shadow:0 8px 24px var(--shadow); opacity:0; transform:translateY(8px); transition:.2s; pointer-events:none; }
+  .toast.show { opacity:1; transform:none; }
+  .toast.err { border-color:var(--air); }
+
+  @media (max-width: 1150px) { .edin { grid-template-columns:minmax(0, 1fr); } .side { position:static; order:-1; } .edh { order:-2; } }
+  @media (max-width: 760px) {
+    body { overflow:auto; } .main { grid-template-columns:minmax(0, 1fr); display:block; } .ed { overflow:visible; } .edin { padding:10px 12px 40px; } .edh { flex-wrap:wrap; position:static; } .edh h1 { flex-basis:100%; } aside { max-height:38vh; border-right:0; border-bottom:1px solid var(--line); }
+    .row3, .row4 { grid-template-columns:1fr 1fr; } .vt span { max-width:140px; } .brand .tx { display:none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">RC <b>●</b><span class="tx"> COMERCIAIS</span></div>
+  <div class="vt" id="vt"><span class="d"></span><b id="vtB">VT</b><span id="vtS">nenhum VT no ar</span><button class="danger sm" id="vtEnd" hidden>■ Encerrar VT</button></div>
+  <span class="sp"></span>
+  <span class="led" id="led" title="conexão com o servidor"></span>
+  <a href="producao.html" style="color:var(--sel);font-weight:600;text-decoration:none;font-size:12px">Produção ↗</a>
+  <button class="ghost" id="themeBtn" title="Interface clara / escura"><svg width="14" height="14" viewBox="0 0 16 16" style="vertical-align:-2px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+  <button class="ghost" id="menuBtn" title="Importar / exportar">☰</button>
+</header>
+
+<div class="main">
+  <aside>
+    <div class="tools"><input id="q" placeholder="Buscar cliente…  ( / )"><button class="pri" id="newBtn" title="Novo cliente (Ctrl+N)">＋ Cliente</button></div>
+    <div class="list" id="list"></div>
+    <div class="foot" id="foot"></div>
+  </aside>
+  <section class="ed" id="ed"></section>
+</div>
+
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<div class="toast" id="toast"></div>
+
+<script src="js/gc-schema.js"></script>
+<script src="js/gc-ui.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'value') el.value = v;
+      else if (k === 'checked') el.checked = !!v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    kids.flat(Infinity).forEach((c) => c !== null && c !== undefined && c !== false && el.append(c.nodeType ? c : String(c)));
+    return el;
+  }
+  let toastT;
+  function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'toast'; }, err ? 4500 : 2200); }
+
+  // token opcional: comerciais.html?token=XYZ (fica salvo neste navegador)
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('token')) { localStorage.setItem('rc-api-token', qs.get('token')); history.replaceState(null, '', location.pathname); }
+  const TOKEN = localStorage.getItem('rc-api-token') || '';
+  async function api(method, path, body, quiet) {
+    try {
+      const headers = {}; if (body) headers['Content-Type'] = 'application/json'; if (TOKEN) headers['X-API-Key'] = TOKEN;
+      const r = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+      const j = await r.json();
+      if (!j.ok && !quiet) toast(j.error || 'erro', true);
+      return j;
+    } catch (e) { if (!quiet) toast('Sem conexão com o servidor', true); return { ok: false }; }
+  }
+  const slug = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const VL = { normal: 'NORMAL', urgente: 'URGENTE', critico: 'CRÍTICO' };
+  const MODES = { sequence: 'Alternar (um diferente a cada disparo)', first: 'Sempre o primeiro válido', random: 'Sorteio' };
+
+  /* ------------------------------------------------------------- estado */
+  let clients = [], today = '', profiles = [], takeover = null, clockOffset = 0;
+  let selId = localStorage.getItem('rc-com-sel') || '';
+  let draft = null;          // cliente em edição (cópia)
+  let original = '';         // JSON do cliente salvo (para detectar alterações)
+  let isNew = false;
+  let pvGc = 0;              // índice do GC na prévia
+
+  const dirty = () => !!draft && JSON.stringify(strip(draft)) !== original;
+  const strip = (c) => { const x = clone(c); delete x.stats; delete x.validToday; return x; };
+
+  async function load(keepDraft) {
+    const r = await api('GET', '/api/commercials');
+    if (!r.ok) return;
+    clients = r.clients; today = r.today;
+    $('#foot').textContent = `${clients.length} cliente${clients.length === 1 ? '' : 's'} · ${r.file} · hoje ${today.split('-').reverse().join('/')}`;
+    if (!keepDraft || !draft) {
+      const c = clients.find((x) => x.id === selId) || clients[0];
+      if (c) select(c.id, true); else { draft = null; renderEditor(); }
+    }
+    renderList(); renderStats();
+  }
+  async function loadProfiles() {
+    const r = await api('GET', '/api/profiles', null, true);
+    if (r.ok) profiles = r.profiles;
+  }
+
+  /* -------------------------------------------------------------- lista */
+  const validNow = (g) => g.active && (!g.validFrom || g.validFrom <= today) && (!g.validUntil || g.validUntil >= today) && (g.headline || (g.ticker || []).length);
+  function renderList() {
+    const q = slug($('#q').value);
+    const box = $('#list'); box.innerHTML = '';
+    const list = clients.filter((c) => !q || slug(c.name).includes(q) || c.id.includes(q) || c.gcs.some((g) => slug(g.label + ' ' + g.headline).includes(q)));
+    if (!list.length) box.append(h('div', { class: 'empty' }, clients.length ? 'Nada encontrado.' : 'Nenhum cliente. Clique em ＋ Cliente.'));
+    if (isNew && draft) box.append(h('div', { class: 'cl sel' }, h('div', { class: 'n' }, h('span', {}, draft.name || 'Novo cliente'), h('span', { class: 'pill warn' }, 'NOVO'))));
+    list.forEach((c) => {
+      const nValid = c.gcs.filter(validNow).length;
+      const onAir = takeover && takeover.active && takeover.kind === 'commercial' && String(takeover.id || '').split('/')[0] === c.id;
+      box.append(h('div', { class: 'cl' + (c.id === selId && !isNew ? ' sel' : '') + (onAir ? ' air' : ''), onclick: () => trySelect(c.id) },
+        h('div', { class: 'n' }, h('span', {}, c.name),
+          onAir ? h('span', { class: 'pill air' }, 'NO AR') : null,
+          !c.active ? h('span', { class: 'pill off' }, 'INATIVO') : nValid ? h('span', { class: 'pill ok' }, nValid + ' VÁLIDO' + (nValid > 1 ? 'S' : '')) : h('span', { class: 'pill warn', title: 'Nenhum GC ativo e dentro da validade hoje' }, 'SEM GC VÁLIDO')),
+        h('div', { class: 'm' }, h('span', {}, c.id), h('span', {}, `${c.gcs.length} GC${c.gcs.length === 1 ? '' : 's'}`),
+          c.stats && c.stats.today ? h('span', { title: 'Exibições hoje (as-run)' }, `▶ ${c.stats.today}× hoje · ${c.stats.last.slice(0, 5)}`) : null)));
+    });
+  }
+  $('#q').addEventListener('input', renderList);
+
+  async function trySelect(id) {
+    if (dirty() && !(await GCUI.confirm({ title: 'Descartar alterações?', message: `As alterações em "${draft.name || 'novo cliente'}" não foram salvas.`, tone: 'warn', confirmText: 'Descartar' }))) return;
+    select(id);
+  }
+  function select(id, silent) {
+    const c = clients.find((x) => x.id === id);
+    if (!c) return;
+    selId = id; localStorage.setItem('rc-com-sel', id);
+    isNew = false; draft = clone(c); original = JSON.stringify(strip(c)); pvGc = 0;
+    renderEditor(); if (!silent) renderList();
+    preview();
+  }
+  async function newClient() {
+    if (dirty() && !(await GCUI.confirm({ title: 'Descartar alterações?', tone: 'warn', confirmText: 'Descartar' }))) return;
+    isNew = true;
+    draft = { id: '', name: '', active: true, profile: 'comercial', variation: 'normal', clock: true, mode: 'sequence', notes: '',
+      gcs: [{ id: 'gc-1', label: 'GC 1', title: '', headline: '', ticker: [], duration: 30, active: true, validFrom: '', validUntil: '' }] };
+    original = ''; pvGc = 0;
+    renderEditor(); renderList();
+    setTimeout(() => $('#cName') && $('#cName').focus(), 30);
+  }
+  $('#newBtn').addEventListener('click', newClient);
+
+  /* ------------------------------------------------------------ editor */
+  function field(label, inp, hint, small) {
+    return h('div', {}, h('label', { class: 'f' }, label, small ? h('small', {}, small) : null), inp, hint ? h('div', { class: 'hint' }, hint) : null);
+  }
+  function bind(el, obj, key, opts = {}) {
+    const ev = el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(ev, () => {
+      let v = el.type === 'checkbox' ? el.checked : el.value;
+      if (opts.num) v = Math.max(0, Number(v) || 0);
+      if (opts.lines) v = String(v).split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+      obj[key] = v;
+      if (opts.after) opts.after();
+      markDirty();
+      if (opts.pv !== false) preview();
+    });
+    return el;
+  }
+  function markDirty() {
+    const d = $('#dirty'); if (d) d.hidden = !dirty();
+    const t = $('#edTitle'); if (t) t.textContent = draft.name || 'Novo cliente';
+  }
+  function renderEditor() {
+    const ed = $('#ed'); ed.innerHTML = '';
+    if (!draft) { ed.append(h('div', { class: 'empty', style: 'padding-top:80px' }, 'Selecione um cliente ou crie um novo.')); return; }
+    const c = draft;
+        const idIn = h('input', { id: 'cId', value: c.id, placeholder: 'gerado a partir do nome', spellcheck: 'false' });
+    const nameIn = bind(h('input', { id: 'cName', value: c.name, placeholder: 'Ex.: Supermercado Bom Preço', maxlength: 120 }), c, 'name', {
+      after: () => { if (isNew && !idIn.dataset.touched) { c.id = slug(c.name); idIn.value = c.id; apiBox(); } }, pv: false });
+    idIn.addEventListener('input', () => { idIn.dataset.touched = '1'; c.id = slug(idIn.value); markDirty(); apiBox(); });
+    idIn.addEventListener('blur', () => { idIn.value = c.id; });
+    const profSel = h('select', {}, h('option', { value: '' }, '(perfil que estiver no ar)'), profiles.map((p) => h('option', { value: p.id }, p.name)));
+    profSel.value = c.profile; bind(profSel, c, 'profile');
+    const varSel = h('select', {}, Object.entries(VL).map(([k, v]) => h('option', { value: k }, v)));
+    varSel.value = c.variation; bind(varSel, c, 'variation');
+    const modeSel = h('select', {}, Object.entries(MODES).map(([k, v]) => h('option', { value: k }, v)));
+    modeSel.value = c.mode; bind(modeSel, c, 'mode', { pv: false });
+
+    const left = h('div', {},
+      h('div', { class: 'card' },
+        h('h2', {}, 'Cliente'),
+        h('div', { class: 'row2' }, field('Nome', nameIn), field('ID na API', idIn, null, 'letras, números e -')),
+        h('div', { class: 'row3' }, field('Perfil', profSel), field('Variação', varSel), field('Quando houver vários GCs', modeSel)),
+        h('div', { style: 'display:flex;gap:18px;margin-top:12px;flex-wrap:wrap' },
+          h('label', { class: 'chk' }, bind(h('input', { type: 'checkbox', checked: c.active }), c, 'active', { pv: false }), 'Cliente ativo'),
+          h('label', { class: 'chk' }, bind(h('input', { type: 'checkbox', checked: c.clock }), c, 'clock'), 'Mostrar relógio')),
+        field('Notas internas', bind(h('textarea', { rows: 2, maxlength: 1000, placeholder: 'Contrato, horários, observações…' }, c.notes), c, 'notes', { pv: false })),
+        h('div', { id: 'apiBox' })),
+      h('div', { class: 'card' },
+        h('h2', {}, `GCs (${c.gcs.length})`, h('span', { class: 'sp' }), h('button', { class: 'sm', onclick: addGc }, '＋ GC')),
+        c.gcs.length ? c.gcs.map((g, i) => gcCard(g, i)) : h('div', { class: 'empty' }, 'Nenhum GC. Clique em ＋ GC.')));
+
+    const takeBtn = h('button', { class: 'take', title: 'Coloca o VT no ar agora (o mesmo que a automação faz)', onclick: () => fireGc(null) }, '▶ Disparar cliente');
+    const side = h('div', { class: 'side' },
+      h('div', { class: 'moncap' }, h('b', {}, 'PRÉVIA'), h('span', { id: 'pvCap' })),
+      h('div', { class: 'mon' }, h('iframe', { id: 'pvFrame', src: 'playout.html?standalone=1&fit=1&noreport=1&bg=2b3340', tabindex: '-1', title: 'Prévia' })),
+      h('div', { class: 'hint', style: 'margin-top:6px' }, 'Clique em um GC para vê-lo aqui. A prévia não vai ao ar.'),
+      h('div', { class: 'stats' },
+        h('div', { class: 'stat' }, h('b', { id: 'stToday' }, '0'), h('span', {}, 'exibições hoje')),
+        h('div', { class: 'stat' }, h('b', { id: 'stLast' }, '—'), h('span', {}, 'última exibição'))),
+      h('div', { style: 'display:flex;gap:8px;margin-top:12px' }, takeBtn));
+
+    ed.append(h('div', { class: 'edin' },
+      h('div', { class: 'edh' },
+        h('h1', { id: 'edTitle' }, c.name || 'Novo cliente'),
+        h('span', { class: 'dirty', id: 'dirty', hidden: true }, '● NÃO SALVO'),
+        !isNew ? h('button', { class: 'ghost', onclick: delClient, title: 'Excluir cliente' }, '🗑 Excluir') : null,
+        h('button', { class: 'ghost', onclick: discard }, 'Descartar'),
+        h('button', { class: 'pri', onclick: save, title: 'Ctrl+S' }, '💾 Salvar')),
+      left, side));
+    $('#pvFrame').addEventListener('load', () => { pvReady = true; preview(); });
+    pvReady = false;
+    apiBox(); markDirty(); renderStats();
+  }
+  function renderStats() {
+    const c = !isNew && clients.find((x) => x.id === selId);
+    const st = (c && c.stats) || { today: 0, last: '' };
+    if ($('#stToday')) { $('#stToday').textContent = st.today; $('#stLast').textContent = st.last ? st.last.slice(0, 5) : '—'; }
+  }
+  function apiBox() {
+    const box = $('#apiBox'); if (!box) return;
+    const id = draft.id || 'id-do-cliente';
+    const post = `POST /api/commercial/auto  {"client":"${id}"}`;
+    const get = `${location.origin}/api/commercial/auto?client=${id}${TOKEN ? '&token=…' : ''}`;
+    const copy = (txt) => () => { navigator.clipboard && navigator.clipboard.writeText(txt).then(() => toast('Copiado')); };
+    box.innerHTML = '';
+    box.append(h('label', { class: 'f' }, 'Disparo pela automação', h('small', {}, 'só o cliente; o GC sai do cadastro')),
+      h('div', { class: 'api' }, h('code', {}, post), h('button', { class: 'sm ghost', onclick: copy(`curl -X POST ${location.origin}/api/commercial/auto -H "Content-Type: application/json" -d '{"client":"${id}"}'`) }, 'copiar curl')),
+      h('div', { class: 'api' }, h('code', {}, get), h('button', { class: 'sm ghost', onclick: copy(get) }, 'copiar URL')),
+      h('div', { class: 'hint' }, 'Fim do VT: POST /api/commercial/end (ou a duração do GC encerra sozinho). Um GC específico: {"client":"…","gc":"id-do-gc"}.'));
+  }
+  function gcCard(g, i) {
+    const c = draft;
+    const tickerTa = h('textarea', { rows: 3, placeholder: 'Um item por linha (opcional)' }, (g.ticker || []).join('\n'));
+    const hl = h('textarea', { class: 'hl', rows: 2, maxlength: 300, placeholder: 'Ex.: Picanha a R$ 49,90 o quilo | Só neste fim de semana' }, g.headline);
+    const valid = validNow(g);
+    const status = !g.active ? 'inativo' : !(g.headline || (g.ticker || []).length) ? 'vazio' : valid ? 'válido hoje' : 'fora da validade';
+    const move = (d) => () => { const j = i + d; if (j < 0 || j >= c.gcs.length) return; [c.gcs[i], c.gcs[j]] = [c.gcs[j], c.gcs[i]]; pvGc = j; renderEditor(); preview(); };
+    return h('div', { class: 'gc' + (i === pvGc ? ' sel' : '') + (g.active ? '' : ' inactive'), onfocusin: () => { if (pvGc !== i) { pvGc = i; $$('.gc').forEach((x, k) => x.classList.toggle('sel', k === i)); preview(); } } },
+      h('div', { class: 'gh', onclick: () => { pvGc = i; $$('.gc').forEach((x, k) => x.classList.toggle('sel', k === i)); preview(); } },
+        h('span', { class: 'num' }, i + 1),
+        bind(h('input', { class: 'lbl', value: g.label, maxlength: 80, title: 'Nome interno do GC' }), g, 'label', { pv: false }),
+        h('span', { class: 'pill ' + (valid ? 'ok' : g.active ? 'warn' : 'off') }, status.toUpperCase()),
+        h('button', { class: 'sm ghost', title: 'Subir', onclick: move(-1), disabled: i === 0 }, '▲'),
+        h('button', { class: 'sm ghost', title: 'Descer', onclick: move(1), disabled: i === c.gcs.length - 1 }, '▼')),
+      h('div', { class: 'gb' },
+        h('div', { class: 'row2' },
+          field('Título', bind(h('input', { value: g.title, maxlength: 120, placeholder: 'Ex.: Oferta da semana' }), g, 'title')),
+          field('Duração', bind(h('input', { type: 'number', min: 0, max: 3600, value: g.duration }), g, 'duration', { num: true, pv: false }), null, 'segundos · 0 = até /end')),
+        field('Manchete', bind(hl, g, 'headline'), 'Use | para forçar a segunda linha.'),
+        field('Ticker', bind(tickerTa, g, 'ticker', { lines: true }), null, 'um item por linha'),
+        h('div', { class: 'row3' },
+          field('Válido de', bind(h('input', { type: 'date', value: g.validFrom }), g, 'validFrom', { pv: false, after: refreshStatus })),
+          field('até', bind(h('input', { type: 'date', value: g.validUntil }), g, 'validUntil', { pv: false, after: refreshStatus })),
+          h('div', { style: 'display:flex;align-items:flex-end;padding-bottom:6px' }, h('label', { class: 'chk' }, bind(h('input', { type: 'checkbox', checked: g.active }), g, 'active', { pv: false, after: refreshStatus }), 'Ativo'))),
+        h('div', { class: 'acts' },
+          h('button', { class: 'sm take', onclick: () => fireGc(g), title: 'Coloca este GC no ar agora' }, '▶ No ar'),
+          h('button', { class: 'sm', onclick: () => { const n = clone(g); n.id = ''; n.label = g.label + ' (cópia)'; c.gcs.splice(i + 1, 0, n); fixIds(); pvGc = i + 1; renderEditor(); preview(); } }, '⧉ Duplicar'),
+          h('span', { class: 'sp', style: 'flex:1' }),
+          h('button', { class: 'sm ghost', onclick: async () => { if (await GCUI.confirm({ title: `Excluir o GC "${g.label}"?`, message: 'Só é removido de verdade ao salvar.', tone: 'danger', confirmText: 'Excluir' })) { c.gcs.splice(i, 1); pvGc = Math.max(0, Math.min(pvGc, c.gcs.length - 1)); renderEditor(); preview(); } } }, '✕ Excluir'))));
+  }
+  let statusT;
+  function refreshStatus() { clearTimeout(statusT); statusT = setTimeout(() => { const y = $('#ed').scrollTop; renderEditor(); $('#ed').scrollTop = y; preview(); }, 400); }
+  function fixIds() {
+    const seen = new Set();
+    draft.gcs.forEach((g, i) => { let id = slug(g.id) || slug(g.label) || `gc-${i + 1}`; while (seen.has(id)) id += '-2'; seen.add(id); g.id = id; });
+  }
+  function addGc() {
+    draft.gcs.push({ id: '', label: `GC ${draft.gcs.length + 1}`, title: draft.gcs.length ? draft.gcs[draft.gcs.length - 1].title : '', headline: '', ticker: [], duration: 30, active: true, validFrom: '', validUntil: '' });
+    fixIds(); pvGc = draft.gcs.length - 1; renderEditor(); preview();
+    const t = $$('.gc')[pvGc]; if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => $('textarea.hl', t).focus(), 250); }
+  }
+
+  /* ----------------------------------------------------- salvar / excluir */
+  async function save() {
+    if (!draft) return;
+    if (!draft.name.trim()) { toast('Informe o nome do cliente', true); $('#cName').focus(); return; }
+    if (!draft.id) draft.id = slug(draft.name);
+    fixIds();
+    const exists = clients.find((x) => x.id === draft.id);
+    if (exists && (isNew || draft.id !== selId)) { toast(`Já existe um cliente com o ID "${draft.id}"`, true); return; }
+    const body = Object.assign(strip(draft), !isNew && draft.id !== selId ? { renameFrom: selId } : {});
+    const r = await api('POST', `/api/commercials/${encodeURIComponent(draft.id)}`, body);
+    if (!r.ok) return;
+    toast(isNew ? 'Cliente criado' : 'Salvo');
+    selId = r.client.id; localStorage.setItem('rc-com-sel', selId); isNew = false;
+    await load(true);
+    select(selId);
+  }
+  function discard() {
+    if (isNew) { isNew = false; draft = null; const c = clients.find((x) => x.id === selId) || clients[0]; if (c) select(c.id); else { renderEditor(); renderList(); } return; }
+    select(selId);
+  }
+  async function delClient() {
+    if (!(await GCUI.confirm({ title: `Excluir "${draft.name}"?`, message: 'O cliente e todos os GCs dele saem do commercials.json. A automação que chamar este cliente vai receber erro 404.', tone: 'danger', confirmText: 'Excluir' }))) return;
+    const r = await api('POST', `/api/commercials/${encodeURIComponent(selId)}/delete`);
+    if (!r.ok) return;
+    toast('Cliente excluído'); draft = null; selId = ''; load();
+  }
+
+  /* --------------------------------------------------- disparo de teste */
+  async function fireGc(g) {
+    if (dirty()) { toast('Salve antes de disparar: o disparo usa o que está gravado', true); return; }
+    if (isNew) return;
+    const t = takeover && takeover.active ? `\nJá há ${takeover.kind === 'commercial' ? 'um VT' : 'uma exibição de campo'} no ar (${takeover.client}).` : '';
+    const ok = await GCUI.confirm({ title: g ? `Colocar "${g.label}" no ar?` : `Disparar ${draft.name}?`, message: `Isto vai AO AR agora, como a automação faria: o playout do operador fica suspenso até o fim do VT.${t}`, tone: 'danger', confirmText: '▶ No ar' });
+    if (!ok) return;
+    const r = await api('POST', '/api/commercial/auto', g ? { client: selId, gc: g.id } : { client: selId });
+    if (r.ok) { toast(`No ar: ${r.client.name} · ${r.gc.label}`); setTimeout(() => load(true), 600); }
+  }
+  $('#vtEnd').addEventListener('click', async () => {
+    if (!takeover || !takeover.active) return;
+    const kind = takeover.kind === 'commercial' ? 'o VT' : 'a exibição de campo';
+    if (!(await GCUI.confirm({ title: `Encerrar ${kind}?`, message: 'O playout do operador volta como estava.', tone: 'danger', confirmText: 'Encerrar' }))) return;
+    api('POST', takeover.kind === 'commercial' ? '/api/commercial/end' : '/api/takeover/end', {});
+  });
+
+  /* ------------------------------------------------------------- prévia */
+  let pvReady = false, pvT; const lookCache = {};
+  function preview() { clearTimeout(pvT); pvT = setTimeout(drawPreview, 200); }
+  async function drawPreview() {
+    const f = $('#pvFrame'); if (!f || !pvReady || !draft) return;
+    const gc = f.contentWindow && f.contentWindow.GC; if (!gc) return;
+    const g = draft.gcs[pvGc];
+    $('#pvCap').textContent = g ? `${pvGc + 1}. ${g.label}` : 'sem GC';
+    const pid = draft.profile || (profiles.find((p) => p.active) || {}).id || 'normal';
+    const key = pid + '|' + draft.variation;
+    if (!lookCache[key]) { const r = await api('GET', `/api/profiles/${encodeURIComponent(pid)}/look?variation=${draft.variation}`, null, true); if (r.ok) lookCache[key] = r; }
+    const l = lookCache[key];
+    if (l) { gc.applyLook(l.look); for (const [el, d] of Object.entries(l.data || {})) gc.exec({ element: el, action: 'update', data: d }); }
+    await gc.exec({ group: 'all', action: 'out', cut: true });
+    if (!g) return;
+    const cmds = [];
+    if (g.headline) cmds.push({ element: 'headline', action: 'in', data: { text: g.headline } });
+    if (g.title) cmds.push({ element: 'title', action: 'in', data: { text: g.title, sub: '' } });
+    if (g.ticker && g.ticker.length) cmds.push({ element: 'ticker', action: 'in', data: { items: g.ticker } });
+    if (draft.clock) cmds.push({ element: 'clock', action: 'in' });
+    for (const c of cmds) await gc.exec(Object.assign({ cut: true }, c));
+  }
+
+  /* --------------------------------------------- menu: importar / exportar */
+  let menuEl = null;
+  function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } }
+  document.addEventListener('mousedown', (e) => { if (menuEl && !menuEl.contains(e.target) && e.target !== $('#menuBtn')) closeMenu(); });
+  $('#menuBtn').addEventListener('click', () => {
+    if (menuEl) return closeMenu();
+    const r = $('#menuBtn').getBoundingClientRect();
+    menuEl = h('div', { class: 'menu', style: `top:${r.bottom + 4}px;right:${innerWidth - r.right}px` },
+      h('button', { onclick: () => { closeMenu(); location.href = '/api/commercials/export'; } }, '⬇ Exportar commercials.json', h('small', {}, 'backup da base')),
+      h('button', { onclick: () => { closeMenu(); importMode = 'merge'; $('#fileIn').click(); } }, '⬆ Importar e mesclar', h('small', {}, 'atualiza/inclui')),
+      h('button', { onclick: () => { closeMenu(); importMode = 'replace'; $('#fileIn').click(); } }, '⬆ Importar e substituir', h('small', {}, 'troca a base toda')),
+      h('button', { onclick: () => { closeMenu(); window.open('producao.html', '_blank'); } }, '↗ Produção', h('small', {}, '')));
+    document.body.append(menuEl);
+  });
+  let importMode = 'merge';
+  $('#fileIn').addEventListener('change', async () => {
+    const f = $('#fileIn').files[0]; $('#fileIn').value = '';
+    if (!f) return;
+    let data;
+    try { data = JSON.parse(await f.text()); } catch (e) { toast('Arquivo JSON inválido', true); return; }
+    const list = Array.isArray(data) ? data : data.clients || (data.commercials && data.commercials.clients);
+    if (!Array.isArray(list)) { toast('O arquivo não tem a lista "clients"', true); return; }
+    const replace = importMode === 'replace';
+    if (!(await GCUI.confirm({ title: replace ? 'Substituir toda a base?' : 'Mesclar com a base atual?', message: `${list.length} cliente(s) em "${f.name}".` + (replace ? ' Os clientes atuais que não estão no arquivo serão removidos.' : ' Clientes com o mesmo ID são atualizados; os demais são mantidos.'), tone: replace ? 'danger' : 'warn', confirmText: replace ? 'Substituir' : 'Mesclar' }))) return;
+    const r = await api('POST', '/api/commercials/import', { clients: list, merge: !replace });
+    if (r.ok) { toast(`Base importada: ${r.count} clientes`); draft = null; load(); }
+  });
+
+  /* ------------------------------------------------------- tempo real */
+  function renderVt() {
+    const t = takeover, vt = $('#vt');
+    const on = t && t.active;
+    vt.className = 'vt' + (on ? (t.kind === 'commercial' ? ' on' : ' field') : '');
+    $('#vtB').textContent = on ? (t.kind === 'commercial' ? 'VT NO AR' : 'CAMPO NO AR') : 'VT';
+    $('#vtEnd').hidden = !on;
+    if (!on) { $('#vtS').textContent = 'nenhum VT no ar'; return; }
+    const el = Math.max(0, Date.now() + clockOffset - t.startedAt);
+    const left = t.endsAt ? Math.max(0, t.endsAt - Date.now() - clockOffset) : 0;
+    $('#vtS').textContent = `${t.client}${t.note ? ' · ' + t.note : ''} · ${Math.floor(el / 1000)}s${left ? ' · faltam ' + Math.ceil(left / 1000) + 's' : ''}`;
+  }
+  setInterval(renderVt, 500);
+  async function loadTakeover() { const r = await api('GET', '/api/takeover', null, true); if (r.ok) { takeover = r.takeover; renderVt(); renderList(); } }
+  function events() {
+    const es = new EventSource('/api/events?client=comerciais');
+    es.addEventListener('open', () => $('#led').classList.add('on'));
+    es.addEventListener('error', () => $('#led').classList.remove('on'));
+    es.addEventListener('takeover', (e) => { takeover = JSON.parse(e.data); renderVt(); renderList(); if (!takeover.active) setTimeout(() => load(true), 400); });
+    es.addEventListener('state', (e) => { try { const s = JSON.parse(e.data); if (s.serverTime) clockOffset = s.serverTime - Date.now(); } catch (x) { /* ok */ } });
+    es.addEventListener('commercials', () => { if (!dirty()) load(); else load(true); });
+  }
+
+  /* ----------------------------------------------------------- teclado */
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') { e.preventDefault(); newClient(); }
+    else if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
+  });
+  window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+  $('#themeBtn').addEventListener('click', () => GCTheme.toggleLight());
+
+  (async () => { await loadProfiles(); await load(); loadTakeover(); events(); })();
+})();
+</script>
+</body>
+</html>

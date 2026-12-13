@@ -1,4 +1,4 @@
-# RC Headline — Playout de GC para vMix (v2.6)
+# RC Headline — Playout de GC para vMix (v2.7)
 
 Playout em HTML5 (fundo transparente, 1920×1080) com API de controle própria,
 pensada para ser usada por um controlador externo (ex.: programa Windows em
@@ -39,6 +39,7 @@ Requisito: **Node.js 18+** (sem dependências). `node server.js` — no Windows,
 | `http://IP:8088/control.html`          | Painel de controle e editor de layout      |
 | `http://IP:8088/producao.html`         | **Produção**: espelho de manchetes e GCs de convidados para operação ao vivo |
 | `http://IP:8088/campo.html`            | **Campo** (celular): repórter dispara manchete e convidados, com login |
+| `http://IP:8088/comerciais.html`       | **Comerciais**: cadastro de clientes e GCs para o disparo automático de VTs |
 | `http://IP:8088/api/schema`            | Descrição completa da API (para o C++)     |
 
 `config.json`: porta, token, grupos, perfil inicial e valores padrão.
@@ -200,6 +201,67 @@ Interface compacta para operar o programa ao vivo. Tudo fica salvo no servidor
 - Teclado: `↑↓` seleciona, `←→` troca entre espelho, grupos e convidados,
   `Enter` no ar, `Esc` tira, `E` edita, `Del` exclui, `N` novo convidado,
   `Ctrl+S` salva, `Alt+1/2/3` variação, `L` trava, `R` rodízio, `?` atalhos.
+
+## 6.0d Comerciais — cadastro e disparo automático (comerciais.html)
+
+O sistema de VT (ou a automação da playlist) não precisa mandar os textos:
+basta o **nome do cliente**.
+
+```bash
+curl -X POST http://IP:8088/api/commercial/auto -H "Content-Type: application/json" -d '{"client":"bom-preco"}'
+curl "http://IP:8088/api/commercial/auto?client=Supermercado%20Bom%20Preço"   # também por GET
+curl -X POST http://IP:8088/api/commercial/end                                 # fim do VT
+```
+
+O servidor procura o cliente em **`commercials.json`** (pelo ID ou pelo nome,
+sem diferenciar maiúsculas e acentos), escolhe o GC e faz o mesmo que
+`/api/commercial/start`: suspende o playout do operador, mostra título,
+manchete, ticker e relógio do cliente e, ao fim (`/end` ou a duração do GC),
+devolve tudo como estava. Chamar `auto` com outro cliente durante o VT troca
+os gráficos direto (o que o novo GC não tem sai do ar).
+
+**commercials.json** — um cliente pode ter vários GCs:
+
+```json
+{ "clients": [ {
+    "id": "bom-preco", "name": "Supermercado Bom Preço", "active": true,
+    "profile": "comercial", "variation": "normal", "clock": true,
+    "mode": "sequence", "notes": "",
+    "gcs": [ {
+      "id": "picanha", "label": "Oferta picanha", "title": "Oferta da semana",
+      "headline": "Picanha a R$ 49,90 o quilo | Só neste fim de semana",
+      "ticker": ["Aberto todos os dias até 22h", "Entrega grátis acima de R$ 150"],
+      "duration": 30, "active": true, "validFrom": "", "validUntil": "2026-12-31"
+    } ]
+} ] }
+```
+
+- `profile` / `variation`: tema do VT (vazio = o perfil que estiver no ar).
+- `mode` — com vários GCs válidos: `sequence` (alterna a cada disparo; a
+  posição sobrevive a reinícios), `first` (sempre o primeiro) ou `random`.
+- `duration` (s): encerra sozinho; `0` = até `/api/commercial/end`.
+- `active`, `validFrom`, `validUntil` (AAAA-MM-DD): só GCs ativos, dentro da
+  validade e com manchete ou ticker vão ao ar. Cliente inativo ou sem GC válido
+  → HTTP 409; cliente desconhecido → 404.
+- Para forçar um GC: `{"client":"bom-preco","gc":"picanha"}` ou
+  `/api/commercial/auto/bom-preco/picanha`. `duration` e `cut` no pedido
+  substituem os do cadastro.
+
+O arquivo pode ser editado à mão: o servidor o relê quando muda no disco (se
+ficar com erro de JSON, continua com a versão anterior e avisa no console).
+
+**Página Comerciais**: lista de clientes com busca, GCs válidos hoje e
+quantas vezes cada um foi ao ar hoje (do as-run); editor do cliente e dos
+GCs (reordenar, duplicar, ativar, validade), prévia no perfil/variação do
+cliente, comando pronto para a automação (copiar curl/URL), botões para
+testar no ar e encerrar o VT, importar/exportar o `commercials.json` (mesclar
+ou substituir). `Ctrl+S` salva, `Ctrl+N` novo cliente, `/` busca. Com token no
+`config.json`, abra uma vez `comerciais.html?token=SEU_TOKEN` (fica salvo no
+navegador).
+
+Cada VT entra no **as-run** como "VT comercial — ENTROU / SAIU", com cliente,
+GC e duração. A base de comerciais vai junto no arquivo de projeto e nos
+backups.
 
 ## 6.0c Página de campo — celular (campo.html)
 
@@ -499,6 +561,12 @@ o que estava no ar e perfil). Só uma exibição externa por vez (HTTP 409).
 | `POST /api/commercial/start` | sistema do VT | Assume o playout com os gráficos do cliente |
 | `POST /api/commercial/update` | sistema do VT | Troca os gráficos durante o VT |
 | `POST /api/commercial/end` | sistema do VT | Fim do VT: devolve o playout ao operador |
+| `/api/commercial/auto` | automação | `{"client":"id ou nome"}` (opcional `gc`, `duration`, `cut`) — textos vêm do `commercials.json` (seção 6.0d) |
+| `GET /api/commercials[/{id}]` | todos | Clientes com GCs, `validToday` e `stats` (exibições hoje) |
+| `GET /api/commercials/export` | todos | Baixa o `commercials.json` |
+| `POST /api/commercials/{id}` | página Comerciais | Cria/atualiza o cliente (objeto completo com `gcs`; `renameFrom` troca o ID) |
+| `POST /api/commercials/{id}/delete` | página Comerciais | Exclui o cliente |
+| `POST /api/commercials/import` | página Comerciais | `{"clients":[...],"merge":true}` — mescla ou substitui a base |
 | `POST /api/field/start` · `update` · `end` | equipe de campo | Mesmo mecanismo, para disparos remotos extraordinários |
 | `POST /api/field/login` | página de campo | `{"user","password"}` → `{"session","name"}`; envie a sessão no cabeçalho `X-Field-Session` |
 | `GET /api/field/me` | página de campo | Usuário, situação (`mine`, `busy`, `fieldBlocked`), perfil/variação e o que está no ar |
@@ -587,7 +655,8 @@ Com `"token"` no `config.json` (ou `GC_TOKEN`), **comandos** exigem
 - `state` — estado completo após qualquer mudança (inclui saídas automáticas);
 - `command` — cada comando executado;
 - `look` — layout/perfil/variação alterado (`profile`, `variation`);
-- `rotation` — rodízio iniciado, avançou ou parou.
+- `rotation` — rodízio iniciado, avançou ou parou;
+- `commercials` — cadastro de comerciais alterado.
 
 O playout também reporta o estado real a cada mudança e a cada 5 s; um playout
 some de `/api/status` → `playouts` após 15 s sem sinal (input fechado ou travado).
@@ -642,6 +711,7 @@ profiles.json      perfis de exibição (com as variações URGENTE / CRÍTICO)
 productions.json   produções (espelhos e convidados)
 presets.json       presets (sequências de comandos)
 users.json         usuários da página de campo (nome, usuário, senha)
+commercials.json   clientes e GCs para o disparo automático de VTs
 asrun/             relatório as-run, um CSV por dia (criado ao usar)
 backups/           backups automáticos do projeto (criado ao usar)
 stinger/           stinger d'A Voz da Cidade em vídeo para o vMix
@@ -650,6 +720,7 @@ public/
   control.html     painel de controle e editor de layout
   producao.html    produção: espelho, convidados e ON AIR
   campo.html       página de campo para celular (login + /api/field)
+  comerciais.html  cadastro de clientes e GCs dos comerciais
   img/             logos (a-voz-da-cidade.png)
   css/             theme · effects · animations · profiles · fonts · playout
                    ui-themes (temas da interface: Produção e painel)

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RC Headline — Usuários</title>
+<link rel="stylesheet" href="css/ui-themes.css">
+<script src="js/gc-uitheme.js"></script>
+<script src="js/gc-auth.js"></script>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.45 var(--font); }
+  button { font:inherit; color:var(--fg); background:var(--p3); border:1px solid var(--line2); border-radius:var(--radius); padding:var(--btn-pad); cursor:pointer; white-space:nowrap; }
+  button:hover { background:var(--hov); }
+  button.pri { background:var(--sel); border-color:var(--sel); color:var(--on-sel); font-weight:700; }
+  button.danger { background:var(--danger); border-color:var(--danger-l); color:#fff; }
+  button.ghost { background:transparent; }
+  button.sm { padding:3px 8px; font-size:11.5px; }
+  input, select { width:100%; font:inherit; color:var(--fg); background:var(--input); border:1px solid var(--line2); border-radius:var(--radius); padding:7px 9px; outline:none; }
+  input:focus, select:focus { border-color:var(--sel); }
+  header { display:flex; align-items:center; gap:10px; padding:8px 14px; background:var(--p1); border-bottom:1px solid var(--line); }
+  .brand { font:900 14px var(--font); letter-spacing:.14em; color:var(--strong); }
+  .brand b { color:var(--air); }
+  .sp { flex:1; }
+  header a { color:var(--sel); font-weight:600; text-decoration:none; font-size:12px; }
+  main { max-width:1100px; margin:0 auto; padding:18px 16px 50px; }
+  .card { background:var(--p1); border:1px solid var(--line); border-radius:8px; padding:6px 16px 16px; margin-bottom:16px; }
+  .card h2 { display:flex; align-items:center; gap:8px; margin:12px 0 8px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); }
+  .card h2 .sp { flex:1; }
+  .grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; align-items:end; }
+  label.f { display:block; font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); margin:8px 0 4px; }
+  .me { display:flex; gap:14px; align-items:center; margin:6px 0 4px; }
+  .av { width:44px; height:44px; border-radius:50%; background:var(--sel); color:var(--on-sel); display:flex; align-items:center; justify-content:center; font:800 17px var(--font); flex:none; }
+  .me b { font-size:15px; color:var(--strong); }
+  .me small { display:block; color:var(--mut); }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px 8px; border-bottom:1px solid var(--sep); vertical-align:middle; }
+  th { font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); font-weight:700; }
+  td.acts { text-align:right; white-space:nowrap; }
+  td.acts button { margin-left:4px; }
+  .role { font:800 9.5px var(--font); letter-spacing:.08em; padding:2px 7px; border-radius:3px; display:inline-block; }
+  .role.admin { background:#7c3aed; color:#fff; } .role.operador { background:var(--cue); color:#fff; }
+  .role.comercial { background:#0d9488; color:#fff; } .role.campo { background:#d97706; color:#fff; }
+  .off { opacity:.5; }
+  .dim { color:var(--dim); font-size:11.5px; }
+  .hint { color:var(--dim); font-size:12px; margin-top:8px; }
+  .legend { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; }
+  .legend > div { background:var(--p2); border:1px solid var(--line); border-radius:6px; padding:8px 10px; font-size:12px; color:var(--mut); }
+  .legend .role { margin-bottom:5px; }
+  .toast { position:fixed; right:16px; bottom:16px; z-index:300; background:var(--toast); border:1px solid var(--toast-l); padding:8px 14px; border-radius:6px; opacity:0; transition:.2s; pointer-events:none; }
+  .toast.show { opacity:1; } .toast.err { border-color:var(--air); }
+  .scroll { overflow-x:auto; }
+  @media (max-width: 760px) { .grid, .legend { grid-template-columns:1fr; } th:nth-child(5), td:nth-child(5), th:nth-child(4), td:nth-child(4) { display:none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">RC <b>●</b> USUÁRIOS</div>
+  <span class="sp"></span>
+  <a id="homeLink" href="/">← Voltar</a>
+  <span id="authSlot"></span>
+</header>
+<main>
+  <section class="card">
+    <h2>Minha conta</h2>
+    <div class="me"><div class="av" id="av">?</div><div><b id="meName"></b><small id="meInfo"></small></div></div>
+    <form class="grid" id="pwForm" autocomplete="on">
+      <input type="text" name="username" id="meUser" autocomplete="username" hidden>
+      <div><label class="f" for="pwCur">Senha atual</label><input id="pwCur" type="password" autocomplete="current-password" required></div>
+      <div><label class="f" for="pwNew">Nova senha</label><input id="pwNew" type="password" autocomplete="new-password" minlength="6" required></div>
+      <div><label class="f" for="pwNew2">Repita a nova senha</label><input id="pwNew2" type="password" autocomplete="new-password" minlength="6" required></div>
+      <div><button class="pri" type="submit">Trocar senha</button></div>
+    </form>
+    <div class="hint">Mínimo de 6 caracteres. Ao trocar, suas outras sessões (outros aparelhos) são encerradas.</div>
+  </section>
+
+  <div id="adminArea" hidden>
+    <section class="card">
+      <h2>Usuários <span class="sp"></span><button class="pri sm" id="addBtn">＋ Novo usuário</button></h2>
+      <div class="scroll"><table id="users"></table></div>
+      <div class="hint">Os usuários ficam em <b>users.json</b> com as senhas em hash. Para criar alguém direto no arquivo, escreva <code>"password": "..."</code> — o servidor converte em hash na hora.</div>
+    </section>
+    <section class="card">
+      <h2>Perfis de acesso</h2>
+      <div class="legend" id="legend"></div>
+      <div class="hint">O playout do vMix (/playout) não pede login. Sistemas de automação e o RC Controle usam o token da API (config.json).</div>
+    </section>
+    <section class="card">
+      <h2>Sessões ativas <span class="sp"></span><button class="sm ghost" id="refresh">↻ Atualizar</button></h2>
+      <div class="scroll"><table id="sessions"></table></div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script src="js/gc-ui.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') el.className = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v === true ? '' : v);
+    }
+    kids.flat(Infinity).forEach((c) => c !== null && c !== undefined && c !== false && el.append(c.nodeType ? c : String(c)));
+    return el;
+  }
+  let toastT;
+  function toast(m, err) { const t = $('#toast'); t.textContent = m; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'toast'; }, err ? 4500 : 2200); }
+  async function api(method, path, body) {
+    try {
+      const r = await fetch(path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+      const j = await r.json(); if (!j.ok) toast(j.error || 'erro', true); return j;
+    } catch (e) { toast('Sem conexão com o servidor', true); return { ok: false }; }
+  }
+  const fmt = (t) => t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+  const device = (ua) => /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : (ua || '—').slice(0, 30);
+  let me = null, roles = {};
+
+  $('#pwForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if ($('#pwNew').value !== $('#pwNew2').value) return toast('As duas senhas novas não são iguais', true);
+    const r = await api('POST', '/api/auth/password', { current: $('#pwCur').value, password: $('#pwNew').value });
+    if (r.ok) { toast('Senha trocada'); e.target.reset(); }
+  });
+
+  async function loadUsers() {
+    const r = await api('GET', '/api/auth/users');
+    if (!r.ok) return;
+    roles = r.roles;
+    const t = $('#users'); t.innerHTML = '';
+    t.append(h('tr', {}, ['Nome', 'Usuário', 'Perfil', 'Último login', 'Sessões', ''].map((x) => h('th', {}, x))));
+    r.users.forEach((u) => t.append(h('tr', { class: u.active ? '' : 'off' },
+      h('td', {}, h('b', {}, u.name), u.active ? null : h('span', { class: 'dim' }, '  (inativo)')),
+      h('td', {}, u.user),
+      h('td', {}, h('span', { class: 'role ' + u.role }, u.roleLabel.toUpperCase())),
+      h('td', { class: 'dim' }, fmt(u.lastLogin)),
+      h('td', {}, u.sessions || '—'),
+      h('td', { class: 'acts' },
+        h('button', { class: 'sm', onclick: () => edit(u) }, 'Editar'),
+        u.user !== me.user ? h('button', { class: 'sm ghost', onclick: () => del(u) }, 'Excluir') : null))));
+    $('#legend').innerHTML = '';
+    Object.entries(roles).forEach(([k, v]) => $('#legend').append(h('div', {}, h('span', { class: 'role ' + k }, v.label.toUpperCase()), h('div', {}, v.desc))));
+  }
+  const roleOpts = () => Object.entries(roles).map(([k, v]) => ({ value: k, label: `${v.label} — ${v.desc}` }));
+  async function edit(u) {
+    const isNew = !u;
+    const v = await GCUI.prompt({
+      title: isNew ? 'Novo usuário' : `Editar ${u.name}`, tone: 'info', confirmText: 'Salvar',
+      message: isNew ? 'O usuário (login) usa letras minúsculas, números, ponto ou hífen.' : 'Deixe a senha em branco para mantê-la. Trocar a senha encerra as sessões desse usuário.',
+      fields: [
+        { key: 'name', label: 'Nome', value: u ? u.name : '' },
+        ...(isNew ? [{ key: 'user', label: 'Usuário (login)', value: '', autocomplete: 'off' }] : []),
+        { key: 'role', label: 'Perfil', value: u ? u.role : 'operador', options: roleOpts() },
+        { key: 'active', label: 'Situação', value: !u || u.active ? '1' : '0', options: [{ value: '1', label: 'Ativo' }, { value: '0', label: 'Inativo (não consegue entrar)' }] },
+        { key: 'password', label: isNew ? 'Senha (mín. 6)' : 'Nova senha (opcional)', value: '', type: 'password', autocomplete: 'new-password' },
+      ],
+    });
+    if (!v) return;
+    const id = isNew ? v.user : u.user;
+    if (!id) return toast('Informe o usuário', true);
+    const body = { name: v.name, role: v.role, active: v.active === '1' };
+    if (v.password) body.password = v.password;
+    const r = await api('POST', `/api/auth/users/${encodeURIComponent(id)}`, body);
+    if (r.ok) { toast(isNew ? 'Usuário criado' : 'Salvo'); loadUsers(); loadSessions(); }
+  }
+  async function del(u) {
+    if (!(await GCUI.confirm({ title: `Excluir ${u.name}?`, message: `O usuário "${u.user}" sai do users.json e as sessões dele são encerradas.`, tone: 'danger', confirmText: 'Excluir' }))) return;
+    const r = await api('POST', `/api/auth/users/${encodeURIComponent(u.user)}/delete`, {});
+    if (r.ok) { toast('Usuário excluído'); loadUsers(); loadSessions(); }
+  }
+  async function loadSessions() {
+    const r = await api('GET', '/api/auth/sessions');
+    if (!r.ok) return;
+    const t = $('#sessions'); t.innerHTML = '';
+    t.append(h('tr', {}, ['Usuário', 'Aparelho', 'IP', 'Entrou', 'Último uso', 'Expira', ''].map((x) => h('th', {}, x))));
+    if (!r.sessions.length) t.append(h('tr', {}, h('td', { colspan: 7, class: 'dim' }, 'Nenhuma sessão ativa.')));
+    r.sessions.sort((a, b) => b.lastSeen - a.lastSeen).forEach((s) => t.append(h('tr', {},
+      h('td', {}, h('b', {}, s.user)), h('td', {}, device(s.ua)), h('td', { class: 'dim' }, s.ip), h('td', { class: 'dim' }, fmt(s.created)),
+      h('td', { class: 'dim' }, fmt(s.lastSeen)), h('td', { class: 'dim' }, fmt(s.exp)),
+      h('td', { class: 'acts' }, h('button', { class: 'sm ghost', onclick: async () => {
+        if (!(await GCUI.confirm({ title: `Encerrar a sessão de ${s.user}?`, message: 'O aparelho volta para a tela de login.', tone: 'warn', confirmText: 'Encerrar' }))) return;
+        const x = await api('POST', `/api/auth/sessions/${s.id}`, {}); if (x.ok) { toast('Sessão encerrada'); loadSessions(); loadUsers(); }
+      } }, 'Encerrar')))));
+  }
+  $('#addBtn').addEventListener('click', () => edit(null));
+  $('#refresh').addEventListener('click', () => { loadSessions(); loadUsers(); });
+
+  GCAuth.ready.then((m) => {
+    if (!m) return;
+    me = m;
+    $('#av').textContent = m.name.split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase();
+    $('#meName').textContent = m.name;
+    $('#meInfo').textContent = `${m.user} · ${m.roleLabel}`;
+    $('#meUser').value = m.user;
+    $('#homeLink').href = m.home;
+    if (m.role === 'admin') { $('#adminArea').hidden = false; loadUsers(); loadSessions(); }
+  });
+})();
+</script>
+</body>
+</html>

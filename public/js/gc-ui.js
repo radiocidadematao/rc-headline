@@ -86,7 +86,7 @@
           f.options.forEach((o) => { const op = el('option', '', o.label); op.value = o.value; inp.append(op); });
           inp.value = f.value || '';
         } else {
-          inp = el('input'); inp.value = f.value || ''; if (f.placeholder) inp.placeholder = f.placeholder;
+          inp = el('input'); if (f.type) inp.type = f.type; inp.value = f.value || ''; if (f.placeholder) inp.placeholder = f.placeholder; if (f.autocomplete) inp.autocomplete = f.autocomplete;
         }
         inputs[f.key] = inp; w.append(inp); body.append(w);
       });

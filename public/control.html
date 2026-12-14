@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="css/ui-themes.css">
 <script src="js/gc-uitheme.js"></script>
+<script src="js/gc-auth.js"></script>
 <style>
   :root, html[data-ui] { --panel:var(--p1); --panel2:var(--p2); --acc:var(--sel); --in:var(--take); --outc:var(--out); --warnc:#e0a400; }
   * { box-sizing: border-box; }
@@ -102,6 +103,7 @@
   <span id="toBadge" style="display:none;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:4px;background:#6d28d9;color:#fff"></span>
   <select id="profileSel" title="Perfil de exibição (a variação é mantida)" style="width:auto"></select>
   <div class="vbtns" id="vBtns"></div>
+  <span id="authSlot"></span>
   <select id="uiTheme" title="Tema da interface (não afeta o playout)" style="width:auto"></select>
   <label class="chk"><input type="checkbox" id="cut"> Corte seco</label>
   <button class="in" data-run='{"group":"all","action":"in"}'>TUDO IN</button>

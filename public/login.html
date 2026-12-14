@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0d10">
+<meta name="robots" content="noindex">
+<title>RC Headline — Entrar</title>
+<link rel="stylesheet" href="css/ui-themes.css">
+<script src="js/gc-uitheme.js"></script>
+<style>
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; }
+  body { background:radial-gradient(1200px 600px at 50% -10%, color-mix(in srgb, var(--sel) 10%, transparent), transparent), var(--bg); color:var(--fg); font:15px/1.4 var(--font);
+    display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px 18px calc(24px + env(safe-area-inset-bottom)); }
+  .box { width:100%; max-width:400px; }
+  .logo { font:900 26px var(--font); letter-spacing:.14em; color:var(--strong); text-align:center; }
+  .logo b { color:var(--air); }
+  .logo small { display:block; font-size:11.5px; letter-spacing:.3em; color:var(--mut); font-weight:700; margin-top:6px; }
+  form { margin-top:26px; background:var(--p1); border:1px solid var(--line); border-radius:16px; padding:8px 20px 22px; box-shadow:0 20px 60px var(--shadow); }
+  label { display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); margin:16px 2px 6px; }
+  label small { text-transform:none; letter-spacing:0; font-weight:500; color:var(--dim); }
+  input { width:100%; font:inherit; font-size:16px; color:var(--fg); background:var(--input); border:1px solid var(--line2); border-radius:10px; padding:12px 13px; outline:none; }
+  input:focus { border-color:var(--sel); box-shadow:0 0 0 3px color-mix(in srgb, var(--sel) 25%, transparent); }
+  .pw { position:relative; }
+  .pw button { position:absolute; right:6px; top:50%; transform:translateY(-50%); height:38px; padding:0 10px; background:transparent; border:0; color:var(--mut); font:inherit; font-size:13px; cursor:pointer; }
+  .cap { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:stretch; }
+  .cap .img { height:76px; border-radius:10px; overflow:hidden; border:1px solid var(--line2); background:#e8ebf0; display:flex; align-items:center; justify-content:center; }
+  .cap img { width:100%; height:100%; object-fit:contain; display:block; user-select:none; -webkit-user-drag:none; }
+  .cap button { width:52px; border-radius:10px; border:1px solid var(--line2); background:var(--p3); color:var(--fg); font-size:20px; cursor:pointer; }
+  .cap button:hover { background:var(--hov); }
+  #cCode { margin-top:8px; text-transform:uppercase; letter-spacing:.35em; font-weight:700; text-align:center; }
+  #cCode::placeholder { letter-spacing:.05em; font-weight:400; text-transform:none; }
+  .go { width:100%; height:54px; margin-top:20px; border-radius:10px; border:1px solid var(--sel); background:var(--sel); color:var(--on-sel); font:800 16px var(--font); letter-spacing:.1em; cursor:pointer; }
+  .go:disabled { opacity:.5; cursor:default; }
+  .err { min-height:20px; color:var(--air2); font-size:13.5px; margin-top:12px; text-align:center; }
+  .info { margin-top:14px; text-align:center; font-size:12px; color:var(--dim); }
+  .info a { color:var(--mut); }
+  .note { margin:0 0 6px; padding:10px 12px; border-radius:10px; background:color-mix(in srgb, var(--sel) 14%, var(--p2)); font-size:13px; }
+  .shake { animation:shake .35s; }
+  @keyframes shake { 20%, 60% { transform:translateX(-6px); } 40%, 80% { transform:translateX(6px); } }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">RC <b>●</b> HEADLINE<small>ACESSO RESTRITO</small></div>
+  <form id="f" autocomplete="on" novalidate>
+    <div class="note" id="note" hidden></div>
+    <label for="u">Usuário</label>
+    <input id="u" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <label for="p">Senha</label>
+    <div class="pw"><input id="p" name="password" type="password" autocomplete="current-password" required><button type="button" id="show">mostrar</button></div>
+    <div id="capWrap">
+      <label for="cCode">Verificação <small>digite os 5 caracteres da imagem</small></label>
+      <div class="cap">
+        <div class="img"><img id="cImg" alt="Código de verificação — use ↻ para gerar outro"></div>
+        <button type="button" id="cNew" title="Outro código" aria-label="Gerar outro código">↻</button>
+      </div>
+      <input id="cCode" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="código da imagem" inputmode="text">
+    </div>
+    <button class="go" id="go" type="submit">ENTRAR</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+  <div class="info" id="info"></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const qs = new URLSearchParams(location.search);
+  const next = qs.get('next') || '';
+  let capId = '', needCaptcha = true;
+  if (qs.get('expirou')) { $('#note').hidden = false; $('#note').textContent = 'Sua sessão terminou. Entre novamente.'; }
+  $('#u').value = localStorage.getItem('rc-last-user') || '';
+
+  async function captcha() {
+    $('#cCode').value = '';
+    try {
+      const r = await (await fetch('/api/auth/captcha', { cache: 'no-store' })).json();
+      capId = r.id;
+      $('#cImg').src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(r.svg)));
+    } catch (e) { $('#err').textContent = 'Sem conexão com o servidor'; }
+  }
+  async function cfg() {
+    try {
+      const r = await (await fetch('/api/auth/config', { cache: 'no-store' })).json();
+      needCaptcha = r.captcha !== false;
+      $('#capWrap').hidden = !needCaptcha;
+      $('#info').textContent = `Sessão válida por ${r.sessionHours} h sem uso. O playout do vMix não precisa de login.`;
+    } catch (e) { /* ok */ }
+    if (needCaptcha) captcha();
+  }
+  $('#cNew').addEventListener('click', () => { captcha(); $('#cCode').focus(); });
+  $('#show').addEventListener('click', () => { const p = $('#p'); p.type = p.type === 'password' ? 'text' : 'password'; $('#show').textContent = p.type === 'password' ? 'mostrar' : 'ocultar'; });
+  $('#cCode').addEventListener('input', () => { const v = $('#cCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== $('#cCode').value) $('#cCode').value = v; });
+
+  $('#f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('#err'); err.textContent = '';
+    if (!$('#u').value.trim()) return $('#u').focus();
+    if (!$('#p').value) return $('#p').focus();
+    if (needCaptcha && $('#cCode').value.length < 5) { err.textContent = 'Digite o código da imagem'; return $('#cCode').focus(); }
+    $('#go').disabled = true; $('#go').textContent = 'ENTRANDO…';
+    let r = {};
+    try {
+      const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user: $('#u').value, password: $('#p').value, captchaId: capId, captcha: $('#cCode').value }) });
+      r = await res.json();
+    } catch (x) { r = { ok: false, error: 'Sem conexão com o servidor' }; }
+    $('#go').disabled = false; $('#go').textContent = 'ENTRAR';
+    if (!r.ok) {
+      err.textContent = r.error || 'não foi possível entrar';
+      $('#f').classList.remove('shake'); void $('#f').offsetWidth; $('#f').classList.add('shake');
+      try { navigator.vibrate && navigator.vibrate(120); } catch (x) { /* ok */ }
+      if (/código/.test(r.error || '')) { captcha(); $('#cCode').focus(); }
+      else { if (needCaptcha) captcha(); $('#p').value = ''; $('#p').focus(); }
+      return;
+    }
+    localStorage.setItem('rc-last-user', r.user);
+    const ok = /^\/(?!\/)/.test(next) && !/^\/(login|logout)/.test(next);
+    location.replace(ok ? next : r.home);
+  });
+  ($('#u').value ? $('#p') : $('#u')).focus();
+  cfg();
+})();
+</script>
+</body>
+</html>

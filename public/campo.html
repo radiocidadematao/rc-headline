@@ -12,6 +12,7 @@
 <title>RC Headline — Campo</title>
 <link rel="stylesheet" href="css/ui-themes.css">
 <script src="js/gc-uitheme.js"></script>
+<script src="js/gc-auth.js"></script>
 <style>
   /* ==========================================================================
      RC HEADLINE — CAMPO (celular)
@@ -149,21 +150,6 @@
 </head>
 <body>
 
-<!-- ================================================================ Login -->
-<div id="login">
-  <div class="loginbox">
-    <div class="logo">RC <b>●</b> CAMPO<small>RC HEADLINE · EQUIPE DE CAMPO</small></div>
-    <form id="loginForm" autocomplete="on">
-      <label class="f" for="lUser">Usuário</label>
-      <input id="lUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-      <label class="f" for="lPass">Senha</label>
-      <div class="pw"><input id="lPass" name="password" type="password" autocomplete="current-password" required><button type="button" id="lShow">mostrar</button></div>
-      <button class="primary" type="submit" id="lBtn">ENTRAR</button>
-      <div class="err" id="lErr"></div>
-    </form>
-  </div>
-</div>
-
 <!-- ================================================================== App -->
 <div id="app" hidden>
   <header class="top">
@@ -244,8 +230,7 @@
     urgente: 'Plantão / notícia extraordinária: cores de alerta.',
     critico: 'Fatais, policiais, tragédias: visual sóbrio, sem nada piscando.',
   };
-  const SKEY = 'rc-field-session';
-  let session = null;      // { session, user, name }
+  let session = null;      // { user, name } (sessão por cookie, feita em /login)
   let me = null;           // última resposta de /api/field/me
   let clockOffset = 0;
   let wasMine = false;
@@ -260,49 +245,28 @@
   const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* ok */ } };
   async function api(method, path, body) {
     const headers = { 'Content-Type': 'application/json' };
-    if (session) headers['X-Field-Session'] = session.session;
     let r;
     try { r = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }); }
     catch (e) { return { ok: false, offline: true, error: 'sem conexão com o servidor' }; }
     let j = {};
     try { j = await r.json(); } catch (e) { /* ok */ }
-    if (r.status === 401 && j.login && session) { logout(true, 'Sua sessão expirou. Entre novamente.'); }
+    if (r.status === 401 && j.login) { location.href = '/login?expirou=1&next=/campo'; }
     return Object.assign({ status: r.status }, j);
   }
   const fmt = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); const m = Math.floor(t / 60), s = t % 60; return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; };
 
-  /* ----------------------------------------------------------- login */
-  $('#lShow').addEventListener('click', () => { const p = $('#lPass'); p.type = p.type === 'password' ? 'text' : 'password'; $('#lShow').textContent = p.type === 'password' ? 'mostrar' : 'ocultar'; });
-  $('#loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    $('#lErr').textContent = ''; $('#lBtn').disabled = true; $('#lBtn').textContent = 'ENTRANDO…';
-    const r = await api('POST', '/api/field/login', { user: $('#lUser').value, password: $('#lPass').value });
-    $('#lBtn').disabled = false; $('#lBtn').textContent = 'ENTRAR';
-    if (!r.ok) { $('#lErr').textContent = r.error || 'não foi possível entrar'; buzz(120); return; }
-    session = { session: r.session, user: r.user, name: r.name };
-    try { localStorage.setItem(SKEY, JSON.stringify(session)); localStorage.setItem('rc-field-lastuser', r.user); } catch (e2) { /* ok */ }
-    $('#lPass').value = '';
-    enterApp();
-  });
-  async function logout(silent, msg) {
-    if (!silent && session) {
-      if (me && me.mine && !(await GCUI.confirm({ title: 'Sair com a manchete no ar?', message: 'A exibição continua no ar até você (ou o operador) finalizar.', tone: 'warn', confirmText: 'Sair mesmo assim' }))) return;
-      api('POST', '/api/field/logout');
-    }
-    session = null; me = null; wasMine = false;
-    try { localStorage.removeItem(SKEY); } catch (e) { /* ok */ }
+  /* ----------------------------------------------------------- sessão */
+  async function logout() {
+    if (me && me.mine && !(await GCUI.confirm({ title: 'Sair com a manchete no ar?', message: 'A exibição continua no ar até você (ou o operador) finalizar.', tone: 'warn', confirmText: 'Sair mesmo assim' }))) return;
     clearTimeout(pollT); releaseWake();
-    $('#app').hidden = true; $('#login').hidden = false;
-    $('#lErr').textContent = msg || '';
-    $('#lUser').value = localStorage.getItem('rc-field-lastuser') || '';
-    ($('#lUser').value ? $('#lPass') : $('#lUser')).focus();
+    location.href = '/logout';
   }
-  $('#logout').addEventListener('click', () => logout(false));
+  $('#logout').addEventListener('click', logout);
   $('#themeBtn').addEventListener('click', () => { GCTheme.toggleLight(); syncThemeColor(); });
   function syncThemeColor() { const c = getComputedStyle(document.documentElement).getPropertyValue('--p1').trim(); $('meta[name=theme-color]').setAttribute('content', c || '#0c0d10'); }
 
   function enterApp() {
-    $('#login').hidden = true; $('#app').hidden = false;
+    $('#app').hidden = false;
     $('#who').innerHTML = ''; $('#who').append('Olá, ', Object.assign(document.createElement('b'), { textContent: session.name.split(' ')[0] }));
     loadDraft(); renderGuests(); syncThemeColor();
     poll();
@@ -541,10 +505,12 @@
   }
 
   /* -------------------------------------------------------------- início */
-  try { session = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { session = null; }
   setPv(pvMode);
-  if (session && session.session) enterApp();
-  else logout(true);
+  api('GET', '/api/auth/me').then((r) => {
+    if (!r.ok || r.anonymous) { if (!r.offline) location.href = '/login?next=/campo'; else toast('Sem conexão com o servidor', true); return; }
+    session = { user: r.user, name: r.name };
+    enterApp();
+  });
   GCTheme.onChange(syncThemeColor);
   tagLook();
 })();

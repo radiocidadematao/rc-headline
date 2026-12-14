@@ -19,6 +19,7 @@ const S = require('./public/js/gc-schema.js');
 const P = require('./public/js/gc-production.js');
 
 const ROOT = __dirname;
+const AUTH = require('./auth');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const FILES = {
   config: path.join(ROOT, 'config.json'),
@@ -37,7 +38,7 @@ const LOG_SIZE = 300;
 const ID_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
 
 class ApiError extends Error {
-  constructor(status, message) { super(message); this.status = status; }
+  constructor(status, message, extra) { super(message); this.status = status; this.extra = extra || null; }
 }
 
 function readJson(file, fallback) {
@@ -889,54 +890,7 @@ function commercialStats(today) {
   return out;
 }
 
-/* ======================================== Usuários da página de campo */
-// users.json: [{ "name": "Ana Lima", "user": "ana", "password": "senha" }]
-// Lido a cada login: editar o arquivo vale na hora, sem reiniciar.
 const crypto = require('crypto');
-const fieldSessions = new Map();               // token → { user, name, exp }
-const loginFails = new Map();                  // ip → { count, until }
-const SESSION_MS = Math.max(1, Number(config.fieldSessionHours) || 12) * 3600000;
-function loadUsers() {
-  const raw = readJson(USERS_FILE, []);
-  const list = Array.isArray(raw) ? raw : Array.isArray(raw.users) ? raw.users : [];
-  return list.filter((u) => u && u.user && u.password !== undefined)
-    .map((u) => ({ name: String(u.name || u.user), user: String(u.user).trim().toLowerCase(), password: String(u.password) }));
-}
-function sameText(a, b) {
-  const x = crypto.createHash('sha256').update(String(a)).digest();
-  const y = crypto.createHash('sha256').update(String(b)).digest();
-  return crypto.timingSafeEqual(x, y);
-}
-function fieldLogin(user, password, ip) {
-  const f = loginFails.get(ip);
-  if (f && f.until > Date.now()) throw new ApiError(429, `muitas tentativas — aguarde ${Math.ceil((f.until - Date.now()) / 1000)} s`);
-  const u = loadUsers().find((x) => x.user === String(user || '').trim().toLowerCase());
-  const ok = u && sameText(u.password, password || '');
-  if (!ok) {
-    const n = (f && f.until <= Date.now() && f.count >= 5 ? 0 : (f ? f.count : 0)) + 1;
-    loginFails.set(ip, { count: n, until: n >= 5 ? Date.now() + 60000 : 0 });
-    addLog(ip, { note: `campo: login recusado (${String(user || '').slice(0, 40)})` });
-    throw new ApiError(401, 'usuário ou senha inválidos');
-  }
-  loginFails.delete(ip);
-  const token = crypto.randomBytes(24).toString('hex');
-  const sess = { user: u.user, name: u.name, exp: Date.now() + SESSION_MS };
-  fieldSessions.set(token, sess);
-  addLog(ip, { note: `campo: ${u.name} entrou` });
-  return { token, ...sess };
-}
-/** Sessão de campo válida (renova a validade a cada uso) ou null. */
-function fieldSession(req, params) {
-  const h = req.headers;
-  const t = String(h['x-field-session'] || params.session || '');
-  if (!t) return null;
-  const s = fieldSessions.get(t);
-  if (!s || s.exp < Date.now()) { fieldSessions.delete(t); return null; }
-  // o usuário pode ter sido removido do arquivo
-  if (!loadUsers().some((u) => u.user === s.user)) { fieldSessions.delete(t); return null; }
-  s.exp = Date.now() + SESSION_MS;
-  return { token: t, ...s };
-}
 
 function takeoverGraphics(p) {
   const cmds = [];
@@ -1194,8 +1148,8 @@ function setCors(res) {
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-API-Key, X-Field-Session');
 }
-function json(res, status, body) {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+function json(res, status, body, headers) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...(headers || {}) });
   res.end(JSON.stringify(body));
 }
 function readBody(req) {
@@ -1254,9 +1208,99 @@ function parseVarsParam(params) {
   return Object.keys(vars).length ? { [scope]: vars } : null;
 }
 
+/* ============================================================ Acesso */
+/** Quem fez o pedido: sessão de usuário, token de API ou ninguém. */
+function whoIs(req, url, params) {
+  const s = AUTH.sessionFromReq(req);
+  if (s) return { kind: 'session', ...s };
+  const h = req.headers;
+  const given = [params.token, url.searchParams.get('token'), h['x-api-key'], String(h.authorization || '').replace(/^Bearer\s+/i, '')].filter(Boolean);
+  if (config.token && given.includes(config.token)) return { kind: 'token', scope: 'main', name: 'token' };
+  if (config.commercialToken && given.includes(config.commercialToken)) return { kind: 'token', scope: 'commercial', name: 'token comercial' };
+  if (config.fieldToken && given.includes(config.fieldToken)) return { kind: 'token', scope: 'field', name: 'token de campo' };
+  return null;
+}
+/**
+ * Permissão por área: read (leituras), command (operação), commercial
+ * (/api/commercial/*), commercials (cadastro), field (/api/field/*), users.
+ */
+function allowed(who, area) {
+  if (!who) return false;
+  if (who.kind === 'token') {
+    return who.scope === 'main' ? area !== 'users' : area === 'read' || who.scope === area;
+  }
+  const r = who.role;
+  if (r === 'admin') return true;
+  if (area === 'users') return false;
+  if (r === 'operador' || area === 'read') return true;
+  if (r === 'comercial') return area === 'commercial' || area === 'commercials';
+  if (r === 'campo') return area === 'field';
+  return false;
+}
+const whoLabel = (who, req) => (who && who.kind === 'session' ? `${who.name} (${clientIp(req)})` : clientIp(req));
+
+/** /api/auth/* — login com captcha, sessão, usuários. */
+function handleAuth(req, res, url, parts, params, who) {
+  const op = parts[0] === 'field' ? 'login' : parts[1];
+  const ip = clientIp(req);
+  if (op === 'captcha') return json(res, 200, { ok: true, ...AUTH.newCaptcha() });
+  if (op === 'config') return json(res, 200, { ok: true, enabled: AUTH.cfg().enabled, captcha: AUTH.cfg().captcha, sessionHours: AUTH.cfg().hours, roles: AUTH.ROLES });
+  if (op === 'login') {
+    if (req.method !== 'POST') throw new ApiError(405, 'use POST');
+    if (AUTH.crossSite(req)) throw new ApiError(403, 'pedido de outro site recusado');
+    const r = AUTH.login(params, ip, req.headers['user-agent']);
+    const headers = { 'Set-Cookie': AUTH.cookie(r.token, r.maxAge, req) };
+    const body = { ok: true, ...r.user, expiresIn: r.maxAge };
+    if (parts[0] === 'field' || params.returnToken) body.session = r.token;   // clientes de API: cabeçalho X-Session
+    return json(res, 200, body, headers);
+  }
+  if (op === 'logout') {
+    if (who && who.kind === 'session') addLog(ip, { note: `${who.name} saiu` });
+    AUTH.logout(req);
+    return json(res, 200, { ok: true }, { 'Set-Cookie': AUTH.clearCookie() });
+  }
+  if (op === 'me' && !AUTH.cfg().enabled && (!who || who.kind !== 'session')) {
+    return json(res, 200, { ok: true, anonymous: true, user: '', name: 'Acesso livre', role: 'admin', roleLabel: 'login desligado', home: '/producao', serverTime: Date.now() });
+  }
+  if (!who || who.kind !== 'session') return json(res, 401, { ok: false, error: 'faça login', login: true });
+  if (op === 'me') return json(res, 200, { ok: true, user: who.user, name: who.name, role: who.role, roleLabel: who.roleLabel, home: who.home, expiresAt: who.expiresAt, serverTime: Date.now() });
+  if (op === 'password') {
+    if (req.method !== 'POST') throw new ApiError(405, 'use POST');
+    AUTH.changeOwnPassword(who, params.current, params.password);
+    addLog(ip, { note: `${who.name} trocou a senha` });
+    return json(res, 200, { ok: true });
+  }
+  // ----- administração (somente admin)
+  if (!allowed(who, 'users')) throw new ApiError(403, 'somente administradores');
+  if (op === 'users') {
+    if (!parts[2]) return json(res, 200, { ok: true, users: AUTH.listUsers(), roles: AUTH.ROLES });
+    if (req.method === 'GET') throw new ApiError(405, 'use POST para gravar');
+    if (parts[3] === 'delete') { AUTH.deleteUser(parts[2], who); addLog(ip, { note: `${who.name} excluiu o usuário ${parts[2]}` }); return json(res, 200, { ok: true }); }
+    const u = AUTH.saveUser({ ...params, user: parts[2] }, who);
+    addLog(ip, { note: `${who.name} gravou o usuário ${u.user}` });
+    return json(res, 200, { ok: true, user: u });
+  }
+  if (op === 'sessions') {
+    if (!parts[2]) return json(res, 200, { ok: true, sessions: AUTH.listSessions() });
+    if (req.method === 'GET') throw new ApiError(405, 'use POST');
+    return json(res, 200, { ok: AUTH.revokeSession(parts[2]) });
+  }
+  throw new ApiError(404, 'use /api/auth/captcha, /login, /logout, /me, /password, /users, /sessions');
+}
+
 async function handleApi(req, res, url) {
   const parts = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
   const p0 = parts[0];
+  const params = await readParams(req, url);
+
+  /* ---------------------------------------------------- Autenticação */
+  const who = whoIs(req, url, params);
+  if (p0 === 'auth' || (p0 === 'field' && parts[1] === 'login')) return handleAuth(req, res, url, parts, params, who);
+  const isPublic = !p0 || p0 === 'health' || p0 === 'events' || (p0 === 'playout' && parts[1] === 'report');  // o playout não usa login
+  if (AUTH.cfg().enabled && !isPublic) {
+    if (!who) return json(res, 401, { ok: false, error: 'faça login ou envie o token da API', login: true });
+    if (who.kind === 'session' && AUTH.crossSite(req)) return json(res, 403, { ok: false, error: 'pedido de outro site recusado' });
+  }
 
   /* ---------------------------------------------------- Leitura (aberta) */
   if (p0 === 'events') {
@@ -1388,7 +1432,6 @@ async function handleApi(req, res, url) {
   }
 
   /* ------------------------------------------------- Report do playout */
-  const params = await readParams(req, url);
   if (p0 === 'playout' && parts[1] === 'report') {
     const id = String(params.id || '').slice(0, 40);
     if (!id) throw new ApiError(400, 'id ausente');
@@ -1401,23 +1444,17 @@ async function handleApi(req, res, url) {
   }
 
   /* ---------------------------------- Exibição externa (VT / campo) */
-  if (p0 === 'field' && parts[1] === 'login') {
-    if (req.method !== 'POST') throw new ApiError(405, 'use POST');
-    const r = fieldLogin(params.user, params.password, clientIp(req));
-    return json(res, 200, { ok: true, session: r.token, user: r.user, name: r.name, expiresAt: r.exp });
-  }
   if (p0 === 'commercial' || p0 === 'field') {
-    const kindToken = p0 === 'commercial' ? config.commercialToken : config.fieldToken;
-    const h = req.headers;
-    const given = [params.token, url.searchParams.get('token'), h['x-api-key'], String(h.authorization || '').replace(/^Bearer\s+/i, '')];
-    const sess = p0 === 'field' ? fieldSession(req, params) : null;
     let ok;
-    if (sess) ok = true;
-    else if (kindToken) ok = given.includes(kindToken) || (config.token && given.includes(config.token));
-    else if (p0 === 'field' && config.fieldRequireLogin !== false) ok = !!config.token && given.includes(config.token);
-    else ok = authorized(req, url, params);
-    if (!ok) return json(res, 401, { ok: false, error: p0 === 'field' ? 'faça login (sessão inválida ou expirada)' : 'token inválido ou ausente', login: p0 === 'field' });
-    const src = sess ? `${sess.name} (${clientIp(req)})` : `${clientIp(req)}`;
+    if (AUTH.cfg().enabled) ok = allowed(who, p0);
+    else {
+      // autenticação desligada: comportamento antigo (tokens opcionais)
+      const kindToken = p0 === 'commercial' ? config.commercialToken : config.fieldToken;
+      ok = (who && who.kind === 'session') || (kindToken ? !!who && (who.scope === 'main' || who.scope === p0) : authorized(req, url, params));
+    }
+    if (!ok) return json(res, who ? 403 : 401, { ok: false, error: who ? 'seu usuário não tem acesso a esta função' : 'faça login ou envie o token', login: !who });
+    const sess = who && who.kind === 'session' ? who : null;
+    const src = whoLabel(who, req);
     const op = parts[1];
     const t = state.takeover;
     // um repórter não mexe na exibição de outro (o operador pode encerrar qualquer uma)
@@ -1432,19 +1469,19 @@ async function handleApi(req, res, url) {
       return json(res, 200, { ok: true, client: { id: c.id, name: c.name }, gc: g, takeover: takeoverInfo(), executed });
     }
     if (p0 === 'field' && op === 'me') {
-      if (!sess) throw new ApiError(400, 'rota da página de campo: envie X-Field-Session');
+      if (!sess) throw new ApiError(400, 'rota da página de campo: faça login');
       const lk = effectiveLook();
       const mine = !!(t && t.kind === 'field' && t.owner === sess.user);
       const nm = state.elements.name;
-      return json(res, 200, { ok: true, user: sess.user, name: sess.name, expiresAt: sess.exp, serverTime: Date.now(),
+      return json(res, 200, { ok: true, user: sess.user, name: sess.name, role: sess.role, expiresAt: sess.expiresAt, serverTime: Date.now(),
         takeover: takeoverInfo(), mine, busy: !!t && !mine, fieldBlocked: state.fieldBlocked,
         profile: lk.profile, profileName: lk.profileName, variation: lk.variation,
         onAir: mine ? { headline: state.elements.headline.visible ? state.elements.headline.data.text : '', title: state.elements.title.visible ? state.elements.title.data.text : '',
           guest: nm.visible ? { name: nm.data.name, role: nm.data.role, remainingMs: nm.until ? Math.max(0, nm.until - Date.now()) : 0 } : null } : null });
     }
     if (p0 === 'field' && op === 'logout') {
-      if (sess) { fieldSessions.delete(sess.token); addLog(clientIp(req), { note: `campo: ${sess.name} saiu` }); }
-      return json(res, 200, { ok: true });
+      if (sess) { AUTH.logout(req); addLog(clientIp(req), { note: `${sess.name} saiu` }); }
+      return json(res, 200, { ok: true }, { 'Set-Cookie': AUTH.clearCookie() });
     }
     if (p0 === 'field' && (op === 'guest' || op === 'guest-out')) {
       if (!t || t.kind !== 'field') throw new ApiError(400, 'dispare a manchete antes de mostrar um convidado');
@@ -1474,8 +1511,10 @@ async function handleApi(req, res, url) {
   }
 
   /* ------------------------------------------------- Comandos (token) */
-  if (!authorized(req, url, params)) return json(res, 401, { ok: false, error: 'token inválido ou ausente' });
-  const source = clientIp(req);
+  if (AUTH.cfg().enabled) {
+    if (!allowed(who, p0 === 'commercials' ? 'commercials' : 'command')) return json(res, 403, { ok: false, error: 'seu usuário não tem acesso a esta função' });
+  } else if (!(who && who.kind === 'session') && !authorized(req, url, params)) return json(res, 401, { ok: false, error: 'token inválido ou ausente' });
+  const source = whoLabel(who, req);
 
   // ----- Cadastro de comerciais (gravação)
   //   POST /api/commercials/{id}          cria/atualiza o cliente (com os GCs)
@@ -1867,15 +1906,31 @@ async function handleApi(req, res, url) {
 
 function serveStatic(req, res, url) {
   let p = decodeURIComponent(url.pathname);
-  if (p === '/') { res.writeHead(302, { Location: '/control' }); return res.end(); }
+  if (p === '/') { const s0 = AUTH.sessionFromReq(req); res.writeHead(302, { Location: s0 ? s0.home : AUTH.cfg().enabled ? '/login' : '/control' }); return res.end(); }
   // endereços sem extensão: /producao → producao.html (e alguns apelidos)
-  const ALIAS = { '/controle': '/control', '/painel': '/control', '/producão': '/producao', '/produção': '/producao' };
+  const ALIAS = { '/controle': '/control', '/painel': '/control', '/producão': '/producao', '/produção': '/producao', '/entrar': '/login', '/conta': '/usuarios', '/sair': '/logout' };
   if (p.length > 2 && p.endsWith('/') && !p.slice(1, -1).includes('/')) {
     // "/producao/" quebraria os caminhos relativos (css/, js/): redireciona
     res.writeHead(301, { Location: p.slice(0, -1) + url.search }); return res.end();
   }
   if (ALIAS[p.toLowerCase()]) p = ALIAS[p.toLowerCase()];
+  if (p === '/logout') {
+    AUTH.logout(req);
+    res.writeHead(302, { Location: '/login', 'Set-Cookie': AUTH.clearCookie() }); return res.end();
+  }
   if (!path.extname(p) && fs.existsSync(path.join(PUBLIC_DIR, p.toLowerCase() + '.html'))) p = p.toLowerCase() + '.html';
+  // páginas protegidas: só o playout (e a tela de login) abrem sem sessão
+  const page = path.basename(p).toLowerCase();
+  if (page.endsWith('.html') && AUTH.cfg().enabled) {
+    const sess = AUTH.sessionFromReq(req);
+    const nextUrl = url.searchParams.get('next') || '';
+    const safeNext = /^\/(?!\/)[^\s]*$/.test(nextUrl) && !/^\/(login|logout)/.test(nextUrl) ? nextUrl : '';
+    if (page === 'login.html' && sess) { res.writeHead(302, { Location: safeNext || sess.home }); return res.end(); }
+    if (!AUTH.PUBLIC_PAGES.has(page)) {
+      if (!sess) { res.writeHead(302, { Location: '/login?next=' + encodeURIComponent(url.pathname + url.search) }); return res.end(); }
+      if (!AUTH.canOpen(page, sess.role)) { res.writeHead(302, { Location: sess.home + (sess.home.includes('?') ? '&' : '?') + 'semacesso=' + encodeURIComponent(page.replace('.html', '')) }); return res.end(); }
+    }
+  }
   const file = path.normalize(path.join(PUBLIC_DIR, p));
   if (!file.startsWith(PUBLIC_DIR + path.sep)) { res.writeHead(403); return res.end('forbidden'); }
   fs.stat(file, (err, st) => {
@@ -1884,6 +1939,18 @@ function serveStatic(req, res, url) {
     if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file).pipe(res);
   });
+}
+
+AUTH.init({ root: ROOT, config, addLog, ApiError });
+if (AUTH.cfg().enabled && !config.token) {
+  // automação e RC Controle precisam de um token quando o login está ligado
+  config.token = crypto.randomBytes(18).toString('base64url');
+  try {
+    const raw = readJson(FILES.config, {});
+    raw.token = config.token;
+    fs.writeFileSync(FILES.config, JSON.stringify(raw, null, 2));
+    console.log(`\n  [segurança] token da API gerado e gravado no config.json: ${config.token}\n  Use-o no RC Controle e nos sistemas de automação (cabeçalho X-API-Key).\n`);
+  } catch (e) { console.error('[segurança] não foi possível gravar o token no config.json:', e.message); }
 }
 
 const server = http.createServer(async (req, res) => {
@@ -1897,7 +1964,7 @@ const server = http.createServer(async (req, res) => {
   } catch (e) {
     const code = e.status || 500;
     if (code === 500) console.error(e);
-    if (!res.headersSent) json(res, code, { ok: false, error: e.message });
+    if (!res.headersSent) json(res, code, { ok: false, error: e.message, ...(e.extra || {}) });
   }
 });
 
@@ -1912,7 +1979,9 @@ server.listen(config.port, config.host, () => {
   console.log(`  Playout (vMix Browser Input): ${base}/playout`);
   console.log(`  Painel de controle:           ${base}/control`);
   console.log(`  Produção (operação rápida):   ${base}/producao`);
-  console.log(`  Campo (celular, com login):   ${base}/campo  · ${loadUsers().length} usuário(s) em users.json`);
+  console.log(`  Login:                        ${base}/login  · ${AUTH.loadUsers().length} usuário(s) em users.json · sessão de ${AUTH.cfg().hours} h${AUTH.cfg().enabled ? '' : ' · LOGIN DESLIGADO'}`);
+  console.log(`  Campo (celular):              ${base}/campo`);
+  console.log(`  Usuários:                     ${base}/usuarios`);
   console.log(`  Comerciais (clientes e GCs):  ${base}/comerciais  · ${commercialClients().length} cliente(s) em commercials.json`);
   console.log(`  API:                          ${base}/api   (esquema: ${base}/api/schema)`);
   console.log(`  Perfil ativo: ${state.look.profile} (${S.VARIATION_LABELS[state.look.variation]}) · Token: ${config.token ? 'ativado' : 'desativado'}`);

@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="css/ui-themes.css">
 <script src="js/gc-uitheme.js"></script>
+<script src="js/gc-auth.js"></script>
 <style>
   * { box-sizing:border-box; }
   html, body { height:100%; margin:0; }
@@ -287,6 +288,7 @@
   <button class="ghost" id="inspBtn" title="Controles avançados de cada elemento: posição, escala, cores, tempos">⚙<span class="tx"> Elementos</span></button>
   <button class="ghost" id="stingerBtn" title="Toca o stinger (transição de tela cheia)">◆<span class="tx"> Stinger</span></button>
   <span class="sp"></span>
+  <span id="authSlot"></span>
   <button class="ghost" id="themeBtn" title="Interface clara / escura (aparência em ☰)"><svg width="14" height="14" viewBox="0 0 16 16" style="vertical-align:-2px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
   <button class="ghost" id="lockBtn" title="Travar a operação: evita disparos acidentais (L)">🔒</button>
   <label class="fieldsw" id="fieldSw" title="Permite ou bloqueia disparos remotos da equipe de campo"><input type="checkbox" id="fieldAllow" checked> Campo</label>

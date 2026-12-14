@@ -1,4 +1,4 @@
-# RC Headline — Playout de GC para vMix (v2.7)
+# RC Headline — Playout de GC para vMix (v2.8)
 
 Playout em HTML5 (fundo transparente, 1920×1080) com API de controle própria,
 pensada para ser usada por um controlador externo (ex.: programa Windows em
@@ -38,9 +38,14 @@ Requisito: **Node.js 18+** (sem dependências). `node server.js` — no Windows,
 | `http://IP:8088/playout`          | Browser Input do vMix (1920×1080)          |
 | `http://IP:8088/control`          | Painel de controle e editor de layout      |
 | `http://IP:8088/producao`         | **Produção**: espelho de manchetes e GCs de convidados para operação ao vivo |
-| `http://IP:8088/campo`            | **Campo** (celular): repórter dispara manchete e convidados, com login |
+| `http://IP:8088/login`            | **Entrar** (usuário, senha e código de verificação) |
+| `http://IP:8088/campo`            | **Campo** (celular): repórter dispara manchete e convidados |
 | `http://IP:8088/comerciais`       | **Comerciais**: cadastro de clientes e GCs para o disparo automático de VTs |
+| `http://IP:8088/usuarios`         | Usuários, senhas e sessões (cada um troca a própria senha) |
 | `http://IP:8088/api/schema`            | Descrição completa da API (para o C++)     |
+
+Todas as páginas pedem login, **menos o playout** (`/playout`), que o vMix
+abre sem senha. Veja a seção 1.1.
 
 `config.json`: porta, token, grupos, perfil inicial e valores padrão.
 `profiles.json` e `presets.json` são editados pela API/painel (ou à mão).
@@ -53,6 +58,62 @@ continuam valendo — não é preciso reconfigurar o vMix.
 **vMix**: Add Input → Web Browser → URL do playout, 1920×1080. O fundo já é
 transparente. Recarregar o input (Refresh) restaura tudo como estava, inclusive
 perfil e ajustes de layout.
+
+## 1.1 Login, usuários e acesso
+
+- **Tela de login** (`/login`): usuário, senha e um **código de verificação**
+  (captcha) gerado pelo próprio servidor — imagem com 5 caracteres distorcidos,
+  sem depender de internet nem de serviços externos. Cada código vale para uma
+  tentativa e expira em 5 min; ↻ gera outro.
+- **Sessão**: cookie seguro (HttpOnly, SameSite) que dura **12 h** sem uso e
+  se renova a cada uso (`auth.sessionHours` no `config.json`; mínimo 5 h).
+  Sobrevive a reiniciar o servidor (`sessions.json`). Sair: menu 👤 → Sair, ou
+  `/logout`.
+- **Proteção**: 8 senhas erradas para o mesmo usuário bloqueiam esse usuário
+  por 5 min; muitas falhas do mesmo IP bloqueiam por 1 min. Pedidos de outros
+  sites com o cookie são recusados.
+- **Perfis de acesso**:
+
+  | Perfil | Abre | Pode |
+  |---|---|---|
+  | `admin` | tudo | tudo, inclusive usuários e sessões |
+  | `operador` | Produção, Painel, Comerciais, Campo | toda a operação |
+  | `comercial` | Comerciais | cadastro e disparo de comerciais (`/api/commercial*`) |
+  | `campo` | Campo | só `/api/field/*` |
+
+  Quem abre uma página que o perfil não permite volta à sua página inicial
+  com um aviso.
+- **users.json** — base dos usuários:
+
+  ```json
+  { "users": [
+    { "name": "Ana Lima", "user": "ana", "role": "campo", "password": "senha-inicial" }
+  ] }
+  ```
+  Ao ler o arquivo, o servidor troca `password` (texto) por `hash` (scrypt) e
+  regrava o arquivo — a senha em texto some. Para criar alguém ou redefinir uma
+  senha à mão, escreva `"password"` de novo. `"active": false` bloqueia o
+  usuário. O arquivo é relido quando muda (sem reiniciar). Sem `users.json`, o
+  servidor cria um `admin` com senha aleatória e mostra no console.
+  O pacote vem com `admin` / `admin2026`, `operador` / `operador2026`,
+  `comercial` / `comercial2026`, `ana` / `campo2026` e `carlos` / `trocar123`
+  — **troque as senhas** em `/usuarios` antes de usar.
+- **Página Usuários** (`/usuarios`): todos trocam a própria senha; o admin
+  cria, edita, desativa e exclui usuários, troca senhas (encerrando as sessões
+  daquele usuário) e vê/encerra as sessões ativas. Sempre fica pelo menos um
+  administrador.
+- **Automação e RC Controle** não usam login: usam o **token da API**
+  (`X-API-Key`). Se o `config.json` não tiver `token`, o servidor gera um ao
+  iniciar, grava no arquivo e mostra no console. `commercialToken` e
+  `fieldToken` continuam valendo só para as rotas deles.
+- **Sem acesso livre**: o playout precisa só de `/api/events` e
+  `/api/playout/report`, que continuam abertos; todo o resto da API exige
+  sessão ou token.
+- Para desligar o login (rede isolada, testes): `"auth": {"enabled": false}`
+  — volta o comportamento antigo (token opcional). `"captcha": false` desliga só
+  o código de verificação.
+- Fora da rede local, publique o servidor atrás de HTTPS (proxy reverso ou
+  túnel) ou VPN; com HTTPS o cookie é marcado como `Secure`.
 
 Parâmetros de teste do playout (não use no ar): `?bg=checker`, `?bg=000000`,
 `?guides=1` (áreas seguras), `?debug=1`, `?fit=1`, `?noreport=1`,
@@ -259,9 +320,7 @@ quantas vezes cada um foi ao ar hoje (do as-run); editor do cliente e dos
 GCs (reordenar, duplicar, ativar, validade), prévia no perfil/variação do
 cliente, comando pronto para a automação (copiar curl/URL), botões para
 testar no ar e encerrar o VT, importar/exportar o `commercials.json` (mesclar
-ou substituir). `Ctrl+S` salva, `Ctrl+N` novo cliente, `/` busca. Com token no
-`config.json`, abra uma vez `/comerciais?token=SEU_TOKEN` (fica salvo no
-navegador).
+ou substituir). `Ctrl+S` salva, `Ctrl+N` novo cliente, `/` busca. Abre com o login de perfil comercial, operador ou admin.
 
 Cada VT entra no **as-run** como "VT comercial — ENTROU / SAIU", com cliente,
 GC e duração. A base de comerciais vai junto no arquivo de projeto e nos
@@ -273,19 +332,9 @@ Página para o repórter ou operador de campo, feita para o celular. Usa as
 rotas `/api/field` (seção 7.4e): ao disparar, assume o playout como
 "Equipe de campo"; ao finalizar, a programação da redação volta como estava.
 
-- **Login**: usuários em `users.json`, na pasta do servidor — só nome, usuário
-  e senha. O arquivo é lido a cada login: incluir, trocar senha ou remover
-  alguém vale na hora, sem reiniciar (quem for removido perde a sessão).
-
-  ```json
-  [
-    { "name": "Ana Lima", "user": "ana", "password": "campo2026" },
-    { "name": "Carlos Souza", "user": "carlos", "password": "trocar123" }
-  ]
-  ```
-  O usuário não diferencia maiúsculas. Cinco senhas erradas seguidas bloqueiam
-  aquele aparelho por 60 s. A sessão dura 12 h sem uso (`fieldSessionHours`) e
-  sobrevive a recarregar a página; reiniciar o servidor pede novo login.
+- **Login**: pela tela `/login` (com o código de verificação), com um usuário
+  de perfil `campo` (ou operador/admin). Abrir `/campo` sem sessão leva ao
+  login e volta. Sair: botão **Sair** no topo.
 - **Manchete**: NORMAL / URGENTE / CRÍTICO (variações do perfil que está no
   ar), título e manchete (`|` força a 2ª linha). Opções: selo (URGENTE,
   PLANTÃO, ATENÇÃO… conforme o perfil), manter o ticker da redação, relógio.
@@ -307,10 +356,9 @@ rotas `/api/field` (seção 7.4e): ao disparar, assume o playout como
   (Compartilhar → Adicionar à Tela de Início).
 
 **Rede e segurança**: o celular precisa alcançar o servidor (mesma rede, VPN
-ou túnel). As senhas ficam em texto no `users.json` e trafegam como o resto da
-API: fora da rede local, publique o servidor atrás de HTTPS (proxy reverso ou
-túnel) ou VPN. `users.json` não é servido pela web nem entra no arquivo de
-projeto.
+ou túnel). Fora da rede local, use HTTPS (proxy reverso ou túnel) ou VPN.
+`users.json` e `sessions.json` não são servidos pela web nem entram no
+arquivo de projeto.
 
 ## 6.0b Recursos de operação (v2.6)
 
@@ -393,11 +441,11 @@ Todas as rotas aceitam **GET com query string** ou **POST com JSON**. Sucesso:
 `{"ok":true,...}`. Erro: `{"ok":false,"error":"..."}` com 400/401/404.
 CORS liberado.
 
-### 7.1 Leitura (sem token)
+### 7.1 Leitura
 
 | Rota | Retorna |
 |------|---------|
-| `GET /api/status` | **Estado de tudo, com os textos**: elementos no ar, texto legível de cada um, dados completos, tempo restante do entrevistado, valor da contagem, linhas do headline como o playout desenhou, estado real reportado pelo playout (`entering/in/leaving/out`), perfil ativo, playouts conectados |
+| `GET /api/status` | **Estado de tudo, com os textos** (exige sessão ou token — seção 7.5): elementos no ar, texto legível de cada um, dados completos, tempo restante do entrevistado, valor da contagem, linhas do headline como o playout desenhou, estado real reportado pelo playout (`entering/in/leaving/out`), perfil ativo, playouts conectados |
 | `GET /api/status/{elemento}` | O mesmo para um elemento |
 | `GET /api/state` | Estado bruto (dados + visibilidade + layout efetivo + grupos) |
 | `GET /api/{elemento}` | Dados e visibilidade de um elemento |
@@ -572,10 +620,12 @@ o que estava no ar e perfil). Só uma exibição externa por vez (HTTP 409).
 | `POST /api/commercials/{id}/delete` | página Comerciais | Exclui o cliente |
 | `POST /api/commercials/import` | página Comerciais | `{"clients":[...],"merge":true}` — mescla ou substitui a base |
 | `POST /api/field/start` · `update` · `end` | equipe de campo | Mesmo mecanismo, para disparos remotos extraordinários |
-| `POST /api/field/login` | página de campo | `{"user","password"}` → `{"session","name"}`; envie a sessão no cabeçalho `X-Field-Session` |
+| `POST /api/field/login` | clientes de API | Igual a `/api/auth/login` (com captcha), devolvendo também `session` para o cabeçalho `X-Session` |
 | `GET /api/field/me` | página de campo | Usuário, situação (`mine`, `busy`, `fieldBlocked`), perfil/variação e o que está no ar |
 | `POST /api/field/guest` · `guest-out` | página de campo | `{"name","role","duration"}` mostra / tira o GC do convidado (só com a exibição de campo no ar) |
 | `POST /api/field/logout` | página de campo | Encerra a sessão |
+
+A página de campo usa o login comum (`/login`) e o cookie de sessão.
 | `GET /api/takeover` | todos | Estado da exibição externa |
 | `POST /api/takeover/end` | operador | Encerra qualquer exibição externa e restaura o playout |
 | `POST /api/takeover/field-block` | operador | `{"blocked":true}` recusa novos disparos do campo (HTTP 403) |
@@ -607,10 +657,9 @@ Parâmetros extras de `start`/`update`: `variation` (`normal`, `urgente`,
 `critico`), `tag: true` (selo com o texto da variação), `keepTicker: true`
 (usa o ticker da redação), `guest: {"name","role","duration"}`.
 
-**Acesso a `/api/field`**: sessão de login (`X-Field-Session`), `fieldToken`
-ou o token principal. Com `"fieldRequireLogin": true` (padrão) as rotas de
-campo nunca ficam abertas, mesmo sem token configurado; `false` volta ao
-comportamento antigo (abertas quando não há token). Uma exibição iniciada por
+**Acesso**: `/api/field/*` aceita sessão de perfil campo/operador/admin,
+`fieldToken` ou o token principal; `/api/commercial/*` aceita sessão de perfil
+comercial/operador/admin, `commercialToken` ou o token principal. Uma exibição iniciada por
 um usuário (`takeover.owner`) só é atualizada ou encerrada por ele — ou pelo
 operador (`/api/takeover/end`).
 
@@ -647,10 +696,26 @@ tenha tema próprio. `/api/commercial/start` e `/api/field/start` também aceita
 Eventos SSE novos: `rotation`. O `state` traz `rotation` e, em cada elemento,
 `since` (quando entrou no ar).
 
-### 7.5 Token
+### 7.5 Token e sessão
 
-Com `"token"` no `config.json` (ou `GC_TOKEN`), **comandos** exigem
-`?token=`, `X-API-Key:` ou `Authorization: Bearer`. Leituras continuam abertas.
+Com o login ligado (padrão), **toda** a API — leituras e comandos — exige
+sessão (cookie `rc_session` ou cabeçalho `X-Session`) ou o token
+(`X-API-Key:`, `Authorization: Bearer` ou `?token=`). Ficam abertas só
+`/api/health`, `/api/events` e `/api/playout/report` (usadas pelo playout).
+Sem token configurado, o servidor gera um na primeira execução.
+
+| Rota | Descrição |
+|------|-----------|
+| `GET /api/auth/captcha` | `{"id","svg"}` — código de verificação (5 min, uso único) |
+| `POST /api/auth/login` | `{"user","password","captchaId","captcha"}` → cookie de sessão + `{"name","role","home"}`; `returnToken:true` devolve também `session` |
+| `GET /api/auth/me` | Usuário da sessão |
+| `POST /api/auth/logout` | Encerra a sessão |
+| `POST /api/auth/password` | `{"current","password"}` — troca a própria senha |
+| `GET /api/auth/users` · `POST /api/auth/users/{user}` · `.../{user}/delete` | Usuários (admin): `{"name","role","active","password"}` |
+| `GET /api/auth/sessions` · `POST /api/auth/sessions/{id}` | Sessões ativas · encerrar uma (admin) |
+
+Erros: 401 `{"login":true}` (sem sessão), 403 (perfil sem permissão), 429
+(tentativas demais).
 
 ### 7.6 Tempo real (SSE) para o controlador
 
@@ -714,8 +779,10 @@ config.json        porta, token, grupos, perfil inicial, padrões
 profiles.json      perfis de exibição (com as variações URGENTE / CRÍTICO)
 productions.json   produções (espelhos e convidados)
 presets.json       presets (sequências de comandos)
-users.json         usuários da página de campo (nome, usuário, senha)
+users.json         usuários (nome, usuário, perfil, hash da senha)
 commercials.json   clientes e GCs para o disparo automático de VTs
+sessions.json      sessões de login ativas (criado sozinho; não copie entre máquinas)
+auth.js            login, captcha, senhas (scrypt), sessões e perfis de acesso
 asrun/             relatório as-run, um CSV por dia (criado ao usar)
 backups/           backups automáticos do projeto (criado ao usar)
 stinger/           stinger d'A Voz da Cidade em vídeo para o vMix
@@ -725,6 +792,9 @@ public/
   producao.html    produção: espelho, convidados e ON AIR
   campo.html       página de campo para celular (login + /api/field)
   comerciais.html  cadastro de clientes e GCs dos comerciais
+  login.html       tela de login com código de verificação
+  usuarios.html    usuários, senhas e sessões
+  js/gc-auth.js    sessão nas páginas (menu 👤, volta ao login quando expira)
   img/             logos (a-voz-da-cidade.png)
   css/             theme · effects · animations · profiles · fonts · playout
                    ui-themes (temas da interface: Produção e painel)

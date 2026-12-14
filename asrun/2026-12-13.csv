@@ -1,291 +1,52 @@
 ﻿data;hora;origem;elemento;acao;texto;perfil;variacao;atraso_ms
-2026-12-13;18:50:10;127.0.0.1;Título;ENTROU;ÁGUAS DE MATÃO;normal;NORMAL;0
-2026-12-13;18:50:10;127.0.0.1;Headline;ENTROU;VAZAMENTO DE ÁGUA NO JARDIM DO BOSQUE| | VAZAMENTO COMEÇOU APÓS OBRAS DA CONCESSIONÁRIA;normal;NORMAL;0
-2026-12-13;18:50:17;127.0.0.1;Título;SAIU;ÁGUAS DE MATÃO;normal;NORMAL;0
-2026-12-13;18:50:17;127.0.0.1;Headline;SAIU;VAZAMENTO DE ÁGUA NO JARDIM DO BOSQUE| | VAZAMENTO COMEÇOU APÓS OBRAS DA CONCESSIONÁRIA;normal;NORMAL;150
-2026-12-13;18:50:21;127.0.0.1;perfil;TROCA;A Voz da Cidade · NORMAL;avozdacidade;NORMAL;0
-2026-12-13;18:50:25;127.0.0.1;Headline;ENTROU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;NORMAL;0
-2026-12-13;18:50:25;127.0.0.1;Título;ENTROU;Cidade;avozdacidade;NORMAL;150
-2026-12-13;18:50:29;127.0.0.1;Título;SAIU;Cidade;avozdacidade;NORMAL;0
-2026-12-13;18:50:29;127.0.0.1;Headline;SAIU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;NORMAL;150
-2026-12-13;18:50:33;127.0.0.1;Ticker;ENTROU;;avozdacidade;NORMAL;0
-2026-12-13;18:50:34;127.0.0.1;Relógio;ENTROU;18:50 PM;avozdacidade;NORMAL;0
-2026-12-13;18:50:34;127.0.0.1;Logo do programa;ENTROU;img/a-voz-da-cidade.png;avozdacidade;NORMAL;0
-2026-12-13;18:50:42;127.0.0.1;Logo do programa;SAIU;img/a-voz-da-cidade.png;avozdacidade;NORMAL;0
-2026-12-13;18:51:00;127.0.0.1;Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;18:51:01;127.0.0.1;Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;18:59:08;127.0.0.1;Título;ENTROU;Cidade;avozdacidade;NORMAL;0
-2026-12-13;18:59:09;127.0.0.1;Título;SAIU;Cidade;avozdacidade;NORMAL;0
-2026-12-13;18:59:11;127.0.0.1;Crédito de imagens;ENTROU;IMAGENS;avozdacidade;NORMAL;0
-2026-12-13;18:59:14;127.0.0.1;Crédito de imagens;SAIU;IMAGENS;avozdacidade;NORMAL;0
-2026-12-13;19:00:39;commercial:127.0.0.1;Relógio;SAIU;19:00 PM;avozdacidade;NORMAL;0
-2026-12-13;19:00:39;commercial:127.0.0.1;Ticker;SAIU;;avozdacidade;NORMAL;150
-2026-12-13;19:00:39;commercial:127.0.0.1;Headline;ENTROU;199 da buscardi|Av. Sinharinha Frota, 1660 / (16) 99482-2312 / (16) 3384-2933;avozdacidade;NORMAL;550
-2026-12-13;19:00:39;commercial:127.0.0.1;Relógio;ENTROU;19:00 PM;avozdacidade;NORMAL;650
-2026-12-13;19:00:39;commercial:127.0.0.1;Ticker;ENTROU;Venha conferir as novidades para o natal na loja 199 da buscardi | todos os items em promoções | pisca-pisca para enfeitar toda a sua casa;avozdacidade;NORMAL;550
-2026-12-13;19:00:39;127.0.0.1;VT comercial;ENTROU;199 Da Buscardi · GC 1;avozdacidade;NORMAL;0
-2026-12-13;19:00:59;commercial:127.0.0.1;Headline;SAIU;199 da buscardi|Av. Sinharinha Frota, 1660 / (16) 99482-2312 / (16) 3384-2933;avozdacidade;NORMAL;0
-2026-12-13;19:00:59;commercial:127.0.0.1;Relógio;SAIU;19:00 PM;avozdacidade;NORMAL;150
-2026-12-13;19:00:59;commercial:127.0.0.1;Ticker;SAIU;Venha conferir as novidades para o natal na loja 199 da buscardi | todos os items em promoções | pisca-pisca para enfeitar toda a sua casa;avozdacidade;NORMAL;300
-2026-12-13;19:01:00;commercial:127.0.0.1;Ticker;ENTROU;;avozdacidade;NORMAL;680
-2026-12-13;19:00:59;127.0.0.1;VT comercial;SAIU;199 Da Buscardi · GC 1 (fim do VT, 20 s);avozdacidade;NORMAL;0
-2026-12-13;19:01:00;commercial:127.0.0.1;Relógio;ENTROU;19:00 PM;avozdacidade;NORMAL;800
-2026-12-13;19:01:10;commercial:127.0.0.1;Relógio;SAIU;19:01 PM;avozdacidade;NORMAL;0
-2026-12-13;19:01:10;commercial:127.0.0.1;Ticker;ENTROU;Venha conferir as novidades para o natal na loja 199 da buscardi | todos os items em promoções | pisca-pisca para enfeitar toda a sua casa;avozdacidade;NORMAL;550
-2026-12-13;19:01:10;commercial:127.0.0.1;Ticker;SAIU;;avozdacidade;NORMAL;150
-2026-12-13;19:01:10;commercial:127.0.0.1;Relógio;ENTROU;19:01 PM;avozdacidade;NORMAL;650
-2026-12-13;19:01:10;commercial:127.0.0.1;Headline;ENTROU;199 da buscardi|Av. Sinharinha Frota, 1660 / (16) 99482-2312 / (16) 3384-2933;avozdacidade;NORMAL;550
-2026-12-13;19:01:10;127.0.0.1;VT comercial;ENTROU;199 Da Buscardi · GC 1;avozdacidade;NORMAL;0
-2026-12-13;19:04:09;commercial:127.0.0.1;Headline;SAIU;199 da buscardi|Av. Sinharinha Frota, 1660 / (16) 99482-2312 / (16) 3384-2933;avozdacidade;NORMAL;0
-2026-12-13;19:04:10;commercial:127.0.0.1;Relógio;SAIU;19:04 PM;avozdacidade;NORMAL;150
-2026-12-13;19:04:10;commercial:127.0.0.1;Ticker;SAIU;Venha conferir as novidades para o natal na loja 199 da buscardi | todos os items em promoções | pisca-pisca para enfeitar toda a sua casa;avozdacidade;NORMAL;300
-2026-12-13;19:04:10;commercial:127.0.0.1;Ticker;ENTROU;;avozdacidade;NORMAL;680
-2026-12-13;19:04:09;127.0.0.1;VT comercial;SAIU;199 Da Buscardi · GC 1 (encerrado pelo operador, 180 s);avozdacidade;NORMAL;0
-2026-12-13;19:04:10;commercial:127.0.0.1;Relógio;ENTROU;19:04 PM;avozdacidade;NORMAL;800
-2026-12-13;19:07:01;commercial:127.0.0.1;Relógio;SAIU;19:07 PM;avozdacidade;NORMAL;0
-2026-12-13;19:07:01;commercial:127.0.0.1;Ticker;SAIU;;avozdacidade;NORMAL;150
-2026-12-13;19:07:01;commercial:127.0.0.1;Título;ENTROU;venha comprar tinta!;avozdacidade;NORMAL;700
-2026-12-13;19:07:01;commercial:127.0.0.1;Headline;ENTROU;COLORIR TINTAS|Avenida São Paulo, 620 / Telefone: (16) 99842-3342;avozdacidade;NORMAL;550
-2026-12-13;19:07:01;commercial:127.0.0.1;Ticker;ENTROU;Venha ver todas as opções incríveis de tintas que temos para você pintar tudo o que quiser | Todas as tintas são de extrema qualidade;avozdacidade;NORMAL;550
-2026-12-13;19:07:01;commercial:127.0.0.1;Relógio;ENTROU;19:07 PM;avozdacidade;NORMAL;650
-2026-12-13;19:07:01;127.0.0.1;VT comercial;ENTROU;Colorir Tintas · GC 1;avozdacidade;NORMAL;0
-2026-12-13;19:07:14;commercial:127.0.0.1;Título;SAIU;venha comprar tinta!;avozdacidade;NORMAL;0
-2026-12-13;19:07:14;commercial:127.0.0.1;Headline;SAIU;COLORIR TINTAS|Avenida São Paulo, 620 / Telefone: (16) 99842-3342;avozdacidade;NORMAL;150
-2026-12-13;19:07:14;commercial:127.0.0.1;Relógio;SAIU;19:07 PM;avozdacidade;NORMAL;300
-2026-12-13;19:07:14;127.0.0.1;VT comercial;SAIU;Colorir Tintas · GC 1 (fim do VT, 13 s);avozdacidade;NORMAL;0
-2026-12-13;19:07:15;commercial:127.0.0.1;Ticker;SAIU;Venha ver todas as opções incríveis de tintas que temos para você pintar tudo o que quiser | Todas as tintas são de extrema qualidade;avozdacidade;NORMAL;450
-2026-12-13;19:07:15;commercial:127.0.0.1;Ticker;ENTROU;;avozdacidade;NORMAL;680
-2026-12-13;19:07:15;commercial:127.0.0.1;Relógio;ENTROU;19:07 PM;avozdacidade;NORMAL;800
-2026-12-13;19:07:31;127.0.0.1;Ticker;SAIU;;avozdacidade;NORMAL;0
-2026-12-13;19:07:45;127.0.0.1;Ticker;SAIU;;avozdacidade;NORMAL;120
-2026-12-13;19:07:45;127.0.0.1;Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;240
-2026-12-13;19:07:45;127.0.0.1;Relógio;SAIU;19:07 PM;avozdacidade;NORMAL;0
-2026-12-13;19:07:46;127.0.0.1;Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;19:07:47;127.0.0.1;Relógio;ENTROU;19:07 PM;avozdacidade;NORMAL;240
-2026-12-13;19:07:46;127.0.0.1;Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;120
-2026-12-13;19:07:55;commercial:127.0.0.1;Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;19:07:55;commercial:127.0.0.1;Relógio;SAIU;19:07 PM;avozdacidade;NORMAL;150
-2026-12-13;19:07:55;commercial:127.0.0.1;Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;300
-2026-12-13;19:07:56;commercial:127.0.0.1;Título;ENTROU;venha comprar tinta!;avozdacidade;NORMAL;700
-2026-12-13;19:07:56;commercial:127.0.0.1;Headline;ENTROU;COLORIR TINTAS|Avenida São Paulo, 620 / Telefone: (16) 99842-3342;avozdacidade;NORMAL;550
-2026-12-13;19:07:56;commercial:127.0.0.1;Ticker;ENTROU;Venha ver todas as opções incríveis de tintas que temos para você pintar tudo o que quiser | Todas as tintas são de extrema qualidade;avozdacidade;NORMAL;550
-2026-12-13;19:07:56;commercial:127.0.0.1;Relógio;ENTROU;19:07 PM;avozdacidade;NORMAL;650
-2026-12-13;19:07:55;127.0.0.1;VT comercial;ENTROU;Colorir Tintas · GC 1;avozdacidade;NORMAL;0
-2026-12-13;19:09:24;commercial:127.0.0.1;Título;SAIU;venha comprar tinta!;avozdacidade;NORMAL;0
-2026-12-13;19:09:24;commercial:127.0.0.1;Headline;SAIU;COLORIR TINTAS|Avenida São Paulo, 620 / Telefone: (16) 99842-3342;avozdacidade;NORMAL;150
-2026-12-13;19:09:24;commercial:127.0.0.1;Relógio;SAIU;19:09 PM;avozdacidade;NORMAL;300
-2026-12-13;19:09:24;commercial:127.0.0.1;Ticker;SAIU;Venha ver todas as opções incríveis de tintas que temos para você pintar tudo o que quiser | Todas as tintas são de extrema qualidade;avozdacidade;NORMAL;450
-2026-12-13;19:09:24;127.0.0.1;VT comercial;SAIU;Colorir Tintas · GC 1 (fim do VT, 89 s);avozdacidade;NORMAL;0
-2026-12-13;19:09:25;commercial:127.0.0.1;Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;680
-2026-12-13;19:09:25;commercial:127.0.0.1;Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;920
-2026-12-13;19:09:25;commercial:127.0.0.1;Relógio;ENTROU;19:09 PM;avozdacidade;NORMAL;800
-2026-12-13;19:12:21;commercial:127.0.0.1;Tag (URGENTE);SAIU;URGENTE;comercial;NORMAL;0
-2026-12-13;19:12:21;commercial:127.0.0.1;Relógio;SAIU;19:12 PM;comercial;NORMAL;150
-2026-12-13;19:12:22;commercial:127.0.0.1;Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;comercial;NORMAL;300
-2026-12-13;19:12:22;commercial:127.0.0.1;Relógio;ENTROU;19:12 PM;comercial;NORMAL;650
-2026-12-13;19:12:21;127.0.0.1;VT comercial;ENTROU;Terceiros Restaurante · GC 1;comercial;NORMAL;0
-2026-12-13;19:12:21;commercial:127.0.0.1;perfil;TROCA;Temática / comercial · NORMAL;comercial;NORMAL;0
-2026-12-13;19:12:22;commercial:127.0.0.1;Headline;ENTROU;TERCEIROS RESTAURANTE|Rua Cesário Motta, 1533 - Centro / Telefone: (16) 99332-2344;comercial;NORMAL;550
-2026-12-13;19:13:01;commercial:127.0.0.1;Headline;SAIU;TERCEIROS RESTAURANTE|Rua Cesário Motta, 1533 - Centro / Telefone: (16) 99332-2344;comercial;NORMAL;0
-2026-12-13;19:13:01;commercial:127.0.0.1;Relógio;SAIU;19:13 PM;comercial;NORMAL;150
-2026-12-13;19:13:01;127.0.0.1;VT comercial;SAIU;Terceiros Restaurante · GC 1 (fim do VT, 39 s);comercial;NORMAL;0
-2026-12-13;19:13:02;commercial:127.0.0.1;Relógio;ENTROU;19:13 PM;comercial;NORMAL;800
-2026-12-13;19:13:01;commercial:127.0.0.1;Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;comercial;NORMAL;680
-2026-12-13;19:13:02;commercial:127.0.0.1;Tag (URGENTE);ENTROU;URGENTE;comercial;NORMAL;920
-2026-12-13;19:13:05;commercial:127.0.0.1;Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;19:13:05;commercial:127.0.0.1;Relógio;SAIU;19:13 PM;avozdacidade;NORMAL;150
-2026-12-13;19:13:06;commercial:127.0.0.1;Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;300
-2026-12-13;19:13:06;commercial:127.0.0.1;Headline;ENTROU;COLORIR TINTAS|Avenida São Paulo, 620 / Telefone: (16) 99842-3342;avozdacidade;NORMAL;550
-2026-12-13;19:13:06;commercial:127.0.0.1;Ticker;ENTROU;Venha ver todas as opções incríveis de tintas que temos para você pintar tudo o que quiser | Todas as tintas são de extrema qualidade;avozdacidade;NORMAL;550
-2026-12-13;19:13:06;commercial:127.0.0.1;Título;ENTROU;venha comprar tinta!;avozdacidade;NORMAL;700
-2026-12-13;19:13:06;commercial:127.0.0.1;Relógio;ENTROU;19:13 PM;avozdacidade;NORMAL;650
-2026-12-13;19:13:05;commercial:127.0.0.1;perfil;TROCA;A Voz da Cidade · NORMAL;avozdacidade;NORMAL;0
-2026-12-13;19:13:05;127.0.0.1;VT comercial;ENTROU;Colorir Tintas · GC 1;avozdacidade;NORMAL;0
-2026-12-13;19:13:16;commercial:127.0.0.1;Título;SAIU;venha comprar tinta!;avozdacidade;NORMAL;0
-2026-12-13;19:13:16;commercial:127.0.0.1;Headline;SAIU;COLORIR TINTAS|Avenida São Paulo, 620 / Telefone: (16) 99842-3342;avozdacidade;NORMAL;150
-2026-12-13;19:13:17;commercial:127.0.0.1;Ticker;SAIU;Venha ver todas as opções incríveis de tintas que temos para você pintar tudo o que quiser | Todas as tintas são de extrema qualidade;avozdacidade;NORMAL;450
-2026-12-13;19:13:16;commercial:127.0.0.1;Relógio;SAIU;19:13 PM;avozdacidade;NORMAL;300
-2026-12-13;19:13:16;127.0.0.1;VT comercial;SAIU;Colorir Tintas · GC 1 (fim do VT, 11 s);avozdacidade;NORMAL;0
-2026-12-13;19:13:17;commercial:127.0.0.1;Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;680
-2026-12-13;19:13:17;commercial:127.0.0.1;Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;920
-2026-12-13;19:13:17;commercial:127.0.0.1;Relógio;ENTROU;19:13 PM;avozdacidade;NORMAL;800
-2026-12-13;19:13:16;commercial:127.0.0.1;Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;19:13:17;commercial:127.0.0.1;Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;300
-2026-12-13;19:13:17;commercial:127.0.0.1;Ticker;ENTROU;Venha conferir as novidades para o natal na loja 199 da buscardi | todos os items em promoções | pisca-pisca para enfeitar toda a sua casa;avozdacidade;NORMAL;550
-2026-12-13;19:13:17;commercial:127.0.0.1;Relógio;ENTROU;19:13 PM;avozdacidade;NORMAL;650
-2026-12-13;19:13:16;127.0.0.1;VT comercial;ENTROU;199 Da Buscardi · GC 1;avozdacidade;NORMAL;0
-2026-12-13;19:13:17;commercial:127.0.0.1;Relógio;SAIU;19:13 PM;avozdacidade;NORMAL;150
-2026-12-13;19:13:17;commercial:127.0.0.1;Headline;ENTROU;199 da buscardi|Av. Sinharinha Frota, 1660 / (16) 99482-2312 / (16) 3384-2933;avozdacidade;NORMAL;550
-2026-12-13;19:13:33;commercial:127.0.0.1;Headline;SAIU;199 da buscardi|Av. Sinharinha Frota, 1660 / (16) 99482-2312 / (16) 3384-2933;avozdacidade;NORMAL;0
-2026-12-13;19:13:33;commercial:127.0.0.1;Relógio;SAIU;19:13 PM;avozdacidade;NORMAL;150
-2026-12-13;19:13:34;commercial:127.0.0.1;Ticker;SAIU;Venha conferir as novidades para o natal na loja 199 da buscardi | todos os items em promoções | pisca-pisca para enfeitar toda a sua casa;avozdacidade;NORMAL;300
-2026-12-13;19:13:34;commercial:127.0.0.1;Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;680
-2026-12-13;19:13:33;127.0.0.1;VT comercial;SAIU;199 Da Buscardi · GC 1 (fim do VT, 17 s);avozdacidade;NORMAL;0
-2026-12-13;19:13:34;commercial:127.0.0.1;Relógio;ENTROU;19:13 PM;avozdacidade;NORMAL;800
-2026-12-13;19:13:34;commercial:127.0.0.1;Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;920
-2026-12-13;19:13:33;commercial:127.0.0.1;Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;19:13:34;commercial:127.0.0.1;Relógio;SAIU;19:13 PM;avozdacidade;NORMAL;150
-2026-12-13;19:13:34;commercial:127.0.0.1;Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;300
-2026-12-13;19:13:34;commercial:127.0.0.1;Relógio;ENTROU;19:13 PM;avozdacidade;NORMAL;650
-2026-12-13;19:13:34;commercial:127.0.0.1;Headline;ENTROU;TERCEIROS RESTAURANTE|Rua Cesário Motta, 1533 - Centro / Telefone: (16) 99332-2344;avozdacidade;NORMAL;550
-2026-12-13;19:13:33;127.0.0.1;VT comercial;ENTROU;Terceiros Restaurante · GC 1;avozdacidade;NORMAL;0
-2026-12-13;19:13:43;commercial:127.0.0.1;Headline;SAIU;TERCEIROS RESTAURANTE|Rua Cesário Motta, 1533 - Centro / Telefone: (16) 99332-2344;avozdacidade;NORMAL;0
-2026-12-13;19:13:43;127.0.0.1;VT comercial;SAIU;Terceiros Restaurante · GC 1 (fim do VT, 10 s);avozdacidade;NORMAL;0
-2026-12-13;19:13:43;commercial:127.0.0.1;Relógio;SAIU;19:13 PM;avozdacidade;NORMAL;150
-2026-12-13;19:13:44;commercial:127.0.0.1;Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;680
-2026-12-13;19:13:44;commercial:127.0.0.1;Relógio;ENTROU;19:13 PM;avozdacidade;NORMAL;800
-2026-12-13;19:13:44;commercial:127.0.0.1;Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;920
-2026-12-13;19:13:43;commercial:127.0.0.1;Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;19:13:44;commercial:127.0.0.1;Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;300
-2026-12-13;19:13:44;commercial:127.0.0.1;Ticker;ENTROU;Venha conferir as novidades para o natal na loja 199 da buscardi | todos os items em promoções | pisca-pisca para enfeitar toda a sua casa;avozdacidade;NORMAL;550
-2026-12-13;19:13:44;commercial:127.0.0.1;Relógio;ENTROU;19:13 PM;avozdacidade;NORMAL;650
-2026-12-13;19:13:44;commercial:127.0.0.1;Headline;ENTROU;199 da buscardi|Av. Sinharinha Frota, 1660 / (16) 99482-2312 / (16) 3384-2933;avozdacidade;NORMAL;550
-2026-12-13;19:13:43;127.0.0.1;VT comercial;ENTROU;199 Da Buscardi · GC 1;avozdacidade;NORMAL;0
-2026-12-13;19:13:44;commercial:127.0.0.1;Relógio;SAIU;19:13 PM;avozdacidade;NORMAL;150
-2026-12-13;19:14:03;commercial:127.0.0.1;Headline;SAIU;199 da buscardi|Av. Sinharinha Frota, 1660 / (16) 99482-2312 / (16) 3384-2933;avozdacidade;NORMAL;0
-2026-12-13;19:14:03;commercial:127.0.0.1;Relógio;SAIU;19:14 PM;avozdacidade;NORMAL;150
-2026-12-13;19:14:03;commercial:127.0.0.1;Ticker;SAIU;Venha conferir as novidades para o natal na loja 199 da buscardi | todos os items em promoções | pisca-pisca para enfeitar toda a sua casa;avozdacidade;NORMAL;300
-2026-12-13;19:14:03;127.0.0.1;VT comercial;SAIU;199 Da Buscardi · GC 1 (fim do VT, 19 s);avozdacidade;NORMAL;0
-2026-12-13;19:14:03;commercial:127.0.0.1;Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;680
-2026-12-13;19:14:03;commercial:127.0.0.1;Relógio;ENTROU;19:14 PM;avozdacidade;NORMAL;800
-2026-12-13;19:14:03;commercial:127.0.0.1;Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;920
-2026-12-13;19:14:14;127.0.0.1;Headline;ENTROU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;NORMAL;0
-2026-12-13;19:14:35;127.0.0.1;Entrevistado;ENTROU;Cido Ferrai — Prefeito;avozdacidade;NORMAL;0
-2026-12-13;19:14:39;127.0.0.1;Entrevistado;SAIU;Cido Ferrai — Prefeito;avozdacidade;NORMAL;0
-2026-12-13;19:20:11;127.0.0.1;Entrevistado;ENTROU;Cido Ferrai — Prefeito;avozdacidade;NORMAL;0
-2026-12-13;19:20:25;127.0.0.1;Entrevistado;ENTROU;Seu Antônio — Morador do bairro Industrial;avozdacidade;NORMAL;0
-2026-12-13;19:20:57;commercial:127.0.0.1;Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;19:20:57;commercial:127.0.0.1;Headline;SAIU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;NORMAL;150
-2026-12-13;19:20:57;commercial:127.0.0.1;Relógio;SAIU;19:20 PM;avozdacidade;NORMAL;300
-2026-12-13;19:20:58;commercial:127.0.0.1;Título;ENTROU;venha comprar tinta!;avozdacidade;NORMAL;700
-2026-12-13;19:20:58;commercial:127.0.0.1;Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;450
-2026-12-13;19:20:58;commercial:127.0.0.1;Ticker;ENTROU;Venha ver todas as opções incríveis de tintas que temos para você pintar tudo o que quiser | Todas as tintas são de extrema qualidade;avozdacidade;NORMAL;550
-2026-12-13;19:20:58;commercial:127.0.0.1;Headline;ENTROU;COLORIR TINTAS|Avenida São Paulo, 620 / Telefone: (16) 99842-3342;avozdacidade;NORMAL;550
-2026-12-13;19:20:57;127.0.0.1;VT comercial;ENTROU;Colorir Tintas · GC 1;avozdacidade;NORMAL;0
-2026-12-13;19:20:58;commercial:127.0.0.1;Relógio;ENTROU;19:20 PM;avozdacidade;NORMAL;650
-2026-12-13;19:21:20;commercial:127.0.0.1;Título;SAIU;venha comprar tinta!;avozdacidade;NORMAL;0
-2026-12-13;19:21:20;commercial:127.0.0.1;Headline;SAIU;COLORIR TINTAS|Avenida São Paulo, 620 / Telefone: (16) 99842-3342;avozdacidade;NORMAL;150
-2026-12-13;19:21:20;commercial:127.0.0.1;Relógio;SAIU;19:21 PM;avozdacidade;NORMAL;300
-2026-12-13;19:21:20;127.0.0.1;VT comercial;SAIU;Colorir Tintas · GC 1 (fim do VT, 23 s);avozdacidade;NORMAL;0
-2026-12-13;19:21:21;commercial:127.0.0.1;Headline;ENTROU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;NORMAL;920
-2026-12-13;19:21:20;commercial:127.0.0.1;Ticker;SAIU;Venha ver todas as opções incríveis de tintas que temos para você pintar tudo o que quiser | Todas as tintas são de extrema qualidade;avozdacidade;NORMAL;450
-2026-12-13;19:21:21;commercial:127.0.0.1;Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;680
-2026-12-13;19:21:21;commercial:127.0.0.1;Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;1040
-2026-12-13;19:21:21;commercial:127.0.0.1;Relógio;ENTROU;19:21 PM;avozdacidade;NORMAL;800
-2026-12-13;19:21:20;commercial:127.0.0.1;Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;19:21:20;commercial:127.0.0.1;Headline;SAIU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;NORMAL;150
-2026-12-13;19:21:21;commercial:127.0.0.1;Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;450
-2026-12-13;19:21:21;commercial:127.0.0.1;Ticker;ENTROU;Venha conferir as novidades para o natal na loja 199 da buscardi | todos os items em promoções | pisca-pisca para enfeitar toda a sua casa;avozdacidade;NORMAL;550
-2026-12-13;19:21:21;commercial:127.0.0.1;Headline;ENTROU;199 da buscardi|Av. Sinharinha Frota, 1660 / (16) 99482-2312 / (16) 3384-2933;avozdacidade;NORMAL;550
-2026-12-13;19:21:20;127.0.0.1;VT comercial;ENTROU;199 Da Buscardi · GC 1;avozdacidade;NORMAL;0
-2026-12-13;19:21:20;commercial:127.0.0.1;Relógio;SAIU;19:21 PM;avozdacidade;NORMAL;300
-2026-12-13;19:21:21;commercial:127.0.0.1;Relógio;ENTROU;19:21 PM;avozdacidade;NORMAL;650
-2026-12-13;19:21:36;commercial:127.0.0.1;Headline;SAIU;199 da buscardi|Av. Sinharinha Frota, 1660 / (16) 99482-2312 / (16) 3384-2933;avozdacidade;NORMAL;0
-2026-12-13;19:21:36;commercial:127.0.0.1;Relógio;SAIU;19:21 PM;avozdacidade;NORMAL;150
-2026-12-13;19:21:36;commercial:127.0.0.1;Ticker;SAIU;Venha conferir as novidades para o natal na loja 199 da buscardi | todos os items em promoções | pisca-pisca para enfeitar toda a sua casa;avozdacidade;NORMAL;300
-2026-12-13;19:21:36;commercial:127.0.0.1;Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;680
-2026-12-13;19:21:36;127.0.0.1;VT comercial;SAIU;199 Da Buscardi · GC 1 (fim do VT, 15 s);avozdacidade;NORMAL;0
-2026-12-13;19:21:36;commercial:127.0.0.1;Headline;ENTROU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;NORMAL;920
-2026-12-13;19:21:37;commercial:127.0.0.1;Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;1040
-2026-12-13;19:21:36;commercial:127.0.0.1;Relógio;ENTROU;19:21 PM;avozdacidade;NORMAL;800
-2026-12-13;19:21:36;commercial:127.0.0.1;Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;19:21:36;commercial:127.0.0.1;Headline;SAIU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;NORMAL;150
-2026-12-13;19:21:36;commercial:127.0.0.1;Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;450
-2026-12-13;19:21:36;commercial:127.0.0.1;Headline;ENTROU;TERCEIROS RESTAURANTE|Rua Cesário Motta, 1533 - Centro / Telefone: (16) 99332-2344;avozdacidade;NORMAL;550
-2026-12-13;19:21:36;127.0.0.1;VT comercial;ENTROU;Terceiros Restaurante · GC 1;avozdacidade;NORMAL;0
-2026-12-13;19:21:36;commercial:127.0.0.1;Relógio;SAIU;19:21 PM;avozdacidade;NORMAL;300
-2026-12-13;19:21:36;commercial:127.0.0.1;Relógio;ENTROU;19:21 PM;avozdacidade;NORMAL;650
-2026-12-13;19:21:54;commercial:127.0.0.1;Headline;SAIU;TERCEIROS RESTAURANTE|Rua Cesário Motta, 1533 - Centro / Telefone: (16) 99332-2344;avozdacidade;NORMAL;0
-2026-12-13;19:21:54;commercial:127.0.0.1;Relógio;SAIU;19:21 PM;avozdacidade;NORMAL;150
-2026-12-13;19:21:54;127.0.0.1;VT comercial;SAIU;Terceiros Restaurante · GC 1 (fim do VT, 18 s);avozdacidade;NORMAL;0
-2026-12-13;19:21:55;commercial:127.0.0.1;Relógio;ENTROU;19:21 PM;avozdacidade;NORMAL;800
-2026-12-13;19:21:55;commercial:127.0.0.1;Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;680
-2026-12-13;19:21:55;commercial:127.0.0.1;Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;1040
-2026-12-13;19:21:55;commercial:127.0.0.1;Headline;ENTROU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;NORMAL;920
-2026-12-13;19:21:59;127.0.0.1;Entrevistado;ENTROU;Carla Abu Câmbio — Apresentadora;avozdacidade;NORMAL;0
-2026-12-13;19:22:02;127.0.0.1;Entrevistado;SAIU;Carla Abu Câmbio — Apresentadora;avozdacidade;NORMAL;0
-2026-12-13;19:22:14;127.0.0.1;perfil;TROCA;A Voz da Cidade · URGENTE;avozdacidade;URGENTE;0
-2026-12-13;19:22:16;127.0.0.1;perfil;TROCA;A Voz da Cidade · CRÍTICO;avozdacidade;CRÍTICO;0
-2026-12-13;19:22:21;127.0.0.1;perfil;TROCA;A Voz da Cidade · URGENTE;avozdacidade;URGENTE;0
-2026-12-13;19:22:23;127.0.0.1;perfil;TROCA;A Voz da Cidade · NORMAL;avozdacidade;NORMAL;0
-2026-12-13;19:22:24;127.0.0.1;perfil;TROCA;A Voz da Cidade · URGENTE;avozdacidade;URGENTE;0
-2026-12-13;19:22:28;127.0.0.1;perfil;TROCA;A Voz da Cidade · NORMAL;avozdacidade;NORMAL;0
-2026-12-13;19:22:30;127.0.0.1;Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;19:22:33;127.0.0.1;Crédito de imagens;ENTROU;IMAGENS;avozdacidade;NORMAL;0
-2026-12-13;19:22:36;127.0.0.1;Crédito de imagens;SAIU;IMAGENS;avozdacidade;NORMAL;0
-2026-12-13;19:22:36;127.0.0.1;Participação ao vivo;ENTROU;AO VIVO;avozdacidade;NORMAL;0
-2026-12-13;19:22:38;127.0.0.1;Participação ao vivo;SAIU;AO VIVO;avozdacidade;NORMAL;0
-2026-12-13;19:22:39;127.0.0.1;Plantão (destaque);ENTROU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;19:22:40;127.0.0.1;Plantão (destaque);SAIU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;19:22:42;127.0.0.1;Redes sociais;ENTROU;Instagram;avozdacidade;NORMAL;0
-2026-12-13;19:22:44;127.0.0.1;Redes sociais;SAIU;Instagram;avozdacidade;NORMAL;0
-2026-12-13;19:22:49;127.0.0.1;Headline;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros controlam as chamas;avozdacidade;NORMAL;0
-2026-12-13;19:22:49;127.0.0.1;Título;ENTROU;Urgente;avozdacidade;NORMAL;150
-2026-12-13;19:22:50;127.0.0.1;Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;250
-2026-12-13;19:22:58;127.0.0.1;Crédito de imagens;ENTROU;IMAGENS;avozdacidade;NORMAL;0
-2026-12-13;19:23:03;127.0.0.1;Crédito de imagens;SAIU;IMAGENS;avozdacidade;NORMAL;0
-2026-12-13;19:23:44;127.0.0.1;Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
-2026-12-13;19:24:14;127.0.0.1;Participação ao vivo;ENTROU;AO VIVO — Praça da Matriz — Repórter Ana Lima;avozdacidade;NORMAL;0
-2026-12-13;19:24:40;127.0.0.1;Headline;ENTROU;Campanha de vacinação é ampliada para todas as idades;avozdacidade;NORMAL;0
-2026-12-13;19:24:40;127.0.0.1;Título;ENTROU;Saúde;avozdacidade;NORMAL;150
-2026-12-13;19:24:55;commercial:127.0.0.1;Participação ao vivo;SAIU;AO VIVO — Praça da Matriz — Repórter Ana Lima;avozdacidade;NORMAL;0
-2026-12-13;19:24:55;commercial:127.0.0.1;Título;SAIU;Saúde;avozdacidade;NORMAL;150
-2026-12-13;19:24:55;commercial:127.0.0.1;Headline;SAIU;Campanha de vacinação é ampliada para todas as idades;avozdacidade;NORMAL;300
-2026-12-13;19:24:56;commercial:127.0.0.1;Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;600
-2026-12-13;19:24:56;commercial:127.0.0.1;Relógio;ENTROU;19:24 PM;avozdacidade;NORMAL;650
-2026-12-13;19:24:56;commercial:127.0.0.1;Ticker;ENTROU;Venha conferir as novidades para o natal na loja 199 da buscardi | todos os items em promoções | pisca-pisca para enfeitar toda a sua casa;avozdacidade;NORMAL;550
-2026-12-13;19:24:55;127.0.0.1;VT comercial;ENTROU;199 Da Buscardi · GC 1;avozdacidade;NORMAL;0
-2026-12-13;19:24:56;commercial:127.0.0.1;Headline;ENTROU;199 da buscardi|Av. Sinharinha Frota, 1660 / (16) 99482-2312 / (16) 3384-2933;avozdacidade;NORMAL;550
-2026-12-13;19:24:56;commercial:127.0.0.1;Relógio;SAIU;19:24 PM;avozdacidade;NORMAL;450
-2026-12-13;19:25:18;commercial:127.0.0.1;Headline;SAIU;199 da buscardi|Av. Sinharinha Frota, 1660 / (16) 99482-2312 / (16) 3384-2933;avozdacidade;NORMAL;0
-2026-12-13;19:25:18;commercial:127.0.0.1;Relógio;SAIU;19:25 PM;avozdacidade;NORMAL;150
-2026-12-13;19:25:19;commercial:127.0.0.1;Ticker;SAIU;Venha conferir as novidades para o natal na loja 199 da buscardi | todos os items em promoções | pisca-pisca para enfeitar toda a sua casa;avozdacidade;NORMAL;300
-2026-12-13;19:25:19;commercial:127.0.0.1;Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;680
-2026-12-13;19:25:19;commercial:127.0.0.1;Headline;ENTROU;Campanha de vacinação é ampliada para todas as idades;avozdacidade;NORMAL;920
-2026-12-13;19:25:18;127.0.0.1;VT comercial;SAIU;199 Da Buscardi · GC 1 (fim do VT, 23 s);avozdacidade;NORMAL;0
-2026-12-13;19:25:19;commercial:127.0.0.1;Relógio;ENTROU;19:25 PM;avozdacidade;NORMAL;800
-2026-12-13;19:25:20;commercial:127.0.0.1;Participação ao vivo;ENTROU;AO VIVO — Praça da Matriz — Repórter Ana Lima;avozdacidade;NORMAL;1160
-2026-12-13;19:25:19;commercial:127.0.0.1;Título;ENTROU;Saúde;avozdacidade;NORMAL;1040
-2026-12-13;19:25:19;commercial:127.0.0.1;Participação ao vivo;SAIU;AO VIVO — Praça da Matriz — Repórter Ana Lima;avozdacidade;NORMAL;0
-2026-12-13;19:25:19;commercial:127.0.0.1;Título;SAIU;Saúde;avozdacidade;NORMAL;150
-2026-12-13;19:25:19;commercial:127.0.0.1;Headline;SAIU;Campanha de vacinação é ampliada para todas as idades;avozdacidade;NORMAL;300
-2026-12-13;19:25:19;commercial:127.0.0.1;Relógio;SAIU;19:25 PM;avozdacidade;NORMAL;450
-2026-12-13;19:25:19;commercial:127.0.0.1;Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;600
-2026-12-13;19:25:19;commercial:127.0.0.1;Headline;ENTROU;COLORIR TINTAS|Avenida São Paulo, 620 / Telefone: (16) 99842-3342;avozdacidade;NORMAL;550
-2026-12-13;19:25:19;commercial:127.0.0.1;Título;ENTROU;venha comprar tinta!;avozdacidade;NORMAL;700
-2026-12-13;19:25:19;commercial:127.0.0.1;Ticker;ENTROU;Venha ver todas as opções incríveis de tintas que temos para você pintar tudo o que quiser | Todas as tintas são de extrema qualidade;avozdacidade;NORMAL;550
-2026-12-13;19:25:19;commercial:127.0.0.1;Relógio;ENTROU;19:25 PM;avozdacidade;NORMAL;650
-2026-12-13;19:25:19;127.0.0.1;VT comercial;ENTROU;Colorir Tintas · GC 1;avozdacidade;NORMAL;0
-2026-12-13;19:25:35;commercial:127.0.0.1;Título;SAIU;venha comprar tinta!;avozdacidade;NORMAL;0
-2026-12-13;19:25:35;commercial:127.0.0.1;Relógio;SAIU;19:25 PM;avozdacidade;NORMAL;300
-2026-12-13;19:25:35;commercial:127.0.0.1;Headline;SAIU;COLORIR TINTAS|Avenida São Paulo, 620 / Telefone: (16) 99842-3342;avozdacidade;NORMAL;150
-2026-12-13;19:25:35;127.0.0.1;VT comercial;SAIU;Colorir Tintas · GC 1 (fim do VT, 16 s);avozdacidade;NORMAL;0
-2026-12-13;19:25:35;commercial:127.0.0.1;Relógio;ENTROU;19:25 PM;avozdacidade;NORMAL;800
-2026-12-13;19:25:35;commercial:127.0.0.1;Ticker;SAIU;Venha ver todas as opções incríveis de tintas que temos para você pintar tudo o que quiser | Todas as tintas são de extrema qualidade;avozdacidade;NORMAL;450
-2026-12-13;19:25:36;commercial:127.0.0.1;Título;ENTROU;Saúde;avozdacidade;NORMAL;1040
-2026-12-13;19:25:35;commercial:127.0.0.1;Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;680
-2026-12-13;19:25:36;commercial:127.0.0.1;Participação ao vivo;ENTROU;AO VIVO — Praça da Matriz — Repórter Ana Lima;avozdacidade;NORMAL;1160
-2026-12-13;19:25:36;commercial:127.0.0.1;Headline;ENTROU;Campanha de vacinação é ampliada para todas as idades;avozdacidade;NORMAL;920
-2026-12-13;19:25:41;127.0.0.1;Headline;ENTROU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;NORMAL;0
-2026-12-13;19:25:41;127.0.0.1;Título;ENTROU;Cidade;avozdacidade;NORMAL;150
-2026-12-13;19:26:35;field:Murilo (127.0.0.1);Participação ao vivo;SAIU;AO VIVO — Praça da Matriz — Repórter Ana Lima;avozdacidade;URGENTE;0
-2026-12-13;19:26:36;field:Murilo (127.0.0.1);Título;SAIU;Cidade;avozdacidade;URGENTE;150
-2026-12-13;19:26:36;field:Murilo (127.0.0.1);Headline;SAIU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;URGENTE;300
-2026-12-13;19:26:36;field:Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;URGENTE;600
-2026-12-13;19:26:36;field:Murilo (127.0.0.1);Título;ENTROU;ACIDENTE AGORA NA TROLESI;avozdacidade;URGENTE;700
-2026-12-13;19:26:36;field:Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;URGENTE;550
-2026-12-13;19:26:36;field:Murilo (127.0.0.1);Headline;ENTROU;ACIDENTE ENTRE MOTO E CARRO DEIXA MOTOCICLISTA DE 21 ANOS FERIDA;avozdacidade;URGENTE;550
-2026-12-13;19:26:36;field:Murilo (127.0.0.1);Relógio;SAIU;19:26 PM;avozdacidade;URGENTE;450
-2026-12-13;19:26:36;field:Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;URGENTE;800
-2026-12-13;19:26:36;field:Murilo (127.0.0.1);Relógio;ENTROU;19:26 PM;avozdacidade;URGENTE;650
-2026-12-13;19:26:35;field:Murilo (127.0.0.1);perfil;TROCA;A Voz da Cidade · URGENTE;avozdacidade;URGENTE;0
-2026-12-13;19:26:57;field:Murilo (127.0.0.1);Tag (URGENTE);SAIU;URGENTE;avozdacidade;URGENTE;0
-2026-12-13;19:26:57;field:Murilo (127.0.0.1);Título;SAIU;ACIDENTE AGORA NA TROLESI;avozdacidade;URGENTE;150
-2026-12-13;19:26:57;field:Murilo (127.0.0.1);Headline;SAIU;ACIDENTE ENTRE MOTO E CARRO DEIXA MOTOCICLISTA DE 21 ANOS FERIDA;avozdacidade;URGENTE;300
-2026-12-13;19:26:57;field:Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;URGENTE;680
-2026-12-13;19:26:57;field:Murilo (127.0.0.1);Relógio;SAIU;19:26 PM;avozdacidade;URGENTE;450
-2026-12-13;19:26:58;field:Murilo (127.0.0.1);Headline;ENTROU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;URGENTE;920
-2026-12-13;19:26:58;field:Murilo (127.0.0.1);Título;ENTROU;Cidade;avozdacidade;URGENTE;1040
-2026-12-13;19:26:58;field:Murilo (127.0.0.1);Participação ao vivo;ENTROU;AO VIVO — Praça da Matriz — Repórter Ana Lima;avozdacidade;URGENTE;1160
-2026-12-13;19:26:57;field:Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;URGENTE;600
-2026-12-13;19:26:58;field:Murilo (127.0.0.1);Relógio;ENTROU;19:26 PM;avozdacidade;URGENTE;800
+2026-12-13;21:06:59;Administrador (127.0.0.1);Participação ao vivo;ENTROU;AO VIVO — Praça da Matriz — Repórter Ana Lima;normal;NORMAL;0
+2026-12-13;21:07:01;Administrador (127.0.0.1);Participação ao vivo;SAIU;AO VIVO — Praça da Matriz — Repórter Ana Lima;normal;NORMAL;0
+2026-12-13;21:07:07;Administrador (127.0.0.1);Participação ao vivo;ENTROU;AO VIVO — Praça da Matriz — Repórter Ana Lima;normal;NORMAL;0
+2026-12-13;21:07:08;Administrador (127.0.0.1);Participação ao vivo;SAIU;AO VIVO — Praça da Matriz — Repórter Ana Lima;normal;NORMAL;0
+2026-12-13;21:07:23;Administrador (127.0.0.1);perfil;TROCA;Redação 24h · NORMAL;redacao;NORMAL;0
+2026-12-13;21:07:33;Administrador (127.0.0.1);perfil;TROCA;Eleições / apuração · NORMAL;eleicoes;NORMAL;0
+2026-12-13;21:07:35;Administrador (127.0.0.1);perfil;TROCA;Claro institucional · NORMAL;claro;NORMAL;0
+2026-12-13;21:07:39;Administrador (127.0.0.1);Título;ENTROU;Saúde;claro;NORMAL;150
+2026-12-13;21:07:39;Administrador (127.0.0.1);Headline;ENTROU;Campanha de vacinação é ampliada para todas as idades;claro;NORMAL;0
+2026-12-13;21:07:42;Administrador (127.0.0.1);Headline;ENTROU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;claro;NORMAL;0
+2026-12-13;21:07:42;Administrador (127.0.0.1);Título;ENTROU;Cidade;claro;NORMAL;150
+2026-12-13;21:07:42;Administrador (127.0.0.1);Headline;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros controlam as chamas;claro;NORMAL;0
+2026-12-13;21:07:42;Administrador (127.0.0.1);Título;ENTROU;Urgente;claro;NORMAL;150
+2026-12-13;21:07:43;Administrador (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;claro;NORMAL;250
+2026-12-13;21:07:43;Administrador (127.0.0.1);Participação ao vivo;ENTROU;AO VIVO — Praça da Matriz — Repórter Ana Lima;claro;NORMAL;0
+2026-12-13;21:07:43;Administrador (127.0.0.1);Headline;ENTROU;Campanha de vacinação é ampliada para todas as idades;claro;NORMAL;0
+2026-12-13;21:07:43;Administrador (127.0.0.1);Título;ENTROU;Saúde;claro;NORMAL;150
+2026-12-13;21:07:44;Administrador (127.0.0.1);Plantão (destaque);ENTROU;"URGENTE — Explosão atinge fábrica na zona industrial — Bombeiros isolam a área; não há informações sobre feridos";claro;NORMAL;0
+2026-12-13;21:07:44;Administrador (127.0.0.1);Quadro de dados;ENTROU;Previsão do tempo — Hoje | 33° / 21° | chuva à tarde · Amanhã | 30° / 20° | nublado · Sábado | 28° / 19° | sol;claro;NORMAL;0
+2026-12-13;21:07:46;Administrador (127.0.0.1);Citação;ENTROU;Vamos reabrir a avenida ainda nesta semana, assim que a perícia terminar. — João Mendes;claro;NORMAL;0
+2026-12-13;21:08:12;Administrador (127.0.0.1);perfil;TROCA;A Voz da Cidade · NORMAL;avozdacidade;NORMAL;0
+2026-12-13;21:11:37;127.0.0.1;Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
+2026-12-13;21:11:37;127.0.0.1;Headline;SAIU;Campanha de vacinação é ampliada para todas as idades;avozdacidade;NORMAL;300
+2026-12-13;21:11:37;127.0.0.1;Título;SAIU;Saúde;avozdacidade;NORMAL;150
+2026-12-13;21:11:40;127.0.0.1;Headline;ENTROU;Moradores cobram semáforo no cruzamento da Rua 7 | Prefeitura promete estudo;avozdacidade;NORMAL;0
+2026-12-13;21:11:40;127.0.0.1;Título;ENTROU;Trânsito — Ao vivo;avozdacidade;NORMAL;150
+2026-12-13;21:20:48;commercial:127.0.0.1;Citação;SAIU;Vamos reabrir a avenida ainda nesta semana, assim que a perícia terminar. — João Mendes;comercial;NORMAL;0
+2026-12-13;21:20:48;commercial:127.0.0.1;Quadro de dados;SAIU;Previsão do tempo — Hoje | 33° / 21° | chuva à tarde · Amanhã | 30° / 20° | nublado · Sábado | 28° / 19° | sol;comercial;NORMAL;150
+2026-12-13;21:20:48;commercial:127.0.0.1;Plantão (destaque);SAIU;"URGENTE — Explosão atinge fábrica na zona industrial — Bombeiros isolam a área; não há informações sobre feridos";comercial;NORMAL;300
+2026-12-13;21:20:48;commercial:127.0.0.1;Título;SAIU;Trânsito — Ao vivo;comercial;NORMAL;600
+2026-12-13;21:20:48;commercial:127.0.0.1;Participação ao vivo;SAIU;AO VIVO — Praça da Matriz — Repórter Ana Lima;comercial;NORMAL;450
+2026-12-13;21:20:48;commercial:127.0.0.1;Headline;SAIU;Moradores cobram semáforo no cruzamento da Rua 7 | Prefeitura promete estudo;comercial;NORMAL;750
+2026-12-13;21:20:48;commercial:127.0.0.1;Ticker;ENTROU;Av. Brasil, 1500 | Agende: (11) 4000-0000;comercial;NORMAL;550
+2026-12-13;21:20:48;commercial:127.0.0.1;Título;ENTROU;Auto Center Avenida;comercial;NORMAL;700
+2026-12-13;21:20:48;commercial:127.0.0.1;Headline;ENTROU;Revisão completa em até 10x sem juros;comercial;NORMAL;550
+2026-12-13;21:20:48;commercial:127.0.0.1;Relógio;ENTROU;21:20 PM;comercial;NORMAL;650
+2026-12-13;21:20:48;commercial:127.0.0.1;perfil;TROCA;Temática / comercial · NORMAL;comercial;NORMAL;0
+2026-12-13;21:20:48;127.0.0.1;VT comercial;ENTROU;Auto Center Avenida · Revisão completa;comercial;NORMAL;0
+2026-12-13;21:20:50;commercial:127.0.0.1;Headline;SAIU;Revisão completa em até 10x sem juros;comercial;NORMAL;150
+2026-12-13;21:20:50;commercial:127.0.0.1;Título;SAIU;Auto Center Avenida;comercial;NORMAL;0
+2026-12-13;21:20:50;commercial:127.0.0.1;Relógio;SAIU;21:20 PM;comercial;NORMAL;300
+2026-12-13;21:20:50;127.0.0.1;VT comercial;SAIU;Auto Center Avenida · Revisão completa (fim do VT, 2 s);comercial;NORMAL;0
+2026-12-13;21:20:50;commercial:127.0.0.1;Ticker;SAIU;Av. Brasil, 1500 | Agende: (11) 4000-0000;comercial;NORMAL;450
+2026-12-13;21:20:51;commercial:127.0.0.1;Headline;ENTROU;Moradores cobram semáforo no cruzamento da Rua 7 | Prefeitura promete estudo;comercial;NORMAL;680
+2026-12-13;21:20:51;commercial:127.0.0.1;Título;ENTROU;Trânsito — Ao vivo;comercial;NORMAL;800
+2026-12-13;21:20:51;commercial:127.0.0.1;Participação ao vivo;ENTROU;AO VIVO — Praça da Matriz — Repórter Ana Lima;comercial;NORMAL;920
+2026-12-13;21:24:02;127.0.0.1;Participação ao vivo;SAIU;AO VIVO — Praça da Matriz — Repórter Ana Lima;avozdacidade;NORMAL;0
+2026-12-13;21:24:02;127.0.0.1;Título;SAIU;Trânsito — Ao vivo;avozdacidade;NORMAL;0
+2026-12-13;21:25:22;127.0.0.1;Crédito de imagens;ENTROU;IMAGENS: OITENTA VISAO;avozdacidade;NORMAL;0
+2026-12-13;21:25:27;127.0.0.1;Crédito de imagens;SAIU;IMAGENS: OITENTA VISAO;avozdacidade;NORMAL;0
+2026-12-13;21:25:48;127.0.0.1;Headline;SAIU;Moradores cobram semáforo no cruzamento da Rua 7 | Prefeitura promete estudo;avozdacidade;NORMAL;0

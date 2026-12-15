@@ -18,7 +18,8 @@
       { key: 'sub',      type: 'string', label: 'Complemento do título', max: 300 },
       { key: 'headline', type: 'text',   label: 'Manchete ("|" força a 2ª linha)', max: 600 },
       { key: 'mode',     type: 'enum',   label: 'Linhas', options: ['auto', 'single', 'multi'], default: 'auto' },
-      { key: 'urgent',   type: 'bool',   label: 'Mostrar tag URGENTE junto', default: false },
+      { key: 'flag',     type: 'enum',   label: 'Selo junto (tag no canto)', options: ['', 'urgente', 'exclusivo', 'aovivo', 'plantao'], default: '' },
+      { key: 'stinger',  type: 'bool',   label: 'Entrar sempre com stinger', default: false },
       { key: 'variation', type: 'variation', label: 'Variação ao entrar no ar', options: ['', 'normal', 'urgente', 'critico'], default: '' },
       { key: 'profile',  type: 'profile', label: 'Perfil ao entrar no ar (vazio = mantém o atual)', default: '' },
     ] },
@@ -70,9 +71,15 @@
       { key: 'role',   type: 'string', label: 'Cargo / contexto', max: 160 },
     ] },
     social: { label: 'Redes', icon: 'RS', fields: [
-      { key: 'network', type: 'enum',   label: 'Rede', options: Object.keys(S.SOCIAL_NETWORKS), default: 'instagram' },
-      { key: 'handle',  type: 'string', label: 'Perfil / número', max: 120 },
-      { key: 'text',    type: 'string', label: 'Chamada', max: 160 },
+      { key: 'mode',     type: 'enum',   label: 'Formato', options: S.SOCIAL_MODES.map((m) => m.id), default: 'bar' },
+      { key: 'title',    type: 'string', label: 'Título do quadro', max: 80, default: 'SIGA E PARTICIPE' },
+      { key: 'networks', type: 'list',   label: 'Redes (uma por linha: rede | perfil)' },
+      { key: 'network',  type: 'enum',   label: 'Rede (formato "uma rede")', options: Object.keys(S.SOCIAL_NETWORKS), default: 'whatsapp' },
+      { key: 'handle',   type: 'string', label: 'Perfil / número (formato "uma rede")', max: 120 },
+      { key: 'text',     type: 'string', label: 'Chamada', max: 160 },
+      { key: 'position', type: 'enum',   label: 'Posição', options: S.SOCIAL_POSITIONS.map((m) => m.id), default: 'top-left' },
+      { key: 'icons',    type: 'enum',   label: 'Ícones', options: ['marca', 'tema', 'branco'], default: 'marca' },
+      { key: 'interval', type: 'number', label: 'Troca no rodízio (s)', min: 2, max: 60, default: 4 },
     ] },
     countdown: { label: 'Contagem', icon: 'CT', fields: [
       { key: 'label',     type: 'string', label: 'Rótulo', max: 80, default: 'AO VIVO EM' },
@@ -92,6 +99,15 @@
   ];
 
   const clean = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  /** Cores de rótulo dos itens (como as cores de clipe de um editor). */
+  const COLORS = ['', 'vermelho', 'laranja', 'amarelo', 'verde', 'ciano', 'azul', 'roxo', 'rosa'];
+  /** Converte campos antigos: "urgent: true" → "flag: urgente". */
+  function legacyData(kind, data) {
+    const d = Object.assign({}, data || {});
+    if (kind === 'manchete' && d.flag === undefined && S.toBool(d.urgent || false)) d.flag = 'urgente';
+    if (kind === 'social' && d.mode === undefined && d.handle) d.mode = 'single';
+    return d;
+  }
   const eq = (a, b) => clean(a).toLowerCase() === clean(b).toLowerCase();
   const newId = (p) => p + '-' + Math.random().toString(36).slice(2, 9);
 
@@ -123,7 +139,8 @@
       kind,
       label: String(input.label || '').slice(0, 120),
       notes: String(input.notes || '').slice(0, 500),
-      data: normFields(KINDS[kind].fields, Object.assign({}, input.data || {})),
+      color: COLORS.includes(input.color) ? input.color : '',
+      data: normFields(KINDS[kind].fields, legacyData(kind, input.data)),
     };
   }
 
@@ -132,7 +149,7 @@
     const src = Object.assign({}, input.data || {}, input);
     const g = normFields(GUEST_FIELDS, src);
     if (!clean(g.name)) throw Object.assign(new Error('informe o nome do convidado'), { status: 400 });
-    return { id: keepId && input.id ? String(input.id).slice(0, 40) : newId('gc'), kind: 'gc', notes: String(input.notes || '').slice(0, 500), ...g };
+    return { id: keepId && input.id ? String(input.id).slice(0, 40) : newId('gc'), kind: 'gc', notes: String(input.notes || '').slice(0, 500), color: COLORS.includes(input.color) ? input.color : '', ...g };
   }
 
   /* ---------------------------------------------------------- Grupos */
@@ -150,6 +167,7 @@
       structural: S.toBool(input.structural || false),
       stagger: S.toNum(input.stagger === undefined ? 120 : input.stagger, 0, 3000),
       notes: String(input.notes || '').slice(0, 500),
+      color: COLORS.includes(input.color) ? input.color : '',
       items,
     };
   }
@@ -171,7 +189,7 @@
   /** Elementos do playout que um item usa. */
   function elementsOf(item) {
     switch (item.kind) {
-      case 'manchete': return ['headline', 'title'].concat(item.data && item.data.urgent ? ['tag'] : []);
+      case 'manchete': return ['headline', 'title'].concat(item.data && (item.data.flag || item.data.urgent) ? ['tag'] : []);
       case 'gc': return ['name'];
       case 'group': return [].concat(...(item.items || []).map(elementsOf));
       default: return [item.kind];
@@ -188,7 +206,8 @@
         if (d.profile || d.variation) cmds.unshift({ profile: d.profile || undefined, variation: d.variation || undefined, keepOverrides: true });
         if (clean(d.title) || clean(d.sub)) cmds.push({ element: 'title', action: 'in', data: { text: d.title, sub: d.sub }, delay: 150 });
         else cmds.push({ element: 'title', action: 'out', data: { text: '', sub: '' } });
-        if (d.urgent) cmds.push({ element: 'tag', action: 'in', data: { text: 'URGENTE' }, delay: 250 });
+        const flag = S.FLAGS[d.flag || (d.urgent ? 'urgente' : '')];
+        if (flag) cmds.push({ element: 'tag', action: 'in', data: { text: flag.text, variant: flag.variant }, delay: 250 });
         return cmds;
       }
       case 'gc': return [{ element: 'name', action: 'in', data: { name: item.name, role: item.role, duration: item.duration } }];
@@ -222,7 +241,7 @@
     switch (item.kind) {
       case 'manchete': {
         const c = [{ element: 'title', action: 'out' }, { element: 'headline', action: 'out', delay: 120 }];
-        if ((item.data || {}).urgent) c.push({ element: 'tag', action: 'out' });
+        if ((item.data || {}).flag || (item.data || {}).urgent) c.push({ element: 'tag', action: 'out' });
         return c;
       }
       case 'gc': return [{ element: 'name', action: 'out' }];
@@ -273,11 +292,13 @@
       case 'breaking': return { main: d.text, sub: [d.label, d.sub].filter(clean).join(' · ') };
       case 'infobox': return { main: d.title || 'Quadro de dados', sub: (d.rows || []).map((r) => String(r).split('|')[0].trim()).join(' · ') };
       case 'quote': return { main: d.text, sub: [d.author, d.role].filter(clean).join(' · ') };
-      case 'social': return { main: d.handle, sub: [(S.SOCIAL_NETWORKS[d.network] || {}).label, d.text].filter(clean).join(' · ') };
+      case 'social': return d.mode && d.mode !== 'single'
+        ? { main: d.title || 'Redes sociais', sub: S.parseNetworks(d.networks).map((n) => `${S.SOCIAL_NETWORKS[n.network].label} ${n.handle}`).join(' · ') }
+        : { main: d.handle, sub: [(S.SOCIAL_NETWORKS[d.network] || {}).label, d.text].filter(clean).join(' · ') };
       case 'group': return { main: item.name, sub: (item.items || []).map((m) => (KINDS[m.kind] || {}).label).join(' + ') };
       default: return { main: '', sub: '' };
     }
   }
 
-  return { KINDS, GUEST_FIELDS, normalizeItem, normalizeGuest, normalizeGroup, takeCommands, outCommands, isOnAir, groupState, elementsOf, summary, newId };
+  return { KINDS, GUEST_FIELDS, COLORS, normalizeItem, normalizeGuest, normalizeGroup, takeCommands, outCommands, isOnAir, groupState, elementsOf, summary, newId };
 });

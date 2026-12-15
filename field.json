@@ -1,0 +1,16 @@
+{
+  "murilo": {
+    "guests": [],
+    "draft": {
+      "variation": "urgente",
+      "title": "ACIDENTE AGORA NA TROLESI",
+      "headline": "ACIDENTE ENTRE MOTO E CARRO DEIXA MOTOCICLISTA DE 21 ANOS FERIDA",
+      "tag": true,
+      "keepTicker": true,
+      "clock": true,
+      "headlineOff": true,
+      "dur": 8
+    },
+    "updatedAt": 1797325910586
+  }
+}

@@ -1,23 +1,33 @@
-STINGER — A VOZ DA CIDADE
-=========================
+STINGERS — A VOZ DA CIDADE (v2.9)
+=================================
 
-Arquivos
-  a-voz-da-cidade-stinger.mov   ProRes 4444 com canal alfa, 1920x1080, 60 fps, 1,7 s
-  a-voz-da-cidade-stinger.webm  VP9 com alfa (versão leve, para navegador / pré-visualização)
+Três versões, mesma duração e mesmo ponto de corte (dá para trocar uma pela outra
+no vMix sem mexer em nada):
+
+  a-voz-da-cidade-stinger-faixas    faixas diagonais vermelho / dourado / azul + logo
+  a-voz-da-cidade-stinger-barras    8 barras verticais em cascata + logo
+  a-voz-da-cidade-stinger-cortina   duas portas que fecham no centro + logo
+
+Cada uma em dois formatos:
+  .mov   ProRes 4444 com canal alfa, 1920x1080, 60 fps, 1,7 s (102 quadros)
+  .webm  VP9 com alfa (versão leve, para navegador / pré-visualização)
+
+Na v2.9 a animação foi refeita: o fim não "trava" mais. A saída é contínua
+até o último quadro e o vídeo termina totalmente transparente.
 
 Como usar no vMix (transição Stinger)
-  1. Add Input > Video > escolha a-voz-da-cidade-stinger.mov
-  2. Em Settings > Transitions (ou no botão de configuração de transição), escolha
-     "Stinger 1" e selecione esse input.
-  3. Transition Point (ponto de corte): 800 ms
-     A tela fica totalmente coberta entre ~550 ms e ~1050 ms; o corte em 800 ms
-     acontece no meio da cobertura.
+  1. Add Input > Video > escolha o .mov desejado
+  2. Em Settings > Transitions, escolha "Stinger 1" e selecione esse input.
+  3. Transition Point (ponto de corte): 850 ms
+     Tela totalmente coberta:  faixas 333–1317 ms · cortina 450–1167 ms ·
+     barras 717–983 ms. O corte em 850 ms cai dentro da cobertura nas três.
   4. Duração da transição: 1700 ms.
 
-Alternativa sem vídeo: o próprio playout tem o stinger embutido.
-  - Botão "◆ Stinger" na Produção, ou
-  - API:  POST /api/stinger/in   (opcional: {"duration": 1600})
-  - Ou no menu ▾ de um item do espelho: "◆ No ar com stinger" — o item entra
-    no ponto de corte, escondido pela transição.
-  O stinger do playout usa as cores e a logo do perfil ativo (no perfil
-  A Voz da Cidade: azul, dourado e vermelho com a logo do programa).
+Alternativa sem vídeo: o próprio playout tem o stinger embutido, com seis
+estilos (faixas, cortina, barras, diagonal, círculo, persiana).
+  - Botão "◆ Stinger" na Produção (clique direito escolhe o estilo), ou
+  - API:  POST /api/stinger/in   {"transition": "barras", "duration": 1600}
+  - Item do espelho: botão direito > "◆ No ar com stinger", ou marque
+    "Entrar sempre com stinger" na manchete.
+  Cada perfil tem seu estilo padrão (e um por variação NORMAL/URGENTE/CRÍTICO);
+  as cores e a logo vêm do perfil ativo.

@@ -11,7 +11,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '2.8.0';
+  const VERSION = '2.10.0';
 
   /* ------------------------------------------------------------ Elementos */
   const ELEMENTS = ['tag', 'title', 'name', 'headline', 'ticker', 'clock', 'live', 'credit', 'countdown', 'logo', 'breaking', 'infobox', 'quote', 'social', 'stinger'];
@@ -138,7 +138,20 @@
   // Estilos alternativos prontos por elemento (classes .is-variant-ID no
   // theme.css). Ao criar uma variante nova no CSS, inclua-a aqui também.
   const VARIANTS = {
-    tag:       [{ id: '', label: 'Padrão do perfil' }, { id: 'pulse', label: 'Pulsante (chama atenção)' }, { id: 'aovivo', label: 'Vermelho escuro' }, { id: 'exclusivo', label: 'Amarelo (exclusivo)' }],
+    tag: [
+      { id: '', label: 'Padrão do perfil' },
+      { id: 'urgente', label: 'Urgente — vermelho com brilho pulsando' },
+      { id: 'exclusivo', label: 'Exclusivo — preto e amarelo com filete' },
+      { id: 'aovivo', label: 'Ao vivo — vermelho com ponto piscando' },
+      { id: 'plantao', label: 'Plantão — vermelho com reflexo passando' },
+      { id: 'alerta', label: 'Alerta — faixas zebradas em movimento' },
+      { id: 'dourado', label: 'Dourado — metálico' },
+      { id: 'invertido', label: 'Invertido — branco' },
+      { id: 'escuro', label: 'Escuro — grafite' },
+      { id: 'contorno', label: 'Contorno — vazado com borda' },
+      { id: 'pulse', label: 'Pulsante — cores do perfil' },
+      { id: 'piscante', label: 'Piscante — acende e apaga' },
+    ],
     title:     [{ id: '', label: 'Padrão do perfil' }, { id: 'plantao', label: 'Vermelho (plantão)' }],
     name:      [{ id: '', label: 'Padrão do perfil' }, { id: 'destaque', label: 'Branco (destaque)' }, { id: 'reporter', label: 'Escuro (repórter)' }],
     headline:  [{ id: '', label: 'Padrão do perfil' }, { id: 'plantao', label: 'Vermelho (plantão)' }, { id: 'escuro', label: 'Escuro' }],
@@ -155,12 +168,65 @@
     stinger:   [{ id: '', label: 'Padrão do perfil' }],
   };
 
-  /** Redes do widget "social" (ícones genéricos, sem marcas). */
-  const SOCIAL_NETWORKS = {
-    instagram: { label: 'Instagram', icon: '@' }, whatsapp: { label: 'WhatsApp', icon: '✆' }, x: { label: 'X', icon: '@' },
-    youtube: { label: 'YouTube', icon: '▶' }, facebook: { label: 'Facebook', icon: 'f' }, tiktok: { label: 'TikTok', icon: '♪' },
-    site: { label: 'Site', icon: '⌂' }, email: { label: 'E-mail', icon: '✉' }, telefone: { label: 'Telefone', icon: '☎' },
+  /** Estilos de stinger (todos cobrem a tela por inteiro na metade da duração). */
+  const STINGER_STYLES = [
+    { id: 'faixas',   label: 'Faixas inclinadas' },
+    { id: 'cortina',  label: 'Cortina (fecha e abre pelo centro)' },
+    { id: 'barras',   label: 'Barras verticais em cascata' },
+    { id: 'diagonal', label: 'Varredura diagonal com filete' },
+    { id: 'circulo',  label: 'Círculo a partir do centro' },
+    { id: 'persiana', label: 'Persiana horizontal' },
+  ];
+  /** Selos que uma manchete pode levar junto (texto + estilo da tag). */
+  const FLAGS = {
+    urgente:   { text: 'URGENTE',   variant: 'urgente' },
+    exclusivo: { text: 'EXCLUSIVO', variant: 'exclusivo' },
+    aovivo:    { text: 'AO VIVO',   variant: 'aovivo' },
+    plantao:   { text: 'PLANTÃO',   variant: 'plantao' },
   };
+
+  /**
+   * Redes do widget "social". Os ícones embutidos são genéricos (sem marcas);
+   * as logos oficiais entram ao colocar o arquivo em public/img/social/
+   * (whatsapp.svg, youtube.png...). "color" é a cor do quadro do ícone.
+   */
+  const SOCIAL_NETWORKS = {
+    whatsapp:  { label: 'WhatsApp',  icon: '✆', color: '#25D366' },
+    youtube:   { label: 'YouTube',   icon: '▶', color: '#FF0000' },
+    instagram: { label: 'Instagram', icon: '@', color: 'linear-gradient(45deg, #F58529 0%, #DD2A7B 55%, #8134AF 100%)' },
+    facebook:  { label: 'Facebook',  icon: 'f', color: '#1877F2' },
+    x:         { label: 'X',         icon: '@', color: '#111111' },
+    tiktok:    { label: 'TikTok',    icon: '♪', color: '#111111' },
+    site:      { label: 'Site',      icon: '⌂', color: '#3A4250' },
+    email:     { label: 'E-mail',    icon: '✉', color: '#3A4250' },
+    telefone:  { label: 'Telefone',  icon: '☎', color: '#3A4250' },
+  };
+  const SOCIAL_MODES = [
+    { id: 'single', label: 'Uma rede (rede + perfil + chamada)' },
+    { id: 'bar',    label: 'Barra — todas lado a lado' },
+    { id: 'stack',  label: 'Lista — uma embaixo da outra' },
+    { id: 'cycle',  label: 'Rodízio — uma de cada vez' },
+  ];
+  const SOCIAL_POSITIONS = [
+    { id: 'top-left', label: 'Topo · esquerda' }, { id: 'top-right', label: 'Topo · direita (abaixo da tag)' },
+    { id: 'bottom-left', label: 'Acima do lower third · esquerda' }, { id: 'bottom-right', label: 'Acima do lower third · direita' },
+    { id: 'center', label: 'Centro (tela de chamada)' },
+  ];
+  /** "rede | perfil" (uma por linha) → [{ network, handle }] */
+  function parseNetworks(list) {
+    const arr = Array.isArray(list) ? list : String(list || '').split(/\r?\n/);
+    const out = [];
+    for (const raw of arr) {
+      const line = String(raw || '').trim();
+      if (!line) continue;
+      const m = line.split('|');
+      const net = (m.length > 1 ? m[0] : 'site').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const handle = (m.length > 1 ? m.slice(1).join('|') : m[0]).trim();
+      const id = SOCIAL_NETWORKS[net] ? net : Object.keys(SOCIAL_NETWORKS).find((k) => SOCIAL_NETWORKS[k].label.toLowerCase() === net) || 'site';
+      if (handle) out.push({ network: id, handle });
+    }
+    return out.slice(0, 8);
+  }
 
   /** Âncoras da logo. "lowerthird" acompanha o topo do lower third. */
   const LOGO_ANCHORS = [
@@ -251,13 +317,20 @@
       { key: 'role',   type: 'string', label: 'Cargo / contexto', max: 160 },
     ],
     social: [
-      { key: 'network', type: 'enum',   label: 'Rede', options: Object.keys(SOCIAL_NETWORKS), default: 'instagram' },
-      { key: 'handle',  type: 'string', label: 'Perfil / número / endereço', max: 120 },
-      { key: 'text',    type: 'string', label: 'Chamada (ex.: Envie sua denúncia)', max: 160 },
+      { key: 'mode',     type: 'enum',   label: 'Formato', options: SOCIAL_MODES.map((m) => m.id), default: 'single' },
+      { key: 'network',  type: 'enum',   label: 'Rede (formato "uma rede")', options: Object.keys(SOCIAL_NETWORKS), default: 'instagram' },
+      { key: 'handle',   type: 'string', label: 'Perfil / número / endereço', max: 120 },
+      { key: 'text',     type: 'string', label: 'Chamada (ex.: Envie sua denúncia)', max: 160 },
+      { key: 'title',    type: 'string', label: 'Título do quadro (ex.: SIGA A REDAÇÃO)', max: 80 },
+      { key: 'networks', type: 'list',   label: 'Redes (uma por linha: rede | perfil)', max: 8 },
+      { key: 'position', type: 'enum',   label: 'Posição', options: SOCIAL_POSITIONS.map((m) => m.id), default: 'top-left' },
+      { key: 'icons',    type: 'enum',   label: 'Ícones', options: ['marca', 'tema', 'branco'], default: 'marca' },
+      { key: 'interval', type: 'number', label: 'Troca no rodízio', unit: 's', min: 2, max: 60, step: 1, default: 4 },
     ],
     stinger: [
       { key: 'src',      type: 'path',   label: 'Logo central (vazio = logo do programa)', max: 300 },
       { key: 'duration', type: 'number', label: 'Duração', unit: 'ms', min: 600, max: 5000, step: 50, default: 1600 },
+      { key: 'transition', type: 'enum', label: 'Estilo da transição', options: [''].concat(STINGER_STYLES.map((x) => x.id)), default: '' },
     ],
     countdown: [
       { key: 'label',     type: 'string', label: 'Rótulo', max: 80, default: 'AO VIVO EM' },
@@ -608,7 +681,7 @@
       case 'breaking': return !!(data.text || data.sub);
       case 'infobox': return Array.isArray(data.rows) && data.rows.length > 0;
       case 'quote': return !!data.text;
-      case 'social': return !!data.handle;
+      case 'social': return data.mode && data.mode !== 'single' ? parseNetworks(data.networks).length > 0 : !!data.handle;
       case 'stinger': return true;
       default: return true;
     }
@@ -760,7 +833,9 @@
       case 'breaking': return j(d.label, d.text, d.sub);
       case 'infobox': return j(d.title, (d.rows || []).join(' · '));
       case 'quote': return j(d.text, d.author);
-      case 'social': return j((SOCIAL_NETWORKS[d.network] || {}).label, d.handle, d.text);
+      case 'social': return d.mode && d.mode !== 'single'
+        ? j(d.title, parseNetworks(d.networks).map((n) => `${SOCIAL_NETWORKS[n.network].label} ${n.handle}`).join(' · '))
+        : j((SOCIAL_NETWORKS[d.network] || {}).label, d.handle, d.text);
       case 'stinger': return 'stinger';
       default: return '';
     }
@@ -786,7 +861,8 @@
       swaps: SWAPS,
       liveKinds: LIVE_KINDS,
       variants: VARIANTS,
-      socialNetworks: SOCIAL_NETWORKS,
+      socialNetworks: SOCIAL_NETWORKS, socialModes: SOCIAL_MODES, socialPositions: SOCIAL_POSITIONS,
+      stingerStyles: STINGER_STYLES, flags: FLAGS,
       logoAnchors: LOGO_ANCHORS,
       layout: { scopes: LAYOUT_SCOPES, vars: LAYOUT_VARS, fontSuggestions: FONT_SUGGESTIONS },
       variations: VARIATIONS.map((id) => ({ id, label: VARIATION_LABELS[id] })),
@@ -801,5 +877,6 @@
     actionsFor, resolveAction, SchemaError, countdownValue, formatDuration, parseTarget,
     formatClock, liveLabel, summaryText, describe,
     VARIATIONS, VARIATION_LABELS, DEFAULT_VARIATIONS, LEGACY_PROFILES, toVariation, splitProfileId,
+    STINGER_STYLES, FLAGS, SOCIAL_MODES, SOCIAL_POSITIONS, parseNetworks,
   };
 });

@@ -1,0 +1,123 @@
+﻿data;hora;origem;elemento;acao;texto;perfil;variacao;atraso_ms
+2026-12-15;06:10:02;Murilo (127.0.0.1);Headline;ENTROU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;normal;NORMAL;0
+2026-12-15;06:10:02;Murilo (127.0.0.1);Título;ENTROU;Cidade;normal;NORMAL;150
+2026-12-15;06:11:54;Murilo (127.0.0.1);perfil;TROCA;Redação 24h · NORMAL;redacao;NORMAL;0
+2026-12-15;06:11:56;Murilo (127.0.0.1);perfil;TROCA;A Voz da Cidade · NORMAL;avozdacidade;NORMAL;0
+2026-12-15;06:12:01;Murilo (127.0.0.1);Ticker;ENTROU;Feira do produtor neste sábado na Praça da Matriz | Inscrições abertas para cursos gratuitos no Centro Cultural | Previsão: calor de 33 graus e chuva no fim da tarde;avozdacidade;NORMAL;0
+2026-12-15;06:12:01;Murilo (127.0.0.1);Relógio;ENTROU;06:12 AM;avozdacidade;NORMAL;120
+2026-12-15;06:12:03;Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;0
+2026-12-15;06:12:03;Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;120
+2026-12-15;06:12:04;Murilo (127.0.0.1);Relógio;ENTROU;06:12 AM;avozdacidade;NORMAL;240
+2026-12-15;06:12:05;Murilo (127.0.0.1);Relógio;SAIU;06:12 AM;avozdacidade;NORMAL;0
+2026-12-15;06:12:05;Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;120
+2026-12-15;06:12:06;Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;0
+2026-12-15;06:12:06;Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;120
+2026-12-15;06:12:06;Murilo (127.0.0.1);Relógio;ENTROU;06:12 AM;avozdacidade;NORMAL;240
+2026-12-15;06:12:18;field:Murilo (127.0.0.1);Tag (URGENTE);SAIU;URGENTE;avozdacidade;URGENTE;0
+2026-12-15;06:12:18;field:Murilo (127.0.0.1);Título;SAIU;Cidade;avozdacidade;URGENTE;150
+2026-12-15;06:12:19;field:Murilo (127.0.0.1);Headline;SAIU;Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março;avozdacidade;URGENTE;300
+2026-12-15;06:12:19;field:Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;URGENTE;600
+2026-12-15;06:12:19;field:Murilo (127.0.0.1);Relógio;SAIU;06:12 AM;avozdacidade;URGENTE;450
+2026-12-15;06:12:19;field:Murilo (127.0.0.1);Headline;ENTROU;ACIDENTE ENTRE MOTO E CARRO DEIXA MOTOCICLISTA DE 21 ANOS FERIDA;avozdacidade;URGENTE;550
+2026-12-15;06:12:19;field:Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;URGENTE;550
+2026-12-15;06:12:19;field:Murilo (127.0.0.1);Relógio;ENTROU;06:12 AM;avozdacidade;URGENTE;650
+2026-12-15;06:12:19;field:Murilo (127.0.0.1);Título;ENTROU;ACIDENTE AGORA NA TROLESI;avozdacidade;URGENTE;700
+2026-12-15;06:12:18;field:Murilo (127.0.0.1);perfil;TROCA;A Voz da Cidade · URGENTE;avozdacidade;URGENTE;0
+2026-12-15;06:12:19;field:Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;URGENTE;800
+2026-12-15;06:12:26;field:Murilo (127.0.0.1);Título;SAIU;ACIDENTE AGORA NA TROLESI;avozdacidade;URGENTE;150
+2026-12-15;06:12:26;field:Murilo (127.0.0.1);Tag (URGENTE);SAIU;URGENTE;avozdacidade;URGENTE;0
+2026-12-15;06:12:26;field:Murilo (127.0.0.1);Headline;SAIU;ACIDENTE ENTRE MOTO E CARRO DEIXA MOTOCICLISTA DE 21 ANOS FERIDA;avozdacidade;URGENTE;300
+2026-12-15;06:12:26;field:Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;URGENTE;600
+2026-12-15;06:12:26;field:Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;URGENTE;680
+2026-12-15;06:12:26;field:Murilo (127.0.0.1);Relógio;ENTROU;06:12 AM;avozdacidade;URGENTE;800
+2026-12-15;06:12:27;field:Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;URGENTE;920
+2026-12-15;06:12:26;Murilo (127.0.0.1);Headline;SAIU;campo voltou com a manchete desligada (Murilo);avozdacidade;URGENTE;0
+2026-12-15;06:12:26;field:Murilo (127.0.0.1);Relógio;SAIU;06:12 AM;avozdacidade;URGENTE;450
+2026-12-15;06:12:54;Murilo (127.0.0.1);Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
+2026-12-15;06:12:54;Murilo (127.0.0.1);Relógio;SAIU;06:12 AM;avozdacidade;NORMAL;70
+2026-12-15;06:12:55;Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;140
+2026-12-15;06:12:54;Murilo (127.0.0.1);perfil;TROCA;OCULTAR (break): Tag (URGENTE), Ticker, Relógio;avozdacidade;NORMAL;0
+2026-12-15;06:12:56;Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;0
+2026-12-15;06:12:56;Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;220
+2026-12-15;06:12:56;Murilo (127.0.0.1);Relógio;ENTROU;06:12 AM;avozdacidade;NORMAL;110
+2026-12-15;06:12:56;Murilo (127.0.0.1);perfil;TROCA;REEXIBIR (fim do break): Ticker, Relógio, Tag (URGENTE);avozdacidade;NORMAL;0
+2026-12-15;06:12:56;Murilo (127.0.0.1);Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
+2026-12-15;06:12:56;Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;140
+2026-12-15;06:12:56;Murilo (127.0.0.1);Relógio;SAIU;06:12 AM;avozdacidade;NORMAL;70
+2026-12-15;06:12:56;Murilo (127.0.0.1);perfil;TROCA;OCULTAR (break): Tag (URGENTE), Ticker, Relógio;avozdacidade;NORMAL;0
+2026-12-15;06:12:57;Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;0
+2026-12-15;06:12:57;Murilo (127.0.0.1);Relógio;ENTROU;06:12 AM;avozdacidade;NORMAL;110
+2026-12-15;06:12:57;Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;220
+2026-12-15;06:12:57;Murilo (127.0.0.1);perfil;TROCA;REEXIBIR (fim do break): Ticker, Relógio, Tag (URGENTE);avozdacidade;NORMAL;0
+2026-12-15;06:12:58;Murilo (127.0.0.1);Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
+2026-12-15;06:12:58;Murilo (127.0.0.1);Relógio;SAIU;06:12 AM;avozdacidade;NORMAL;70
+2026-12-15;06:12:58;Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;140
+2026-12-15;06:12:58;Murilo (127.0.0.1);perfil;TROCA;OCULTAR (break): Tag (URGENTE), Ticker, Relógio;avozdacidade;NORMAL;0
+2026-12-15;06:12:59;Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;0
+2026-12-15;06:12:59;Murilo (127.0.0.1);Relógio;ENTROU;06:12 AM;avozdacidade;NORMAL;110
+2026-12-15;06:12:59;Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;220
+2026-12-15;06:12:59;Murilo (127.0.0.1);perfil;TROCA;REEXIBIR (fim do break): Ticker, Relógio, Tag (URGENTE);avozdacidade;NORMAL;0
+2026-12-15;06:13:00;Murilo (127.0.0.1);Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
+2026-12-15;06:13:00;Murilo (127.0.0.1);Relógio;SAIU;06:13 AM;avozdacidade;NORMAL;70
+2026-12-15;06:13:00;Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;140
+2026-12-15;06:13:00;Murilo (127.0.0.1);perfil;TROCA;OCULTAR (break): Tag (URGENTE), Ticker, Relógio;avozdacidade;NORMAL;0
+2026-12-15;06:13:01;Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;0
+2026-12-15;06:13:01;Murilo (127.0.0.1);perfil;TROCA;REEXIBIR (fim do break): Ticker, Relógio, Tag (URGENTE);avozdacidade;NORMAL;0
+2026-12-15;06:13:02;Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;220
+2026-12-15;06:13:01;Murilo (127.0.0.1);Relógio;ENTROU;06:13 AM;avozdacidade;NORMAL;110
+2026-12-15;06:13:03;Murilo (127.0.0.1);Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
+2026-12-15;06:13:03;Murilo (127.0.0.1);Relógio;SAIU;06:13 AM;avozdacidade;NORMAL;70
+2026-12-15;06:13:03;Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;140
+2026-12-15;06:13:03;Murilo (127.0.0.1);perfil;TROCA;OCULTAR (break): Tag (URGENTE), Ticker, Relógio;avozdacidade;NORMAL;0
+2026-12-15;06:13:06;Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;0
+2026-12-15;06:13:06;Murilo (127.0.0.1);Relógio;ENTROU;06:13 AM;avozdacidade;NORMAL;110
+2026-12-15;06:13:06;Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;220
+2026-12-15;06:13:06;Murilo (127.0.0.1);perfil;TROCA;REEXIBIR (fim do break): Ticker, Relógio, Tag (URGENTE);avozdacidade;NORMAL;0
+2026-12-15;06:13:07;Murilo (127.0.0.1);Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
+2026-12-15;06:13:07;Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;140
+2026-12-15;06:13:07;Murilo (127.0.0.1);Relógio;SAIU;06:13 AM;avozdacidade;NORMAL;70
+2026-12-15;06:13:07;Murilo (127.0.0.1);perfil;TROCA;OCULTAR (break): Tag (URGENTE), Ticker, Relógio;avozdacidade;NORMAL;0
+2026-12-15;06:13:08;Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;220
+2026-12-15;06:13:08;Murilo (127.0.0.1);Relógio;ENTROU;06:13 AM;avozdacidade;NORMAL;110
+2026-12-15;06:13:08;Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;0
+2026-12-15;06:13:08;Murilo (127.0.0.1);perfil;TROCA;REEXIBIR (fim do break): Ticker, Relógio, Tag (URGENTE);avozdacidade;NORMAL;0
+2026-12-15;06:13:08;Murilo (127.0.0.1);Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
+2026-12-15;06:13:08;Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;140
+2026-12-15;06:13:08;Murilo (127.0.0.1);perfil;TROCA;OCULTAR (break): Tag (URGENTE), Ticker, Relógio;avozdacidade;NORMAL;0
+2026-12-15;06:13:08;Murilo (127.0.0.1);Relógio;SAIU;06:13 AM;avozdacidade;NORMAL;70
+2026-12-15;06:13:09;Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;0
+2026-12-15;06:13:09;Murilo (127.0.0.1);Relógio;ENTROU;06:13 AM;avozdacidade;NORMAL;110
+2026-12-15;06:13:09;Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;220
+2026-12-15;06:13:09;Murilo (127.0.0.1);perfil;TROCA;REEXIBIR (fim do break): Ticker, Relógio, Tag (URGENTE);avozdacidade;NORMAL;0
+2026-12-15;06:13:10;Murilo (127.0.0.1);Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
+2026-12-15;06:13:10;Murilo (127.0.0.1);perfil;TROCA;OCULTAR (break): Tag (URGENTE), Ticker, Relógio;avozdacidade;NORMAL;0
+2026-12-15;06:13:10;Murilo (127.0.0.1);Relógio;SAIU;06:13 AM;avozdacidade;NORMAL;70
+2026-12-15;06:13:10;Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;140
+2026-12-15;06:13:10;Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;0
+2026-12-15;06:13:10;Murilo (127.0.0.1);Relógio;ENTROU;06:13 AM;avozdacidade;NORMAL;110
+2026-12-15;06:13:11;Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;220
+2026-12-15;06:13:10;Murilo (127.0.0.1);perfil;TROCA;REEXIBIR (fim do break): Ticker, Relógio, Tag (URGENTE);avozdacidade;NORMAL;0
+2026-12-15;06:13:11;Murilo (127.0.0.1);Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
+2026-12-15;06:13:11;Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;140
+2026-12-15;06:13:11;Murilo (127.0.0.1);Relógio;SAIU;06:13 AM;avozdacidade;NORMAL;70
+2026-12-15;06:13:11;Murilo (127.0.0.1);perfil;TROCA;OCULTAR (break): Tag (URGENTE), Ticker, Relógio;avozdacidade;NORMAL;0
+2026-12-15;06:13:11;Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;0
+2026-12-15;06:13:11;Murilo (127.0.0.1);Relógio;ENTROU;06:13 AM;avozdacidade;NORMAL;110
+2026-12-15;06:13:11;Murilo (127.0.0.1);perfil;TROCA;REEXIBIR (fim do break): Ticker, Relógio, Tag (URGENTE);avozdacidade;NORMAL;0
+2026-12-15;06:13:11;Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;220
+2026-12-15;06:13:14;Murilo (127.0.0.1);Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
+2026-12-15;06:13:14;Murilo (127.0.0.1);Relógio;SAIU;06:13 AM;avozdacidade;NORMAL;70
+2026-12-15;06:13:14;Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;140
+2026-12-15;06:13:14;Murilo (127.0.0.1);perfil;TROCA;OCULTAR (break): Tag (URGENTE), Ticker, Relógio;avozdacidade;NORMAL;0
+2026-12-15;06:13:18;Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;0
+2026-12-15;06:13:18;Murilo (127.0.0.1);Relógio;ENTROU;06:13 AM;avozdacidade;NORMAL;110
+2026-12-15;06:13:18;Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;220
+2026-12-15;06:13:18;Murilo (127.0.0.1);perfil;TROCA;REEXIBIR (fim do break): Ticker, Relógio, Tag (URGENTE);avozdacidade;NORMAL;0
+2026-12-15;06:13:21;Murilo (127.0.0.1);Tag (URGENTE);SAIU;URGENTE;avozdacidade;NORMAL;0
+2026-12-15;06:13:21;Murilo (127.0.0.1);Relógio;SAIU;06:13 AM;avozdacidade;NORMAL;70
+2026-12-15;06:13:21;Murilo (127.0.0.1);Ticker;SAIU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;140
+2026-12-15;06:13:21;Murilo (127.0.0.1);perfil;TROCA;OCULTAR (break): Tag (URGENTE), Ticker, Relógio;avozdacidade;NORMAL;0
+2026-12-15;06:13:23;Murilo (127.0.0.1);Ticker;ENTROU;Incêndio atinge depósito no bairro Industrial | Bombeiros pedem que moradores evitem a região;avozdacidade;NORMAL;0
+2026-12-15;06:13:23;Murilo (127.0.0.1);Relógio;ENTROU;06:13 AM;avozdacidade;NORMAL;110
+2026-12-15;06:13:23;Murilo (127.0.0.1);Tag (URGENTE);ENTROU;URGENTE;avozdacidade;NORMAL;220
+2026-12-15;06:13:23;Murilo (127.0.0.1);perfil;TROCA;REEXIBIR (fim do break): Ticker, Relógio, Tag (URGENTE);avozdacidade;NORMAL;0

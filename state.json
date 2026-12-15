@@ -1,10 +1,10 @@
 {
   "elements": {
     "tag": {
-      "visible": false,
+      "visible": true,
       "data": {
         "text": "URGENTE",
-        "variant": "",
+        "variant": "pulse",
         "effectIn": "skew",
         "effectOut": "skew",
         "effectSwap": "",
@@ -12,13 +12,13 @@
         "autoOut": 0
       },
       "until": 0,
-      "since": 0
+      "since": 1797326003657
     },
     "title": {
       "visible": false,
       "data": {
-        "text": "Trânsito",
-        "sub": "Ao vivo",
+        "text": "Cidade",
+        "sub": "",
         "variant": "",
         "effectIn": "skew",
         "effectOut": "skew",
@@ -48,7 +48,7 @@
     "headline": {
       "visible": false,
       "data": {
-        "text": "Moradores cobram semáforo no cruzamento da Rua 7 | Prefeitura promete estudo",
+        "text": "Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março",
         "mode": "auto",
         "variant": "",
         "effectIn": "diagonal",
@@ -61,12 +61,15 @@
       "since": 0
     },
     "ticker": {
-      "visible": false,
+      "visible": true,
       "data": {
-        "items": [],
+        "items": [
+          "Incêndio atinge depósito no bairro Industrial",
+          "Bombeiros pedem que moradores evitem a região"
+        ],
         "separator": "|",
-        "speed": 150,
-        "apply": "loop",
+        "speed": 170,
+        "apply": "now",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -75,10 +78,10 @@
         "autoOut": 0
       },
       "until": 0,
-      "since": 0
+      "since": 1797326003437
     },
     "clock": {
-      "visible": false,
+      "visible": true,
       "data": {
         "format": "HH:mm A",
         "timezone": "America/Sao_Paulo",
@@ -90,16 +93,16 @@
         "autoOut": 0
       },
       "until": 0,
-      "since": 0
+      "since": 1797326003547
     },
     "live": {
       "visible": false,
       "data": {
         "kind": "aovivo",
         "label": "",
-        "location": "Praça da Matriz",
-        "detail": "Repórter Ana Lima",
-        "showTime": true,
+        "location": "",
+        "detail": "",
+        "showTime": false,
         "timezone": "America/Sao_Paulo",
         "dot": true,
         "variant": "",
@@ -109,14 +112,13 @@
         "style": {},
         "autoOut": 0
       },
-      "until": 0,
-      "since": 0
+      "until": 0
     },
     "credit": {
       "visible": false,
       "data": {
         "prefix": "IMAGENS",
-        "text": "OITENTA VISAO",
+        "text": "",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -124,8 +126,7 @@
         "style": {},
         "autoOut": 0
       },
-      "until": 0,
-      "since": 0
+      "until": 0
     },
     "countdown": {
       "visible": false,
@@ -171,8 +172,8 @@
       "visible": false,
       "data": {
         "label": "URGENTE",
-        "text": "Explosão atinge fábrica na zona industrial",
-        "sub": "Bombeiros isolam a área; não há informações sobre feridos",
+        "text": "",
+        "sub": "",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -180,19 +181,14 @@
         "style": {},
         "autoOut": 0
       },
-      "until": 0,
-      "since": 0
+      "until": 0
     },
     "infobox": {
       "visible": false,
       "data": {
-        "title": "Previsão do tempo",
-        "rows": [
-          "Hoje | 33° / 21° | chuva à tarde",
-          "Amanhã | 30° / 20° | nublado",
-          "Sábado | 28° / 19° | sol"
-        ],
-        "footer": "Fonte: Inmet",
+        "title": "",
+        "rows": [],
+        "footer": "",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -200,15 +196,14 @@
         "style": {},
         "autoOut": 0
       },
-      "until": 0,
-      "since": 0
+      "until": 0
     },
     "quote": {
       "visible": false,
       "data": {
-        "text": "Vamos reabrir a avenida ainda nesta semana, assim que a perícia terminar.",
-        "author": "João Mendes",
-        "role": "Secretário de Obras",
+        "text": "",
+        "author": "",
+        "role": "",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -216,15 +211,20 @@
         "style": {},
         "autoOut": 0
       },
-      "until": 0,
-      "since": 0
+      "until": 0
     },
     "social": {
       "visible": false,
       "data": {
+        "mode": "single",
         "network": "instagram",
         "handle": "",
         "text": "",
+        "title": "",
+        "networks": [],
+        "position": "top-left",
+        "icons": "marca",
+        "interval": 4,
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -239,6 +239,7 @@
       "data": {
         "src": "",
         "duration": 1600,
+        "transition": "faixas",
         "variant": "",
         "effectIn": "",
         "effectOut": "",
@@ -262,5 +263,8 @@
   "takeover": null,
   "suspended": null,
   "fieldBlocked": false,
-  "updatedAt": 1797207948963
+  "hidden": null,
+  "notice": null,
+  "stingerPick": "",
+  "updatedAt": 1797326003439
 }

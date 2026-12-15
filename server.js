@@ -20,6 +20,7 @@ const P = require('./public/js/gc-production.js');
 
 const ROOT = __dirname;
 const AUTH = require('./auth');
+const GB = require('./guestbook');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const FILES = {
   config: path.join(ROOT, 'config.json'),
@@ -30,6 +31,8 @@ const FILES = {
 };
 const USERS_FILE = path.join(ROOT, 'users.json'); // usuários da página de campo
 const COMMERCIALS_FILE = path.join(ROOT, 'commercials.json'); // clientes e GCs dos comerciais
+const FIELD_FILE = path.join(ROOT, 'field.json');             // dados de cada usuário de campo
+let fieldDb = null;   // carregado depois de readJson (abaixo)
 const ASRUN_DIR = path.join(ROOT, 'asrun');     // relatório as-run (CSV por dia)
 const BACKUP_DIR = path.join(ROOT, 'backups');  // backups automáticos do projeto
 const NAME_ANIM_MARGIN_MS = 800;
@@ -73,6 +76,7 @@ function loadConfig() {
   return cfg;
 }
 const config = loadConfig();
+fieldDb = readJson(FIELD_FILE, {});
 
 /* ============================================================== Perfis */
 function sanitizeProfile(id, p) {
@@ -288,6 +292,9 @@ let state = {
   takeover: null,       // exibição externa ativa (VT comercial / equipe de campo)
   suspended: null,      // playout do operador guardado durante a exibição externa
   fieldBlocked: false,  // operador bloqueou disparos da equipe de campo
+  hidden: null,         // OCULTAR (break): { at, by, elements: { el: { data, remainingMs } } }
+  notice: null,         // aviso para a Produção (ex.: campo voltou com a manchete desligada)
+  stingerPick: '',      // estilo de stinger escolhido pelo operador ('' = o do perfil)
   updatedAt: Date.now(),
 };
 /** Animações fixadas pelo operador: { elemento: { effectIn, effectOut, effectSwap } } */
@@ -333,6 +340,9 @@ if (config.persistState) {
     if (saved.saved && saved.saved.commercialIdx && typeof saved.saved.commercialIdx === 'object') state.saved.commercialIdx = saved.saved.commercialIdx;
     if (saved.takeover && saved.suspended) { state.takeover = saved.takeover; state.suspended = saved.suspended; }
     state.fieldBlocked = !!saved.fieldBlocked;
+    if (saved.hidden && saved.hidden.elements) state.hidden = saved.hidden;
+    if (saved.notice && saved.notice.id) state.notice = saved.notice;
+    if (typeof saved.stingerPick === 'string' && (!saved.stingerPick || S.STINGER_STYLES.some((x) => x.id === saved.stingerPick))) state.stingerPick = saved.stingerPick;
     console.log('[state] estado anterior restaurado de state.json');
   }
 }
@@ -381,13 +391,32 @@ function profileData(p, v) {
   return out;
 }
 
+/** Logos oficiais das redes colocadas em public/img/social/ (rede → caminho). */
+let socialIcons = {}, socialIconsAt = 0;
+function getSocialIcons() {
+  if (Date.now() - socialIconsAt < 30000) return socialIcons;
+  socialIconsAt = Date.now();
+  const out = {};
+  try {
+    for (const f of fs.readdirSync(path.join(PUBLIC_DIR, 'img', 'social'))) {
+      const m = f.toLowerCase().match(/^([a-z]+)\.(svg|png|webp)$/);
+      if (m && S.SOCIAL_NETWORKS[m[1]] && (!out[m[1]] || m[2] === 'svg')) out[m[1]] = `img/social/${f}`;
+    }
+  } catch (e) { /* pasta não existe */ }
+  socialIcons = out;
+  return out;
+}
 function publicState() {
   return {
     elements: state.elements,
+    socialIcons: getSocialIcons(),
     look: effectiveLook(),
     groups: config.groups,
     takeover: takeoverInfo(),
     rotation: rotationInfo(),
+    hidden: hiddenInfo(),
+    notice: state.notice,
+    stingerPick: state.stingerPick,
     effects: state.saved.effects,
     updatedAt: state.updatedAt,
     serverTime: Date.now(),
@@ -599,6 +628,11 @@ function applyLayout(vars) {
 
 /** Executa comandos, transmite e registra. */
 function run(cmds, source) {
+  // estilo de stinger escolhido pelo operador vale para todo disparo sem estilo explícito
+  if (state.stingerPick) {
+    cmds = cmds.map((c) => (c && c.element === 'stinger' && c.action === 'in' && !(c.data && c.data.transition)
+      ? { ...c, data: { ...(c.data || {}), transition: state.stingerPick } } : c));
+  }
   const events = [];
   for (const c of cmds) events.push(...execute(c));
   let lookChanged = false;
@@ -608,6 +642,7 @@ function run(cmds, source) {
     broadcast('command', cmd);
     addLog(source, { element: cmd.element, action: cmd.action, requested: cmd.requested, delay: cmd.delay, cut: cmd.cut, text: S.summaryText(cmd.element, cmd.data) });
     if (cmd.action === 'in' || cmd.action === 'out') asRun(source, cmd.element, cmd.action, S.summaryText(cmd.element, cmd.data), cmd.delay);
+    if (cmd.element === 'name' && cmd.action === 'in' && cmd.data) { try { GB.learn(cmd.data.name, cmd.data.role, cmd.data.duration); } catch (e) { /* ok */ } }
     console.log(`[cmd] ${cmd.element.padEnd(9)} ${cmd.action.padEnd(6)}${cmd.requested !== cmd.action ? ' (' + cmd.requested + ')' : ''}${cmd.delay ? ' +' + cmd.delay + 'ms' : ''}${cmd.cut ? ' cut' : ''}`);
   }
   if (lookChanged) {
@@ -705,7 +740,7 @@ let rotation = null;
 function rotationInfo() {
   if (!rotation) return { active: false };
   return { active: true, production: rotation.production, items: rotation.ids, interval: rotation.interval, index: rotation.index,
-    current: rotation.ids[rotation.index] || null, nextAt: rotation.nextAt, startedAt: rotation.startedAt, paused: !!state.takeover, serverTime: Date.now() };
+    current: rotation.ids[rotation.index] || null, nextAt: rotation.nextAt, startedAt: rotation.startedAt, paused: !!state.takeover || !!state.hidden, serverTime: Date.now() };
 }
 function rotationStart(p, ids, interval, source) {
   ids = ids.filter((id) => p.items.some((i) => i.id === id));
@@ -720,7 +755,7 @@ function rotationStep(source) {
   const p = productions[rotation.production];
   const items = p ? rotation.ids.map((id) => p.items.find((i) => i.id === id)).filter(Boolean) : [];
   if (items.length < 2) return rotationStop('itens removidos', 'rodízio');
-  if (!state.takeover) {        // durante exibição externa o rodízio espera
+  if (!state.takeover && !state.hidden) {        // durante exibição externa ou break (OCULTAR) o rodízio espera
     rotation.index = (rotation.index + 1) % items.length;
     const item = items[rotation.index];
     try { run(P.takeCommands(item), 'rodízio'); p.lastTaken = item.id; p.updatedAt = Date.now(); saveProductions(); broadcast('production', { id: p.id, updatedAt: p.updatedAt }); }
@@ -978,8 +1013,11 @@ function takeoverEnd(reason, source, opts = {}) {
   if (t.kind === 'commercial') asRun(source, 'commercial', 'out', `${[t.client, t.note].filter(Boolean).join(' · ')} (${reason}, ${Math.round((Date.now() - t.startedAt) / 1000)} s)`, 0);
   if (snap && opts.restore !== false) {
     const wait = opts.cut ? 0 : 600;
-    // dados de todos os elementos voltam; os que estavam no ar entram de novo
-    const order = ['ticker', 'clock', 'headline', 'title', 'credit', 'live', 'countdown', 'tag', 'logo'];
+    // dados de todos os elementos voltam; os que estavam no ar entram de novo —
+    // menos o lower third depois do campo: o operador escolhe o que volta
+    const skip = new Set(takeoverSkipRestore(t.kind));
+    if (opts.headlineOff) HEADLINE_OFF.forEach((e) => skip.add(e));
+    const order = ['ticker', 'clock', 'headline', 'title', 'credit', 'live', 'countdown', 'tag', 'logo'].filter((e) => !skip.has(e));
     const restore = [];
     let i = 0;
     for (const el of S.ELEMENTS) {
@@ -996,14 +1034,89 @@ function takeoverEnd(reason, source, opts = {}) {
     // countdown: dados de runtime preservados como estavam
     executed.push(...run(restore, `${t.kind}:${source}`));
   }
+  // aviso para a Produção: o campo escolheu voltar sem a manchete
+  if (t.kind === 'field' && opts.headlineOff && opts.restore !== false) {
+    const prev = {};
+    for (const el of HEADLINE_OFF) if (snap && snap.elements[el] && snap.elements[el].visible) prev[el] = snap.elements[el].data;
+    const who = opts.who || t.client || 'Equipe de campo';
+    const ht = prev.headline ? S.summaryText('headline', prev.headline) : '';
+    state.notice = {
+      id: 'nt-' + crypto.randomBytes(4).toString('hex'), kind: 'field-headline-off', at: Date.now(), user: t.owner || '', name: who,
+      headlineOff: true, prev, prevText: ht,
+      message: `${who} finalizou o campo e pediu para voltar com a MANCHETE DESLIGADA.` + (ht ? ` A manchete que estava no ar ("${ht}") não voltou.` : '') + ' Dispare a manchete desejada.',
+    };
+    persist(); broadcast('notice', state.notice); broadcastState();
+    asRun(source, 'headline', 'out', `campo voltou com a manchete desligada (${who})`, 0);
+  }
   broadcast('takeover', takeoverInfo());
-  addLog(source, { note: `${TAKEOVER_LABEL[t.kind]} encerrado (${reason}) — playout do operador restaurado` });
+  addLog(source, { note: `${TAKEOVER_LABEL[t.kind]} encerrado (${reason}) — playout do operador restaurado${opts.headlineOff ? ' sem a manchete (pedido do campo)' : ''}` });
   return executed;
+}
+/** O que fica desligado quando o campo pede "voltar com a manchete desligada". */
+const HEADLINE_OFF = ['headline', 'title', 'name'];
+
+/* =================================================== OCULTAR (break) */
+// Tira do ar tudo o que está visível (com animação) e guarda como estava;
+// REEXIBIR devolve exatamente o mesmo conteúdo. Pensado para os intervalos.
+const BREAK_ORDER = ['logo', 'ticker', 'clock', 'headline', 'title', 'name', 'credit', 'live', 'countdown', 'tag', 'breaking', 'infobox', 'quote', 'social'];
+function hiddenInfo() {
+  const h = state.hidden;
+  return h ? { active: true, at: h.at, by: h.by || '', elements: Object.keys(h.elements), count: Object.keys(h.elements).length } : { active: false, elements: [], count: 0 };
+}
+function breakHide(source, opts = {}) {
+  const keep = new Set((Array.isArray(opts.keep) ? opts.keep : String(opts.keep || '').split(',')).map((x) => String(x).trim()).filter(Boolean));
+  const now = Date.now();
+  const vis = S.ELEMENTS.filter((el) => el !== 'stinger' && !keep.has(el) && state.elements[el].visible);
+  if (!vis.length) {
+    if (state.hidden) return { executed: [], hidden: hiddenInfo() };
+    throw new ApiError(400, 'não há nada no ar para ocultar');
+  }
+  const saved = state.hidden ? { ...state.hidden.elements } : {};
+  for (const el of vis) {
+    const st = state.elements[el];
+    saved[el] = { data: JSON.parse(JSON.stringify(st.data)), remainingMs: el === 'name' && st.until ? Math.max(0, st.until - now - NAME_ANIM_MARGIN_MS) : 0 };
+  }
+  state.hidden = { at: state.hidden ? state.hidden.at : now, by: source, elements: saved };
+  const order = BREAK_ORDER.filter((el) => vis.includes(el)).reverse().concat(vis.filter((el) => !BREAK_ORDER.includes(el)));
+  const cut = S.toBool(opts.cut || false);
+  const executed = run(order.map((el, i) => ({ element: el, action: 'out', cut, delay: cut ? 0 : i * 70 })), source);
+  addLog(source, { note: `OCULTAR: ${vis.length} elemento(s) guardados (${vis.join(', ')})` });
+  asRun(source, 'perfil', 'look', `OCULTAR (break): ${vis.map((e) => S.ELEMENT_LABELS[e] || e).join(', ')}`, 0);
+  broadcast('hidden', hiddenInfo());
+  return { executed, hidden: hiddenInfo() };
+}
+function breakShow(source, opts = {}) {
+  const h = state.hidden;
+  if (!h) throw new ApiError(400, 'não há nada oculto para reexibir');
+  const cut = S.toBool(opts.cut || false);
+  const els = Object.keys(h.elements);
+  const order = BREAK_ORDER.filter((el) => els.includes(el)).concat(els.filter((el) => !BREAK_ORDER.includes(el)));
+  const cmds = []; let i = 0; const skipped = [];
+  for (const el of order) {
+    if (state.elements[el].visible) { skipped.push(el); continue; }   // já entrou outra coisa no lugar durante o break
+    const sv = h.elements[el];
+    const data = { ...sv.data };
+    if (el === 'name' && Number(data.duration) > 0) data.duration = Math.max(3, Math.ceil((sv.remainingMs || data.duration * 1000) / 1000));
+    cmds.push({ element: el, action: 'in', data, cut, delay: cut ? 0 : (i++) * 110 });
+  }
+  state.hidden = null;
+  const executed = cmds.length ? run(cmds, source) : (persist(), broadcastState(), []);
+  addLog(source, { note: `REEXIBIR: ${cmds.length} elemento(s) de volta${skipped.length ? ' (já no ar: ' + skipped.join(', ') + ')' : ''}` });
+  asRun(source, 'perfil', 'look', `REEXIBIR (fim do break): ${cmds.map((c) => S.ELEMENT_LABELS[c.element] || c.element).join(', ')}`, 0);
+  broadcast('hidden', hiddenInfo());
+  return { executed, skipped, hidden: hiddenInfo() };
+}
+
+/** Elementos que NÃO voltam ao ar ao fim de uma exibição externa (config.takeover). */
+function takeoverSkipRestore(kind) {
+  const c = (config.takeover || {})[kind] || {};
+  if (Array.isArray(c.skipRestore)) return c.skipRestore.filter((e) => S.ELEMENTS.includes(e));
+  return [];
 }
 
 /** Rotas que ficam bloqueadas enquanto há exibição externa. */
 function isLockedRoute(p0, parts) {
-  if (S.ELEMENTS.includes(p0) && parts.length === 2) return true;
+  if (S.ELEMENTS.includes(p0) && parts.length === 2 && !(p0 === 'stinger' && parts[1] === 'select')) return true;
   if (['group', 'all', 'in', 'out', 'toggle', 'batch', 'reset'].includes(p0)) return true;
   if (p0 === 'presets' && parts[2] === 'run') return true;
   if (p0 === 'profiles' && parts[2] === 'apply') return true;
@@ -1011,6 +1124,9 @@ function isLockedRoute(p0, parts) {
   if (p0 === 'logo' && parts[1] === 'position' && parts[2] === 'restore') return true;
   if (p0 === 'project' && parts[1] === 'import') return true;
   if (p0 === 'productions' && (['next', 'clear'].includes(parts[2]) || ['take', 'out', 'toggle'].includes(parts[4]))) return true;
+  if (p0 === 'guestbook' && parts[2] === 'take') return true;
+  if (p0 === 'break') return true;
+  if (p0 === 'notice' && parts[1] === 'restore') return true;
   return false;
 }
 
@@ -1076,6 +1192,7 @@ function exportProject() {
     config: { groups: config.groups, stagger: config.stagger, defaultProfile: config.defaultProfile },
     look: state.look, saved: state.saved, elements, profiles, presets, productions,
     commercials: { clients: commercialClients() },
+    guestbook: { guests: GB.all() },
   };
 }
 
@@ -1120,6 +1237,7 @@ function importProject(pj, source) {
   }
   state.saved = { logo: pj.saved && pj.saved.logo ? logoPos(pj.saved.logo) : null, effects: sanitizeEffects(pj.saved && pj.saved.effects), commercialIdx: {} };
   if (pj.commercials && Array.isArray(pj.commercials.clients)) saveCommercials(pj.commercials.clients);
+  if (pj.guestbook && Array.isArray(pj.guestbook.guests)) GB.replaceAll(pj.guestbook.guests);
   state.takeover = null; state.suspended = null; clearTimeout(timers.takeover);
   state.elements = freshElements();
   for (const el of S.ELEMENTS) {
@@ -1377,6 +1495,18 @@ async function handleApi(req, res, url) {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="${f}"` });
     return fs.createReadStream(path.join(BACKUP_DIR, f)).pipe(res);
   }
+  // ----- Banco de GCs (leitura): ?q=texto&category=autoridades|favoritos|recentes|frequentes
+  if (p0 === 'guestbook' && req.method === 'GET') {
+    if (!parts[1]) {
+      const q = url.searchParams.get('q') || '', category = url.searchParams.get('category') || '';
+      return json(res, 200, { ok: true, categories: GB.CATEGORIES, counts: GB.counts(), guests: GB.search(q, { category, limit: url.searchParams.get('limit') }) });
+    }
+    if (parts[1] === 'categories') return json(res, 200, { ok: true, categories: GB.CATEGORIES, counts: GB.counts() });
+    if (parts[1] === 'categorize') return json(res, 200, { ok: true, category: GB.categorize(url.searchParams.get('role'), url.searchParams.get('name')) });
+    const g = GB.find(parts[1]);
+    if (!g) throw new ApiError(404, 'GC inexistente no banco');
+    return json(res, 200, { ok: true, guest: g });
+  }
   // ----- Cadastro de comerciais (leitura)
   if (p0 === 'commercials' && req.method === 'GET') {
     const list = commercialClients();
@@ -1479,6 +1609,45 @@ async function handleApi(req, res, url) {
         onAir: mine ? { headline: state.elements.headline.visible ? state.elements.headline.data.text : '', title: state.elements.title.visible ? state.elements.title.data.text : '',
           guest: nm.visible ? { name: nm.data.name, role: nm.data.role, remainingMs: nm.until ? Math.max(0, nm.until - Date.now()) : 0 } : null } : null });
     }
+    if (p0 === 'field' && op === 'suggest') {
+      // sugestões do banco de GCs para quem está no campo (só nome e função)
+      if (!sess) throw new ApiError(400, 'rota da página de campo: faça login');
+      const q = String(url.searchParams.get('q') || '').trim();
+      if (q.length < 2) return json(res, 200, { ok: true, guests: [] });
+      return json(res, 200, { ok: true, guests: GB.search(q, { limit: 5 }).map((g) => ({ name: g.name, role: g.role })) });
+    }
+    if (p0 === 'field' && op === 'data') {
+      // dados do usuário de campo (convidados e rascunho) — seguem a pessoa em qualquer aparelho
+      if (!sess) throw new ApiError(400, 'rota da página de campo: faça login');
+      const all = fieldDb;
+      const mine0 = all[sess.user] || { guests: [], draft: {} };
+      if (req.method === 'GET') return json(res, 200, { ok: true, ...mine0 });
+      const out = { guests: mine0.guests || [], draft: mine0.draft || {}, updatedAt: Date.now() };
+      if (Array.isArray(params.guests)) {
+        out.guests = params.guests.slice(0, 200).map((g) => ({
+          id: String(g.id || crypto.randomBytes(4).toString('hex')).slice(0, 24),
+          name: String(g.name || '').trim().slice(0, 120), role: String(g.role || '').trim().slice(0, 160),
+        })).filter((g) => g.name);
+      }
+      // operações pontuais (evitam que dois aparelhos do mesmo repórter apaguem o que o outro salvou)
+      const cleanG = (g) => ({ id: String(g.id || crypto.randomBytes(4).toString('hex')).slice(0, 24), name: String(g.name || '').trim().slice(0, 120), role: String(g.role || '').trim().slice(0, 160) });
+      if (params.add && typeof params.add === 'object') {
+        const g = cleanG(params.add);
+        if (g.name) {
+          const key = (x) => (x.name + '|' + x.role).toLowerCase();
+          out.guests = [g].concat(out.guests.filter((x) => key(x) !== key(g) && x.id !== g.id)).slice(0, 200);
+        }
+      }
+      if (params.remove) out.guests = out.guests.filter((x) => x.id !== String(params.remove));
+      if (params.draft && typeof params.draft === 'object') {
+        const d = params.draft;
+        out.draft = { variation: S.toVariation(d.variation) || 'normal', title: String(d.title || '').slice(0, 120), headline: String(d.headline || '').slice(0, 300),
+          tag: !!d.tag, keepTicker: d.keepTicker !== false, clock: d.clock !== false, headlineOff: !!d.headlineOff, dur: d.dur === undefined ? 8 : Math.max(0, Math.min(120, Number(d.dur) || 0)) };
+      }
+      all[sess.user] = out;
+      writeJson(FIELD_FILE, all);
+      return json(res, 200, { ok: true, ...out });
+    }
     if (p0 === 'field' && op === 'logout') {
       if (sess) { AUTH.logout(req); addLog(clientIp(req), { note: `${sess.name} saiu` }); }
       return json(res, 200, { ok: true }, { 'Set-Cookie': AUTH.clearCookie() });
@@ -1504,7 +1673,8 @@ async function handleApi(req, res, url) {
     if (op === 'end') {
       if (!state.takeover || state.takeover.kind !== p0) throw new ApiError(400, 'não há exibição externa deste tipo ativa');
       if (foreign) throw new ApiError(409, 'a exibição de campo no ar é de outro usuário');
-      const executed = takeoverEnd(p0 === 'commercial' ? 'fim do VT' : 'fim pela equipe de campo', src, { cut: S.toBool(params.cut || false) });
+      const headlineOff = p0 === 'field' && S.toBool(params.headlineOff || false);
+      const executed = takeoverEnd(p0 === 'commercial' ? 'fim do VT' : 'fim pela equipe de campo', src, { cut: S.toBool(params.cut || false), headlineOff, who: sess ? sess.name : '' });
       return json(res, 200, { ok: true, takeover: takeoverInfo(), executed });
     }
     throw new ApiError(404, p0 === 'field' ? 'use /api/field/login, /me, /start, /update, /guest, /guest-out, /end ou /logout' : 'use /api/commercial/auto, /start, /update ou /end');
@@ -1515,6 +1685,37 @@ async function handleApi(req, res, url) {
     if (!allowed(who, p0 === 'commercials' ? 'commercials' : 'command')) return json(res, 403, { ok: false, error: 'seu usuário não tem acesso a esta função' });
   } else if (!(who && who.kind === 'session') && !authorized(req, url, params)) return json(res, 401, { ok: false, error: 'token inválido ou ausente' });
   const source = whoLabel(who, req);
+
+  // ----- Banco de GCs (gravação)
+  //   POST /api/guestbook                 novo (ou atualiza o mesmo nome+função)
+  //   POST /api/guestbook/import          {"text":"Nome — Função\n..."}
+  //   POST /api/guestbook/{id}            atualiza · /{id}/delete · /{id}/favorite
+  //   POST /api/guestbook/{id}/take       GC no ar ({"duration":8})
+  //   POST /api/guestbook/{id}/to-production {"production":"id"}
+  if (p0 === 'guestbook') {
+    if (!parts[1]) { const g = GB.upsert(params); return json(res, 200, { ok: true, guest: g }); }
+    if (parts[1] === 'import') { const n = GB.importLines(params.text || ''); return json(res, 200, { ok: true, imported: n, counts: GB.counts() }); }
+    const g = GB.find(parts[1]);
+    if (!g) throw new ApiError(404, 'GC inexistente no banco');
+    const op = parts[2] || (req.method === 'DELETE' ? 'delete' : 'save');
+    if (op === 'delete') { GB.remove(g.id); return json(res, 200, { ok: true, deleted: g.id }); }
+    if (op === 'favorite') { const x = GB.upsert({ id: g.id, favorite: params.favorite !== undefined ? S.toBool(params.favorite) : !g.favorite }); return json(res, 200, { ok: true, guest: x }); }
+    if (op === 'save') { const x = GB.upsert({ ...params, id: g.id }); return json(res, 200, { ok: true, guest: x }); }
+    if (op === 'take') {
+      const duration = params.duration !== undefined && params.duration !== '' ? Number(params.duration) : g.duration;
+      const executed = run(withStinger([{ element: 'name', action: 'in', data: { name: g.name, role: g.role, duration } }], params.stinger), source);
+      return json(res, 200, { ok: true, guest: GB.find(g.id), executed });
+    }
+    if (op === 'to-production') {
+      const p = findProduction(params.production);
+      const exists = p.guests.find((x) => x.name.toLowerCase() === g.name.toLowerCase() && String(x.role || '').toLowerCase() === g.role.toLowerCase());
+      if (exists) return json(res, 200, { ok: true, item: exists, existed: true });
+      const item = P.normalizeGuest({ name: g.name, role: g.role, duration: g.duration });
+      p.guests.push(item); productionChanged(p);
+      return json(res, 200, { ok: true, item });
+    }
+    throw new ApiError(404, 'operação do banco de GCs inválida (delete, favorite, take, to-production)');
+  }
 
   // ----- Cadastro de comerciais (gravação)
   //   POST /api/commercials/{id}          cria/atualiza o cliente (com os GCs)
@@ -1571,6 +1772,48 @@ async function handleApi(req, res, url) {
   if (state.takeover && isLockedRoute(p0, parts)) {
     const t = state.takeover;
     return json(res, 423, { ok: false, locked: true, takeover: takeoverInfo(), error: `Playout suspenso: ${TAKEOVER_LABEL[t.kind]}${t.client ? ' (' + t.client + ')' : ''} está no ar. Encerre a exibição externa para retomar.` });
+  }
+  // ----- OCULTAR / REEXIBIR (break)
+  if (p0 === 'break') {
+    if (req.method === 'GET' && !parts[1]) return json(res, 200, { ok: true, hidden: hiddenInfo() });
+    const op = parts[1] || 'toggle';
+    if (op === 'hide') return json(res, 200, { ok: true, ...breakHide(source, params) });
+    if (op === 'show') return json(res, 200, { ok: true, ...breakShow(source, params) });
+    if (op === 'toggle') return json(res, 200, { ok: true, ...(state.hidden ? breakShow(source, params) : breakHide(source, params)) });
+    if (op === 'discard') {
+      state.hidden = null; persist(); broadcast('hidden', hiddenInfo()); broadcastState();
+      addLog(source, { note: 'OCULTAR: conteúdo guardado descartado' });
+      return json(res, 200, { ok: true, hidden: hiddenInfo() });
+    }
+    throw new ApiError(404, 'use /api/break/hide, /show, /toggle ou /discard');
+  }
+  // ----- Aviso para a Produção
+  if (p0 === 'notice') {
+    if (req.method === 'GET' && !parts[1]) return json(res, 200, { ok: true, notice: state.notice });
+    const n = state.notice;
+    if (parts[1] === 'dismiss') {
+      state.notice = null; persist(); broadcast('notice', null); broadcastState();
+      return json(res, 200, { ok: true });
+    }
+    if (parts[1] === 'restore') {
+      // dispara de novo a manchete que estava no ar antes do campo
+      if (!n || !n.prev || !Object.keys(n.prev).length) throw new ApiError(400, 'não há manchete anterior para disparar');
+      const cmds = ['headline', 'title', 'name'].filter((el) => n.prev[el]).map((el, i) => ({ element: el, action: 'in', data: n.prev[el], delay: i * 140 }));
+      state.notice = null;
+      const executed = run(cmds, source);
+      broadcast('notice', null);
+      return json(res, 200, { ok: true, executed });
+    }
+    throw new ApiError(404, 'use /api/notice/dismiss ou /api/notice/restore');
+  }
+  // ----- Estilo de stinger escolhido (sem tocar)
+  if (p0 === 'stinger' && parts[1] === 'select') {
+    const t = String(params.transition === undefined ? params.style || '' : params.transition);
+    if (t && !S.STINGER_STYLES.some((x) => x.id === t)) throw new ApiError(400, `estilo de stinger inválido: "${t}" (${S.STINGER_STYLES.map((x) => x.id).join(', ')})`);
+    state.stingerPick = t;
+    persist(); broadcastState();
+    addLog(source, { note: t ? `stinger: estilo "${t}" selecionado` : 'stinger: volta ao estilo do perfil' });
+    return json(res, 200, { ok: true, stingerPick: t });
   }
   // ----- Animações fixadas pelo operador
   if (p0 === 'effects') {
@@ -1783,7 +2026,8 @@ async function handleApi(req, res, url) {
       if (!p.items.length) throw new ApiError(400, 'o espelho está vazio');
       const idx = p.items.findIndex((i) => i.id === p.lastTaken);
       const item = p.items[(idx + 1) % p.items.length];
-      const executed = run(withStinger(withProfile(P.takeCommands(item), params.profile, params.variation), params.stinger), source);
+      const sting = params.stinger !== undefined ? params.stinger : item.data && item.data.stinger;
+      const executed = run(withStinger(withProfile(P.takeCommands(item), params.profile, params.variation), sting), source);
       p.lastTaken = item.id; productionChanged(p);
       return json(res, 200, { ok: true, taken: item.id, executed });
     }
@@ -1821,6 +2065,20 @@ async function handleApi(req, res, url) {
       return json(res, 200, { ok: true, item: list[idx] });
     }
     if (c === 'delete') { list.splice(idx, 1); productionChanged(p); return json(res, 200, { ok: true, deleted: b }); }
+    if (c === 'duplicate') {
+      const copy = wrapErr(() => norm({ ...JSON.parse(JSON.stringify(item)), id: undefined, label: item.label ? item.label + ' (cópia)' : item.label, name: isGroup ? item.name + ' (cópia)' : item.name }));
+      list.splice(idx + 1, 0, copy);
+      productionChanged(p);
+      return json(res, 200, { ok: true, item: copy });
+    }
+    if (c === 'cue') {
+      // marca como PRÓXIMO: o "último disparado" passa a ser o anterior
+      if (a !== 'items') throw new ApiError(400, 'só itens do espelho podem ser marcados como próximo');
+      p.lastTaken = list[(idx - 1 + list.length) % list.length].id;
+      if (list.length === 1) p.lastTaken = '';
+      productionChanged(p);
+      return json(res, 200, { ok: true, next: item.id });
+    }
     if (c === 'move') {
       const to = Math.max(0, Math.min(list.length - 1, Number(params.to)));
       if (!Number.isFinite(to)) throw new ApiError(400, 'informe "to" (posição)');
@@ -1831,12 +2089,14 @@ async function handleApi(req, res, url) {
     if (c === 'take' || c === 'out' || c === 'toggle') {
       let op = c;
       if (op === 'toggle') op = (isGroup ? P.groupState(item, state.elements) !== 'off' : P.isOnAir(item, state.elements)) ? 'out' : 'take';
-      const executed = run(op === 'take' ? withStinger(withProfile(P.takeCommands(item), params.profile, params.variation), params.stinger) : withStinger(P.outCommands(item), params.stinger), source);
+      // manchete marcada "sempre com stinger" (o pedido pode desligar: stinger=false)
+      const sting = params.stinger !== undefined ? params.stinger : op === 'take' && item.data && item.data.stinger;
+      const executed = run(op === 'take' ? withStinger(withProfile(P.takeCommands(item), params.profile, params.variation), sting) : withStinger(P.outCommands(item), params.stinger), source);
       if (op === 'take' && !isGuest && !isGroup) { p.lastTaken = item.id; productionChanged(p); }
       else broadcast('production', { id: p.id, updatedAt: p.updatedAt });
       return json(res, 200, { ok: true, action: op, executed });
     }
-    throw new ApiError(404, `operação inválida: "${c}" (use take, out, toggle, move, delete)`);
+    throw new ApiError(404, `operação inválida: "${c}" (use take, out, toggle, move, duplicate, cue, delete)`);
   }
 
   // ----- Presets
@@ -1874,6 +2134,7 @@ async function handleApi(req, res, url) {
     rotationStop('reset', source);
     run([{ group: 'all', action: 'out', cut: true }], source);
     state.elements = freshElements();
+    state.hidden = null; state.notice = null;
     state.look = { profile: profiles[config.defaultProfile] ? config.defaultProfile : 'normal', variation: 'normal', overrides: {} };
     if (state.saved.logo) state.elements.logo.data = S.mergeData(state.elements.logo.data, state.saved.logo);
     for (const [el, fx] of Object.entries(state.saved.effects)) state.elements[el].data = S.mergeData(state.elements[el].data, fx);
@@ -1942,6 +2203,7 @@ function serveStatic(req, res, url) {
 }
 
 AUTH.init({ root: ROOT, config, addLog, ApiError });
+GB.init({ root: ROOT, config, ApiError, changed: () => { broadcast('guestbook', { updatedAt: Date.now() }); scheduleBackup(); } });
 if (AUTH.cfg().enabled && !config.token) {
   // automação e RC Controle precisam de um token quando o login está ligado
   config.token = crypto.randomBytes(18).toString('base64url');

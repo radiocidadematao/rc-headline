@@ -1,0 +1,16 @@
+Logos oficiais das redes sociais (opcional)
+===========================================
+
+O quadro de redes sociais usa ícones genéricos desenhados para o sistema.
+Para exibir as logos oficiais, coloque aqui os arquivos com estes nomes:
+
+  whatsapp.svg   (ou whatsapp.png)
+  youtube.svg    (ou youtube.png)
+  instagram.svg  (ou instagram.png)
+  facebook.svg   (ou facebook.png)
+  (opcionais: x, tiktok, site, email, telefone)
+
+Baixe nas páginas oficiais de marca de cada empresa e siga as regras de uso
+delas. Use a versão do ícone em branco ou colorida em fundo transparente,
+quadrada. O playout passa a usá-las sozinho em até 30 segundos (não precisa
+reiniciar). Para voltar aos ícones genéricos, apague o arquivo.

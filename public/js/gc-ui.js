@@ -85,6 +85,9 @@
           inp = el('select');
           f.options.forEach((o) => { const op = el('option', '', o.label); op.value = o.value; inp.append(op); });
           inp.value = f.value || '';
+        } else if (f.type === 'textarea') {
+          inp = el('textarea'); inp.rows = f.rows || 6; inp.value = f.value || ''; if (f.placeholder) inp.placeholder = f.placeholder;
+          inp.style.cssText = 'width:100%;resize:vertical;font:inherit;padding:8px 10px;border-radius:6px;background:var(--input,#0c0e12);color:var(--fg,#e8eaee);border:1px solid var(--line2,#343a46)';
         } else {
           inp = el('input'); if (f.type) inp.type = f.type; inp.value = f.value || ''; if (f.placeholder) inp.placeholder = f.placeholder; if (f.autocomplete) inp.autocomplete = f.autocomplete;
         }

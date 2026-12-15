@@ -18,6 +18,9 @@
       },
       "logo": {
         "src": ""
+      },
+      "stinger": {
+        "transition": "faixas"
       }
     },
     "variations": {
@@ -67,6 +70,9 @@
           "breaking": {
             "effectIn": "stretch",
             "effectOut": "wipe"
+          },
+          "stinger": {
+            "transition": "diagonal"
           }
         }
       },
@@ -131,6 +137,9 @@
           "breaking": {
             "effectIn": "fade",
             "effectOut": "fade"
+          },
+          "stinger": {
+            "transition": "cortina"
           }
         }
       }
@@ -229,6 +238,9 @@
       "ticker": {
         "effectIn": "",
         "effectOut": ""
+      },
+      "stinger": {
+        "transition": "faixas"
       }
     },
     "variations": {
@@ -327,6 +339,9 @@
           "breaking": {
             "effectIn": "stretch",
             "effectOut": "wipe"
+          },
+          "stinger": {
+            "transition": "barras"
           }
         }
       },
@@ -429,6 +444,9 @@
           "breaking": {
             "effectIn": "fade",
             "effectOut": "fade"
+          },
+          "stinger": {
+            "transition": "cortina"
           }
         }
       }
@@ -469,7 +487,8 @@
         "--mark-color": "#CC0000"
       },
       "social": {
-        "--icon-bg": "#CC0000"
+        "--icon-bg": "#CC0000",
+        "--title-bg": "#CC0000"
       },
       "countdown": {
         "--label-bg": "#CC0000"
@@ -503,6 +522,9 @@
       "breaking": {
         "effectIn": "stretch",
         "effectOut": "wipe"
+      },
+      "stinger": {
+        "transition": "barras"
       }
     },
     "variations": {
@@ -542,6 +564,9 @@
           "breaking": {
             "effectIn": "stretch",
             "effectOut": "wipe"
+          },
+          "stinger": {
+            "transition": "diagonal"
           }
         }
       },
@@ -606,6 +631,9 @@
           "ticker": {
             "effectIn": "fade",
             "effectOut": "fade"
+          },
+          "stinger": {
+            "transition": "cortina"
           }
         }
       }
@@ -670,6 +698,9 @@
       "breaking": {
         "effectIn": "push",
         "effectOut": "push"
+      },
+      "stinger": {
+        "transition": "diagonal"
       }
     },
     "variations": {
@@ -706,6 +737,9 @@
           "breaking": {
             "effectIn": "stretch",
             "effectOut": "wipe"
+          },
+          "stinger": {
+            "transition": "barras"
           }
         }
       },
@@ -779,6 +813,9 @@
           "ticker": {
             "effectIn": "fade",
             "effectOut": "fade"
+          },
+          "stinger": {
+            "transition": "cortina"
           }
         }
       }
@@ -863,6 +900,9 @@
       "breaking": {
         "effectIn": "wipe-up",
         "effectOut": "fade"
+      },
+      "stinger": {
+        "transition": "persiana"
       }
     },
     "variations": {
@@ -910,6 +950,9 @@
           "breaking": {
             "effectIn": "stretch",
             "effectOut": "wipe"
+          },
+          "stinger": {
+            "transition": "diagonal"
           }
         }
       },
@@ -983,6 +1026,9 @@
           "ticker": {
             "effectIn": "fade",
             "effectOut": "fade"
+          },
+          "stinger": {
+            "transition": "cortina"
           }
         }
       }
@@ -1028,7 +1074,8 @@
       },
       "social": {
         "--fg": "#1A1A1A",
-        "--icon-bg": "#1A1A1A"
+        "--icon-bg": "#1A1A1A",
+        "--title-bg": "#E30613"
       },
       "credit": {
         "--fg": "#1A1A1A"
@@ -1061,6 +1108,9 @@
       "name": {
         "effectIn": "fade",
         "effectOut": "fade"
+      },
+      "stinger": {
+        "transition": "cortina"
       }
     },
     "variations": {
@@ -1090,6 +1140,9 @@
           "breaking": {
             "effectIn": "stretch",
             "effectOut": "wipe"
+          },
+          "stinger": {
+            "transition": "diagonal"
           }
         }
       },
@@ -1148,6 +1201,9 @@
           "ticker": {
             "effectIn": "fade",
             "effectOut": "fade"
+          },
+          "stinger": {
+            "transition": "persiana"
           }
         }
       }
@@ -1233,6 +1289,9 @@
       "breaking": {
         "effectIn": "center",
         "effectOut": "center"
+      },
+      "stinger": {
+        "transition": "circulo"
       }
     },
     "variations": {
@@ -1269,6 +1328,9 @@
           "breaking": {
             "effectIn": "stretch",
             "effectOut": "wipe"
+          },
+          "stinger": {
+            "transition": "barras"
           }
         }
       },
@@ -1340,6 +1402,9 @@
           "ticker": {
             "effectIn": "fade",
             "effectOut": "fade"
+          },
+          "stinger": {
+            "transition": "cortina"
           }
         }
       }
@@ -1387,6 +1452,9 @@
       },
       "logo": {
         "src": ""
+      },
+      "stinger": {
+        "transition": "diagonal"
       }
     },
     "variations": {
@@ -1420,6 +1488,9 @@
           "breaking": {
             "effectIn": "stretch",
             "effectOut": "wipe"
+          },
+          "stinger": {
+            "transition": "barras"
           }
         }
       },
@@ -1488,6 +1559,9 @@
           "ticker": {
             "effectIn": "fade",
             "effectOut": "fade"
+          },
+          "stinger": {
+            "transition": "cortina"
           }
         }
       }
@@ -1539,6 +1613,9 @@
       },
       "logo": {
         "src": ""
+      },
+      "stinger": {
+        "transition": "circulo"
       }
     },
     "variations": {
@@ -1575,6 +1652,9 @@
           "breaking": {
             "effectIn": "stretch",
             "effectOut": "wipe"
+          },
+          "stinger": {
+            "transition": "faixas"
           }
         }
       },
@@ -1646,6 +1726,9 @@
           "ticker": {
             "effectIn": "fade",
             "effectOut": "fade"
+          },
+          "stinger": {
+            "transition": "cortina"
           }
         }
       }

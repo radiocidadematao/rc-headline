@@ -8,6 +8,8 @@
      html[data-ui="noite"]     Preto profundo e brilho baixo (switcher escuro)
      html[data-ui="claro"]     Claro, alto contraste
      html[data-ui="cinza"]     Cinza claro de software utilitário
+     html[data-ui="apple"]     Apple claro (macOS / iOS)
+     html[data-ui="apple-escuro"] Apple escuro (macOS Dark Mode)
 
    Destaque (seleção, botões ativos): html[data-accent="ambar|laranja|
    azul|ciano|verde|magenta"]. Tally fixo: verde = preview, vermelho = no ar.
@@ -126,6 +128,96 @@ html[data-ui="cinza"] {
 }
 html[data-ui="cinza"] button { box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
 
+/* Apple — inspirado no macOS / iOS: fonte do sistema (SF), cantos arredondados,
+   cinzas suaves, separadores finos, menus em vidro fosco e azul do sistema.
+   "apple" = claro (macOS Aqua) · "apple-escuro" = escuro (macOS Dark Mode) */
+html[data-ui="apple"] {
+  color-scheme: light;
+  --bg:#e8e8ed; --p1:#f5f5f7; --p2:#efeff2; --p3:#ffffff; --hov:#e9e9ee;
+  --line:#d2d2d7; --line2:#c7c7cc; --sep:#e5e5ea;
+  --fg:#1d1d1f; --mut:#6e6e73; --dim:#8e8e93; --strong:#000000;
+  --input:#ffffff; --row2:#fafafc; --rowh:#f0f0f5; --rowsel:#dceaff; --rowair:#ffe5e3; --rowairsel:#ffd6d2;
+  --air:#ff3b30; --air2:#ff453a; --ok:#34c759; --cue:#007aff; --pv:#28a745; --pv-lbl:#1f8f3a; --pgm-lbl:#e5342a; --part:#ff9500;
+  --take:#007aff; --take-l:#0a6ee0; --take-h:#1a86ff;
+  --out:#8e8e93; --out-l:#7c7c82; --out-h:#9a9aa0;
+  --danger:#ff3b30; --danger-l:#e5342a; --warn:#ff9500; --warn-l:#e08600;
+  --chip-air:#ffe5e3; --lt-off:#c7c7cc; --fixo:#e5e5ea; --fixo-fg:#3a3a3c;
+  --kbd:#ffffff; --kbd-l:#d2d2d7; --kbd-fg:#3a3a3c;
+  --filter:#f2f2f7; --fk:#ffffff; --fk-on:#dceaff; --fk-on-fg:#0058c4; --over:#c35a00;
+  --menu:rgba(246,246,248,.86); --menu-l:rgba(0,0,0,.12); --menu-h:rgba(0,122,255,.12);
+  --toast:rgba(250,250,252,.92); --toast-l:rgba(0,0,0,.1); --shadow:rgba(0,0,0,.16); --stage:#dcdce1; --backdrop:rgba(0,0,0,.28);
+  --code:#3a3a3c; --card1:#ffffff; --card2:#f7f7f9; --card-l:#d8d8dd; --card-foot:rgba(0,0,0,.025);
+}
+html[data-ui="apple-escuro"] {
+  color-scheme: dark;
+  --bg:#161618; --p1:#1e1e20; --p2:#232325; --p3:#3a3a3c; --hov:#444446;
+  --line:#0d0d0e; --line2:#48484a; --sep:#2c2c2e;
+  --fg:#f5f5f7; --mut:#98989d; --dim:#636366; --strong:#ffffff;
+  --input:#1c1c1e; --row2:#202022; --rowh:#2a2a2d; --rowsel:#163a6b; --rowair:#3a1614; --rowairsel:#4a1b18;
+  --air:#ff453a; --air2:#ff6961; --ok:#30d158; --cue:#0a84ff; --pv:#30d158; --pv-lbl:#30d158; --pgm-lbl:#ff6961; --part:#ff9f0a;
+  --take:#0a84ff; --take-l:#409cff; --take-h:#2a93ff;
+  --out:#636366; --out-l:#7c7c80; --out-h:#6f6f73;
+  --danger:#ff453a; --danger-l:#ff6961; --warn:#ff9f0a; --warn-l:#ffb340;
+  --chip-air:#3a1614; --lt-off:#48484a; --fixo:#2c2c2e; --fixo-fg:#c7c7cc;
+  --kbd:#2c2c2e; --kbd-l:#48484a; --kbd-fg:#e5e5ea;
+  --filter:#1c1c1e; --fk:#2c2c2e; --fk-on:#163a6b; --fk-on-fg:#8ec5ff; --over:#ffb340;
+  --menu:rgba(40,40,43,.82); --menu-l:rgba(255,255,255,.12); --menu-h:rgba(10,132,255,.3);
+  --toast:rgba(44,44,46,.9); --toast-l:rgba(255,255,255,.12); --shadow:rgba(0,0,0,.55); --stage:#0c0c0d; --backdrop:rgba(0,0,0,.5);
+  --code:#d1d1d6; --card1:#2c2c2e; --card2:#242426; --card-l:#3a3a3c; --card-foot:rgba(0,0,0,.15);
+}
+html[data-ui^="apple"] {
+  --radius:7px; --btn-pad:5px 11px;
+  --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Inter, "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+}
+html[data-ui^="apple"][data-accent="azul"] { --sel:#007aff; --on-sel:#ffffff; }
+html[data-ui="apple-escuro"][data-accent="azul"] { --sel:#0a84ff; }
+html[data-ui^="apple"][data-buttons="azul"] { --take:#007aff; --out:#8e8e93; --danger:#ff3b30; }
+html[data-ui="apple-escuro"][data-buttons="azul"] { --take:#0a84ff; --out:#636366; --danger:#ff453a; }
+html[data-ui^="apple"] body, html[data-ui^="apple"] button, html[data-ui^="apple"] input,
+html[data-ui^="apple"] select, html[data-ui^="apple"] textarea, html[data-ui^="apple"] .gcui-card { font-family:var(--font) !important; }
+/* controles: cantos de 7 px, sombra de 0,5 px, como os botões do macOS */
+html[data-ui^="apple"] button { border-radius:var(--radius); transition:background-color .12s, box-shadow .12s, transform .06s; }
+html[data-ui="apple"] button { border-color:rgba(0,0,0,.1); box-shadow:0 .5px 1.5px rgba(0,0,0,.14), inset 0 .5px 0 rgba(255,255,255,.6); }
+html[data-ui="apple-escuro"] button { border-color:rgba(255,255,255,.06); box-shadow:0 .5px 1px rgba(0,0,0,.5), inset 0 .5px 0 rgba(255,255,255,.12); }
+html[data-ui^="apple"] button:active:not(:disabled) { transform:scale(.97); }
+html[data-ui^="apple"] button.ghost { box-shadow:none; border-color:transparent; background:transparent; }
+html[data-ui^="apple"] button.ghost:hover { background:color-mix(in srgb, var(--fg) 8%, transparent); }
+html[data-ui^="apple"] button.take, html[data-ui^="apple"] button.out, html[data-ui^="apple"] button.danger { border-color:transparent; font-weight:600; }
+html[data-ui^="apple"] input, html[data-ui^="apple"] select, html[data-ui^="apple"] textarea { border-radius:6px; }
+html[data-ui="apple"] input, html[data-ui="apple"] select, html[data-ui="apple"] textarea { border-color:#d2d2d7; box-shadow:inset 0 .5px 1px rgba(0,0,0,.06); }
+html[data-ui^="apple"] input:focus, html[data-ui^="apple"] select:focus, html[data-ui^="apple"] textarea:focus {
+  outline:none; border-color:var(--sel); box-shadow:0 0 0 3.5px color-mix(in srgb, var(--sel) 35%, transparent); }
+/* barra superior como a toolbar do macOS */
+html[data-ui="apple"] header { background:linear-gradient(#f9f9fb, #f1f1f4) !important; border-bottom:.5px solid #c9c9ce !important; }
+html[data-ui="apple-escuro"] header { background:linear-gradient(#2a2a2c, #232325) !important; border-bottom:.5px solid #000 !important; }
+/* menus e janelas em vidro fosco */
+html[data-ui^="apple"] .menu { border-radius:10px !important; padding:5px !important; border:.5px solid var(--menu-l) !important;
+  -webkit-backdrop-filter:blur(30px) saturate(180%); backdrop-filter:blur(30px) saturate(180%);
+  box-shadow:0 12px 36px var(--shadow), 0 0 0 .5px rgba(0,0,0,.08) !important; }
+html[data-ui^="apple"] .menu button { border-radius:5px !important; box-shadow:none !important; border-color:transparent !important; background:transparent; }
+html[data-ui^="apple"] .menu button:hover:not(:disabled), html[data-ui^="apple"] .menu button:focus { background:var(--sel) !important; color:var(--on-sel) !important; outline:none; }
+html[data-ui^="apple"] .menu button.danger { color:var(--air) !important; }
+html[data-ui^="apple"] .menu button.danger:hover, html[data-ui^="apple"] .menu button.danger:focus { background:var(--air) !important; color:#fff !important; }
+html[data-ui^="apple"] .kind { background:color-mix(in srgb, var(--fg) 14%, var(--p3)) !important; color:var(--fg) !important; }
+html[data-ui^="apple"] .menu button:hover small, html[data-ui^="apple"] .menu button:focus small { color:inherit !important; opacity:.8; }
+html[data-ui^="apple"] .gcui-card, html[data-ui^="apple"] #edWin, html[data-ui^="apple"] .qs .box { border-radius:13px !important;
+  box-shadow:0 22px 70px var(--shadow), 0 0 0 .5px rgba(0,0,0,.12) !important; }
+html[data-ui^="apple"] .gcui-back, html[data-ui^="apple"] .qs, html[data-ui^="apple"] #edBack { -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+html[data-ui^="apple"] .toast, html[data-ui^="apple"] #toast { border-radius:12px !important; -webkit-backdrop-filter:blur(24px) saturate(180%); backdrop-filter:blur(24px) saturate(180%); }
+/* chips e selos em formato de pílula */
+html[data-ui^="apple"] .chip { border-radius:999px !important; }
+html[data-ui^="apple"] .pill, html[data-ui^="apple"] .cat, html[data-ui^="apple"] .kind { border-radius:5px !important; }
+html[data-ui^="apple"] .mon, html[data-ui^="apple"] .mon .screen { border-radius:9px; }
+html[data-ui^="apple"] .mon .screen { overflow:hidden; }
+html[data-ui^="apple"] .notice, html[data-ui^="apple"] .takeover { -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); }
+/* barras de rolagem finas e arredondadas (estilo overlay) */
+html[data-ui^="apple"] ::-webkit-scrollbar { width:11px; height:11px; }
+html[data-ui^="apple"] ::-webkit-scrollbar-track { background:transparent; }
+html[data-ui^="apple"] ::-webkit-scrollbar-thumb { background:color-mix(in srgb, var(--fg) 28%, transparent); border-radius:10px; border:3px solid transparent; background-clip:content-box; }
+html[data-ui^="apple"] ::-webkit-scrollbar-thumb:hover { background-color:color-mix(in srgb, var(--fg) 45%, transparent); }
+html[data-ui^="apple"] * { scrollbar-color:color-mix(in srgb, var(--fg) 30%, transparent) transparent; }
+
 /* --------------------------------------------------------------- Destaque */
 :root, html[data-accent="ambar"] { --sel:#f2a900; --on-sel:#111111; }
 html[data-accent="laranja"] { --sel:#f0782a; --on-sel:#111111; }
@@ -135,6 +227,21 @@ html[data-accent="verde"]   { --sel:#5cc96b; --on-sel:#0b160d; }
 html[data-accent="magenta"] { --sel:#e040c8; --on-sel:#ffffff; }
 html[data-ui="claro"][data-accent="ambar"], html[data-ui="claro"]:not([data-accent]),
 html[data-ui="cinza"][data-accent="ambar"], html[data-ui="cinza"]:not([data-accent]) { --sel:#d48f00; --on-sel:#111111; }
+
+/* --------------------------------------------- Cores dos botões de ação
+   html[data-buttons="azul|vermelho|ambar|grafite|roxo|verde|custom"]
+   (☰ → Aparência). --take = colocar no ar · --out = tirar · --danger = limpar */
+html[data-buttons] { --take-l: color-mix(in srgb, var(--take) 72%, #ffffff); --take-h: color-mix(in srgb, var(--take) 86%, #ffffff);
+  --out-l: color-mix(in srgb, var(--out) 72%, #ffffff); --out-h: color-mix(in srgb, var(--out) 86%, #ffffff);
+  --danger-l: color-mix(in srgb, var(--danger) 72%, #ffffff); }
+html[data-buttons="azul"]     { --take:#1f6fd1; --out:#4a525e; --danger:#b3121f; }
+html[data-buttons="vermelho"] { --take:#c8102e; --out:#4a525e; --danger:#7a0d18; }
+html[data-buttons="ambar"]    { --take:#c27c00; --out:#4a525e; --danger:#b3121f; }
+html[data-buttons="grafite"]  { --take:#3d434d; --out:#2c3037; --danger:#a8101d; }
+html[data-buttons="grafite"] button.take { box-shadow: inset 0 -2px 0 var(--sel); }
+html[data-buttons="roxo"]     { --take:#6a3fd2; --out:#4a525e; --danger:#b3121f; }
+html[data-buttons="verde"]    { --take:#0f5132; --out:#5a1219; --danger:#7a0d18; }
+html[data-ui="claro"][data-buttons="grafite"], html[data-ui="cinza"][data-buttons="grafite"] { --take:#5a6270; --out:#7b8290; }
 
 /* Botões de ação têm texto branco em qualquer tema */
 button.take, button.out, button.danger, .acts .tmenu { color:#ffffff !important; }

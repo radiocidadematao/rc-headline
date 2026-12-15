@@ -1,13 +1,24 @@
 {
   "port": 8088,
   "host": "0.0.0.0",
-  "token": "ZMXKJAnuy2LrxmXKWWgGr0KV",
+  "token": "P88aNn8zmz9nPjWA0KbkWKA_",
   "commercialToken": "",
   "fieldToken": "",
   "auth": {
     "enabled": true,
     "sessionHours": 12,
     "captcha": true
+  },
+  "takeover": {
+    "field": {
+      "skipRestore": []
+    },
+    "commercial": {
+      "skipRestore": []
+    }
+  },
+  "guestbook": {
+    "autoLearn": true
   },
   "persistState": true,
   "stagger": 150,

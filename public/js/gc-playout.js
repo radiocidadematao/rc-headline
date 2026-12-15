@@ -533,15 +533,77 @@
   }
 
   /* ========================================================= REDES SOCIAIS */
+  // Ícones genéricos desenhados aqui (não são as logos das marcas). Para usar
+  // as logos oficiais, coloque public/img/social/<rede>.svg (ou .png).
+  const SOC_SVG = {
+    whatsapp: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.6 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8.5" cy="9.5" r="1.3" fill="currentColor"/><circle cx="12" cy="9.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="9.5" r="1.3" fill="currentColor"/>',
+    youtube: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.2v7.6l6-3.8z" fill="currentColor"/>',
+    instagram: '<path d="M3.5 8.5A1.5 1.5 0 0 1 5 7h2.6l1.5-2.2h5.8L16.4 7H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12.8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/>',
+    facebook: '<circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    x: '<path d="M5 5h3.5L19 19h-3.5z" fill="currentColor"/><path d="M5 19l6-6.5M13 11l6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    tiktok: '<path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M14 4c.6 2.6 2.4 4 5 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    site: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.6 5.6 3.6 9s-1.1 6.4-3.6 9c-2.5-2.6-3.6-5.6-3.6-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+    email: '<rect x="3" y="5.5" width="18" height="13" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.8 6.5l8.2 6.2 8.2-6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+    telefone: '<path d="M6.6 3.5l2.6 4-1.7 2.1a12 12 0 0 0 6.9 6.9l2.1-1.7 4 2.6-1.3 3.1c-.4.9-1.3 1.4-2.3 1.2C10 20.4 3.6 14 2.3 7.1c-.2-1 .3-1.9 1.2-2.3z" fill="currentColor"/>',
+  };
   class Social extends GCElement {
-    constructor() { super('social'); this.cur = this.el.querySelector('.gc-swap__cur'); }
-    render() {
-      const q = (x) => this.cur.querySelector(x);
-      const net = S.SOCIAL_NETWORKS[this.data.network] || { icon: '@' };
-      q('.gc-social__icon').textContent = net.icon;
-      q('.gc-social__handle').textContent = clean(this.data.handle);
-      q('.gc-social__text').textContent = clean(this.data.text);
+    constructor() { super('social'); this.cur = this.el.querySelector('.gc-swap__cur'); this.timer = null; this.idx = 0; }
+    entries() {
+      const d = this.data;
+      if (!d.mode || d.mode === 'single') return d.handle ? [{ network: d.network || 'site', handle: d.handle }] : [];
+      return S.parseNetworks(d.networks);
     }
+    icon(net) {
+      const box = document.createElement('span');
+      box.className = 'gc-soc__icon';
+      const info = S.SOCIAL_NETWORKS[net] || S.SOCIAL_NETWORKS.site;
+      box.style.setProperty('--net', info.color);
+      const official = (GC.socialIcons || {})[net];
+      if (official) { const img = document.createElement('img'); img.src = official; img.alt = ''; box.classList.add('is-official'); box.append(img); }
+      else box.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SOC_SVG[net] || SOC_SVG.site}</svg>`;
+      return box;
+    }
+    render() {
+      const d = this.data, mode = d.mode || 'single';
+      this.el.dataset.mode = mode;
+      this.el.dataset.pos = d.position || 'top-left';
+      this.el.dataset.icons = d.icons || 'marca';
+      const c = this.cur; c.innerHTML = '';
+      const mk = (cls, text) => { const e = document.createElement('div'); e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+      if (mode !== 'single' && clean(d.title)) c.append(mk('gc-soc__title', clean(d.title)));
+      const list = mk('gc-soc__list');
+      this.entries().forEach((n, i) => {
+        const item = mk('gc-soc');
+        item.style.setProperty('--i', i);
+        item.dataset.net = n.network;
+        const body = mk('gc-soc__body');
+        body.append(mk('gc-soc__net', (S.SOCIAL_NETWORKS[n.network] || {}).label || ''), mk('gc-soc__handle', clean(n.handle)));
+        item.append(this.icon(n.network), body);
+        list.append(item);
+      });
+      c.append(list);
+      if (clean(d.text)) c.append(mk('gc-social__text', clean(d.text)));
+      this.cycle();
+    }
+    /** Rodízio: uma rede de cada vez. */
+    cycle() {
+      clearInterval(this.timer); this.timer = null;
+      const items = Array.from(this.cur.querySelectorAll('.gc-soc'));
+      if (this.data.mode !== 'cycle' || items.length < 2) { items.forEach((x) => x.classList.add('on')); return; }
+      this.idx = Math.min(this.idx, items.length - 1);
+      items.forEach((x, i) => { x.classList.toggle('on', i === this.idx); x.classList.remove('was'); });
+      this.timer = setInterval(() => {
+        if (!this.visible) return;
+        const all = Array.from(this.cur.querySelectorAll('.gc-soc'));
+        if (all.length < 2) return;
+        const prev = all[this.idx % all.length];
+        this.idx = (this.idx + 1) % all.length;
+        all.forEach((x) => x.classList.remove('was'));
+        prev.classList.remove('on'); prev.classList.add('was');
+        all[this.idx].classList.add('on');
+      }, Math.max(2, Number(this.data.interval) || 4) * 1000);
+    }
+    afterOut() { super.afterOut && super.afterOut(); }
   }
 
   /* ================================================================ STINGER */
@@ -558,6 +620,8 @@
       if (src) { if (this.img.getAttribute('src') !== src) this.img.setAttribute('src', src); this.logoBox.hidden = false; this.el.style.setProperty('--st-mask', `url("${new URL(src, document.baseURI).href}")`); }
       else { this.logoBox.hidden = true; }
       this.el.style.setProperty('--st-dur', (Number(this.data.duration) || 1600) + 'ms');
+      const STYLES = ['faixas', 'cortina', 'barras', 'persiana', 'diagonal', 'circulo'];
+      this.el.dataset.style = STYLES.includes(this.data.transition) ? this.data.transition : 'faixas';
     }
     async show(patch) {
       if (patch) this.setData(patch);
@@ -627,9 +691,12 @@
     _execElement(cmd) {
       const el = this.elements[cmd.element];
       if (!el) { console.warn('[GC] elemento inexistente', cmd.element); return; }
-      (pendingTimers[cmd.element] || []).forEach(clearTimeout);
-      pendingTimers[cmd.element] = [];
       let action = String(cmd.action || '').toLowerCase();
+      // um novo in/out/toggle cancela o que estava agendado para o elemento;
+      // um "update" (só dados) não cancela uma entrada/saída já agendada
+      // (ex.: fim do campo: "sai" com atraso + "atualiza dados" logo depois)
+      if (action !== 'update') { (pendingTimers[cmd.element] || []).forEach(clearTimeout); pendingTimers[cmd.element] = []; }
+      else if (!pendingTimers[cmd.element]) pendingTimers[cmd.element] = [];
       let data;
       if (cmd.serverTime) {
         // vindo do servidor: já resolvido, com os dados completos
@@ -695,6 +762,7 @@
       if (!snapshot || !snapshot.elements) return;
       if (snapshot.serverTime) this.clockOffset = snapshot.serverTime - Date.now();
       if (snapshot.groups) this.groups = snapshot.groups;
+      if (snapshot.socialIcons) { const changed = JSON.stringify(snapshot.socialIcons) !== JSON.stringify(this.socialIcons || {}); this.socialIcons = snapshot.socialIcons; if (changed && this.elements.social) this.elements.social.render(); }
       if (snapshot.look) await this.applyLook(snapshot.look);
       for (const id of S.ELEMENTS) {
         const s = snapshot.elements[id];

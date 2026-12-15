@@ -1,4 +1,4 @@
-# RC Headline — Playout de GC para vMix (v2.8)
+# RC Headline — Playout de GC para vMix (v2.10)
 
 Playout em HTML5 (fundo transparente, 1920×1080) com API de controle própria,
 pensada para ser usada por um controlador externo (ex.: programa Windows em
@@ -21,7 +21,7 @@ animadas, e podem ser disparados individualmente, em grupo ou por presets.
 | `breaking`  | Plantão em destaque: faixa grande no meio da tela (selo, texto, linha de apoio) |  |
 | `infobox`   | Quadro de dados: tempo, cotações, placar (linhas `Rótulo \| Valor \| Variação`) |  |
 | `quote`     | Citação em destaque (texto, autor, cargo) |  |
-| `social`    | Redes sociais / contato da redação (rede, perfil, chamada) |  |
+| `social`    | Redes sociais: uma rede ou várias (`networks`, linhas `rede \| perfil`), formatos barra/lista/rodízio, 5 posições |  |
 | `stinger`   | Transição de tela cheia (toca e sai sozinho); usa cores e logo do perfil |  |
 | `logo`      | Logo do programa: `src` (`img/arquivo.png` ou URL), `anchor` (posição), `x`/`y` (deslocamento em px), `scale` |  |
 
@@ -234,7 +234,7 @@ Interface compacta para operar o programa ao vivo. Tudo fica salvo no servidor
   destrutivas o foco começa em "Cancelar").
 - **Produções**: um espelho por programa/dia. Crie, renomeie, defina o perfil
   padrão, duplique e exclua.
-- **Espelho**: manchetes (título + manchete, com opção de tag URGENTE), ao vivo,
+- **Espelho**: manchetes (título + manchete, com selo URGENTE/EXCLUSIVO/AO VIVO/PLANTÃO), ao vivo,
   crédito, título, tag, ticker, relógio, logo e contagem. Rótulo interno e notas.
   Arraste para reordenar; o próximo fica marcado **PRÓXIMO** (`Espaço`).
 - **Grupos**: conjuntos de itens disparados (▶) e desligados (■) juntos, na
@@ -266,6 +266,171 @@ Interface compacta para operar o programa ao vivo. Tudo fica salvo no servidor
 - Teclado: `↑↓` seleciona, `←→` troca entre espelho, grupos e convidados,
   `Enter` no ar, `Esc` tira, `E` edita, `Del` exclui, `N` novo convidado,
   `Ctrl+S` salva, `Alt+1/2/3` variação, `L` trava, `R` rodízio, `?` atalhos.
+
+## 6.0f Novidades da v2.10
+
+### Campo: "Voltar com a manchete desligada"
+Na página de campo há a opção **Voltar com a manchete desligada** (fica salva
+na conta do repórter). Com ela marcada, ao **FINALIZAR**: a manchete do campo
+sai do ar e a manchete (título e GC) que estava no ar antes do campo **não
+volta** — o resto (ticker, relógio, logo…) volta normalmente. Desmarcada, tudo
+volta como estava. O botão passa a dizer "volta sem a manchete" e a
+confirmação explica o que vai acontecer.
+
+A **Produção é avisada** na hora: faixa laranja no topo ("Ana Lima voltou com
+a MANCHETE DESLIGADA", com a manchete que não voltou), um toque sonoro curto e
+um aviso. Botões: **▶ Disparar a manchete anterior** (põe de volta exatamente a
+que estava) ou **OK, entendi**. O aviso fica até alguém fechar, em todas as
+telas da Produção.
+
+Correção importante: no fim de qualquer exibição externa (campo ou VT) o
+playout podia deixar no ar elementos que o servidor já tinha tirado (ex.: a
+manchete do campo e o relógio continuavam na tela). Causa: uma atualização de
+dados cancelava a saída agendada do elemento. Corrigido no motor do playout
+(`gc-playout.js`) — agora a tela sempre confere com o estado do servidor.
+
+### OCULTAR / REEXIBIR (break)
+Botão **OCULTAR** no topo da Produção (e no Painel), tecla **B**: tira do ar
+**tudo** que está visível, com animação de saída, e guarda exatamente como
+estava. O botão vira **REEXIBIR · N** (âmbar, pulsando) e o monitor PROGRAMA
+mostra "BREAK". REEXIBIR devolve tudo do mesmo jeito: mesmos textos, mesmo
+ticker, mesma logo; o GC de convidado volta com o tempo que faltava.
+- Botão direito: ocultar tudo menos a logo, menos logo e relógio, sem
+  animação; reexibir sem animação; descartar o que está guardado.
+- O que entrar no ar durante o break não é atropelado: na volta, só entra o
+  que não estiver no ar. "Ocultar também o que entrou depois" junta ao guardado.
+- O rodízio automático espera durante o break. Fica salvo no servidor
+  (sobrevive a recarregar a página ou reiniciar).
+
+### Barra FIXOS: adicionar
+Botão **＋ FIXO** na barra: *Novo fixo* (ticker + relógio, ticker, relógio,
+logo, tag, título, crédito, ao vivo, contagem, redes, dados ou vazio) — cria o
+grupo fixo e abre o editor para preencher; *Fixar o item selecionado do
+espelho*; *Tornar fixo um grupo existente*. No espelho, botão direito →
+**📌 Fixar na barra FIXOS**. Botão direito num fixo: ligar/desligar, editar,
+deixar de ser fixo, ocultar da barra.
+
+### Stinger: escolher sem tocar
+O **▾** ao lado de ◆ Stinger (ou botão direito nele) agora **só seleciona** o
+estilo — nada vai ao ar. O estilo escolhido aparece no botão (ex.: CORTINA) e
+vale para todos os próximos stingers: botão ◆, item "no ar com stinger",
+troca de variação com stinger, API. *Automático* volta ao estilo do
+perfil/variação. *◆ Tocar agora* continua no mesmo menu.
+
+### Tema Apple
+☰ → Aparência: **Apple** (claro, macOS/iOS) e **Apple escuro** (macOS Dark
+Mode) — fonte do sistema (SF), cantos arredondados, botões com sombra fina,
+menus e janelas em vidro fosco com destaque azul do sistema, barras de
+rolagem finas, chips em pílula. Vale para todas as páginas (Produção,
+painel, comerciais, campo, usuários, login). O ◐ alterna entre os dois.
+A barra do topo da Produção agora se compacta sozinha em telas de 1280 a
+1720 px, sem esconder botões.
+
+## 6.0e Novidades da v2.9
+
+### Barra FIXOS / NO AR
+- Sem barra de rolagem: role com a **roda do mouse** sobre a barra ou pelas
+  setas **‹ ›** que aparecem nas pontas quando há mais botões do que cabem
+  (as pontas ganham um esmaecido indicando que há mais).
+- Passe o mouse num botão e clique no **×** para **ocultá-lo da barra**. O
+  botão **⋯** no fim da barra lista todos (marque/desmarque), tem a opção
+  *"Esconder os que não têm o que reexibir"* e *"Mostrar todos"*. A escolha
+  fica salva neste computador. Botão direito num botão também abre essas opções.
+
+### Onde o editor aparece
+☰ → **Aparência** → *Onde o editor aparece*, ou os botões no topo do próprio editor:
+- **Painel** — como antes, abaixo do PROGRAMA.
+- **Janela** — janela solta, arrastável pela barra de título e redimensionável
+  pelo canto; posição e tamanho ficam salvos. Os monitores ganham a coluna inteira.
+- **Modal** — centralizado, por cima de tudo, com o fundo escurecido.
+
+Na Janela e no Modal, um clique só mostra o item no PREVIEW; para editar use
+✎, a tecla **E** ou o botão direito → *Editar*. **Esc** fecha.
+
+### Menu de contexto (botão direito)
+Em todos os itens do **ESPELHO**, **GRUPOS**, **CONVIDADOS** e do **Banco de GCs**:
+- Espelho: colocar no ar / tirar · no ar com stinger · no ar em NORMAL,
+  URGENTE ou CRÍTICO (passar o mouse mostra a variação no PREVIEW) · marcar
+  como PRÓXIMO · ver no Preview · editar · duplicar · mover para o topo/fim ·
+  copiar texto · **cor do rótulo** · excluir.
+- Grupos: ligar todos · desligar todos · tornar fixo (vai para a barra do topo).
+- Convidados: GC no ar · no ar por 5 s, 15 s ou fixo · guardar no banco.
+- O botão **◆ Stinger** com o botão direito escolhe o estilo da transição.
+
+**Cores de rótulo**: vermelho, laranja, amarelo, verde, ciano, azul, roxo e
+rosa — pintam o número do item, para separar blocos do espelho de relance.
+
+### Selos (TAG) — 12 estilos
+`variant` do elemento `tag`: `""` (do perfil), `urgente` (brilho pulsante),
+`exclusivo` (preto e amarelo com barra lateral e ◆), `aovivo` (ponto piscando),
+`plantao` (degradê vermelho com reflexo), `alerta` (zebrado animado),
+`dourado` (metálico com reflexo), `invertido`, `escuro`, `contorno`, `pulse`,
+`piscante`. Funcionam em todos os perfis (as cores do perfil são respeitadas,
+o estilo muda por cima). Na manchete da Produção, o campo **Selo junto**
+escolhe URGENTE, EXCLUSIVO, AO VIVO ou PLANTÃO — cada um entra com o seu estilo.
+
+### Stinger — 6 estilos e fim sem travada
+`faixas`, `cortina`, `barras`, `diagonal`, `circulo`, `persiana`. A animação
+foi refeita: a saída é contínua até o último quadro (antes havia um trecho
+lento e parado no fim). Cada perfil tem um estilo padrão e um por variação
+(ex.: A Voz da Cidade — faixas no NORMAL, barras no URGENTE, cortina no
+CRÍTICO). Na manchete, **Entrar sempre com stinger** faz o item entrar sempre
+pela transição. Os vídeos para o vMix (3 versões d'A Voz da Cidade, ProRes
+4444 + WebM com alfa) estão em `stinger/` — leia `stinger/LEIA-ME.txt`.
+
+### Redes sociais
+Item **＋ Redes** no espelho, botão **⚙** ao lado de REDES na barra do topo
+ou ☰ → *Redes sociais*. WhatsApp, YouTube, Instagram e Facebook (e, opcionais,
+X, TikTok, site, e-mail, telefone):
+- **Formato**: *Barra* (todas lado a lado), *Lista* (uma embaixo da outra),
+  *Rodízio* (uma de cada vez, troca a cada N s) ou *Uma rede*.
+- **Posição**: topo esquerda/direita, acima do lower third esquerda/direita, centro.
+- **Ícones**: cores das redes, cor do perfil ou fundo branco. Título do quadro,
+  chamada no fim e saída automática.
+- **Logos oficiais**: os ícones que vêm no sistema são desenhos genéricos.
+  Para usar as logos oficiais, coloque os arquivos em `public/img/social/`
+  com o nome da rede: `whatsapp.svg`, `youtube.svg`, `instagram.svg`,
+  `facebook.svg` (ou `.png`). O playout passa a usá-las sozinho (em até 30 s).
+
+### Banco de GCs (convidados organizados)
+Aba **★ Banco** na coluna de GCs da Produção. Todo GC que vai ao ar entra no
+banco sozinho (desligue com `"guestbook": {"autoLearn": false}`), e a
+**categoria é decidida pela função**: Autoridades (prefeito, vereador,
+secretário…), Segurança (PM, delegado, bombeiro, sargento…), Justiça, Saúde,
+Educação, Especialistas, Economia, Esporte, Cultura, Religião, Comunidade
+(morador, comerciante…), Equipe da emissora e Outros. Dá para escolher a
+categoria à mão, marcar ★ favoritos e pôr palavras-chave.
+- Busca instantânea por nome, função, categoria ou palavra-chave; filtros
+  Favoritos, Recentes e Mais usados. **Enter** põe o primeiro resultado no ar,
+  **Shift+Enter** adiciona aos convidados da produção.
+- **Busca rápida**: **Ctrl+K** ou **G** em qualquer lugar da Produção (ou 🔍).
+- Ao digitar o nome de um convidado novo, o banco sugere nome e função.
+- **⇪ Importar**: cole uma lista, uma pessoa por linha (`Nome — Função`).
+- Arquivo: `guestbook.json` (entra no backup e no exportar/importar projeto).
+
+### Página de campo
+- **Convidados e rascunho ficam na conta do repórter** (servidor,
+  `field.json`): aparecem em qualquer celular em que ele entrar e só saem
+  quando ele mesmo apagar. O que estava salvo só no aparelho é levado para o
+  servidor no primeiro acesso.
+- Ao digitar o nome, sugere pessoas do Banco de GCs.
+- **Ao finalizar**: com "Voltar com a manchete desligada" (v2.10), a
+  manchete anterior não volta e a Produção é avisada; sem a opção, tudo volta
+  como estava. Para forçar sempre, para todos: `config.json` →
+  `"takeover": {"field": {"skipRestore": ["headline","title","name"]}}`
+  (o mesmo vale para `"commercial"`). Padrão: `[]`.
+
+### Cores dos botões
+☰ → **Aparência** → *Cores dos botões*: Azul (padrão), Vermelho no ar,
+Âmbar, Grafite, Roxo, Verde (o antigo) ou **Personalizado** (escolha a cor de
+"no ar", "tirar" e "limpar/excluir"). Vale para todas as páginas deste
+computador (Produção, painel, comerciais, campo, usuários). Verde e vermelho
+dos monitores PREVIEW/PROGRAMA continuam fixos, por convenção.
+
+### Outros
+- A aba do navegador mostra **● NO AR** quando há GC no ar (útil com a
+  Produção em segundo plano).
+- Itens do espelho: *Duplicar* e *Marcar como próximo* também pela API (7.4b).
 
 ## 6.0d Comerciais — cadastro e disparo automático (comerciais.html)
 
@@ -338,7 +503,7 @@ rotas `/api/field` (seção 7.4e): ao disparar, assume o playout como
 - **Manchete**: NORMAL / URGENTE / CRÍTICO (variações do perfil que está no
   ar), título e manchete (`|` força a 2ª linha). Opções: selo (URGENTE,
   PLANTÃO, ATENÇÃO… conforme o perfil), manter o ticker da redação, relógio.
-- **Convidados**: nome e função ficam salvos no aparelho; "NO AR" mostra o GC
+- **Convidados**: nome e função ficam salvos na conta do repórter (v2.9); "NO AR" mostra o GC
   sobre o título pelo tempo escolhido (5, 8, 12, 20 s ou fixo); "TIRAR" tira.
 - **DISPARAR** (com confirmação): coloca no ar; com a manchete já no ar e o
   texto alterado, vira **ATUALIZAR** (laranja). **FINALIZAR** devolve o playout
@@ -352,7 +517,7 @@ rotas `/api/field` (seção 7.4e): ao disparar, assume o playout como
 - Um repórter não altera nem finaliza a exibição de outro; o operador da
   Produção pode encerrar qualquer uma ou bloquear o campo (interruptor
   **Campo**). A tela não apaga enquanto a manchete estiver no ar.
-- Rascunho salvo no aparelho, tema claro/escuro (◐) e atalho na tela inicial
+- Rascunho salvo na conta (vale em qualquer aparelho), tema claro/escuro (◐) e atalho na tela inicial
   (Compartilhar → Adicionar à Tela de Início).
 
 **Rede e segurança**: o celular precisa alcançar o servidor (mesma rede, VPN
@@ -364,7 +529,8 @@ arquivo de projeto.
 
 - **Aparência da interface** (☰ → Aparência, ou ◐ no topo para alternar
   claro/escuro): temas **Estúdio** (padrão), **Grafite**, **Console**, **Noite**
-  (brilho mínimo para sala escura), **Claro** e **Cinza**, e seis cores de
+  (brilho mínimo para sala escura), **Claro**, **Cinza**, **Apple** e
+  **Apple escuro** (v2.10), e seis cores de
   destaque. Vale para a Produção e o Painel, fica salvo no navegador e não
   muda nada no ar. Verde e vermelho seguem reservados para PREVIEW e NO AR.
 - **🔒 Travar operação** (`L`): bloqueia disparos por clique, duplo clique e
@@ -401,7 +567,7 @@ arquivo de projeto.
   "◆ No ar com stinger" no menu ▾ de um item — o item (e a troca de tema)
   entra no ponto de corte, escondido pela transição. A versão em vídeo para a
   transição Stinger do vMix está na pasta `stinger/` (ProRes 4444 com alfa,
-  ponto de corte em 800 ms).
+  ponto de corte em 850 ms; 3 estilos).
 - O menu **☰** do topo reúne nova/duplicar/renomear/excluir produção e
   salvar/abrir projeto.
 
@@ -514,8 +680,8 @@ Campos por elemento (tipos completos em `/api/schema`):
 | `breaking` | `label`, `text`, `sub` |
 | `infobox` | `title`, `rows` (array ou uma por linha: `Rótulo \| Valor \| Variação`; `+`/`▲` verde, `-`/`▼` vermelho), `footer` |
 | `quote` | `text`, `author`, `role` |
-| `social` | `network` (`instagram`, `whatsapp`, `x`, `youtube`, `facebook`, `tiktok`, `site`, `email`, `telefone`), `handle`, `text` |
-| `stinger` | `src` (logo central; vazio = logo do programa), `duration` (ms) |
+| `social` | `mode` (`single`, `bar`, `stack`, `cycle`), `title`, `networks` (array ou uma por linha: `rede \| perfil`), `network` + `handle` (modo `single`), `text` (chamada), `position` (`top-left`, `top-right`, `bottom-left`, `bottom-right`, `center`), `icons` (`marca`, `tema`, `branco`), `interval` (s, rodízio). Redes: `whatsapp`, `youtube`, `instagram`, `facebook`, `x`, `tiktok`, `site`, `email`, `telefone` |
+| `stinger` | `src` (logo central; vazio = logo do programa), `duration` (ms), `transition` (`faixas`, `cortina`, `barras`, `diagonal`, `circulo`, `persiana`; vazio = do perfil) |
 | todos | `autoOut` — sai sozinho após N segundos (0 = não) |
 | `logo` | `src`, `alt`, `anchor` (`lowerthird`, `top-left`, `top-center`, `top-right`, `middle-left`, `middle-right`, `bottom-left`, `bottom-center`, `bottom-right`), `x`, `y` (px), `scale` |
 
@@ -566,10 +732,12 @@ Em `/api/batch` e presets: `{"profile":"global","variation":"critico"}` ou só
 | `/api/productions/{id}/duplicate` | `{"newId":"...","name":"..."}` |
 | `/api/productions/{id}/delete` | Exclui a produção |
 | `/api/productions/{id}/next` | Coloca no ar o item seguinte ao último disparado |
-| `POST /api/productions/{id}/items` | Adiciona: `{"kind":"manchete","label":"VT 1","data":{"title":"...","headline":"...","urgent":false},"position":3}` |
+| `POST /api/productions/{id}/items` | Adiciona: `{"kind":"manchete","label":"VT 1","data":{"title":"...","headline":"...","flag":"exclusivo","stinger":false},"position":3}` — `flag`: `""`, `urgente`, `exclusivo`, `aovivo`, `plantao` (o antigo `urgent:true` vira `flag:"urgente"`); `stinger:true` entra sempre pela transição |
 | `POST /api/productions/{id}/items/{itemId}` | Atualiza (campos parciais; `data` é mesclado) |
 | `/api/productions/{id}/items/{itemId}/take` · `out` · `toggle` | Dispara / tira / alterna |
 | `/api/productions/{id}/items/{itemId}/move` | `{"to":0}` |
+| `/api/productions/{id}/items/{itemId}/duplicate` | Copia o item logo abaixo dele (também para `guests` e `groups`) |
+| `/api/productions/{id}/items/{itemId}/cue` | Marca o item como PRÓXIMO (o `next` passa a disparar ele) |
 | `/api/productions/{id}/items/{itemId}/delete` | Exclui |
 | `POST /api/productions/{id}/items/order` | `{"order":["it-...","it-..."]}` |
 | `/api/productions/{id}/guests...` | Mesmas rotas para convidados: `{"name","role","duration"}` |
@@ -581,7 +749,25 @@ Tipos de item (`kind`): `manchete`, `live`, `credit`, `title`, `tag`, `ticker`,
 Manchetes e plantões aceitam `data.variation` (`normal`, `urgente`, `critico`)
 e manchetes também `data.profile`. Grupos trazem `state` (`on`/`partial`/`off`) e a
 produção traz `structuralElements` — campos completos em `GET /api/schema` → `production.kinds`.
-O SSE envia o evento `production` (`{"id"}`) a cada mudança.
+O SSE envia o evento `production` (`{"id"}`) a cada mudança. Itens,
+convidados e grupos aceitam `color` (`vermelho`, `laranja`, `amarelo`,
+`verde`, `ciano`, `azul`, `roxo`, `rosa` ou `""`) — a cor do rótulo.
+
+### 7.4b2 Banco de GCs
+
+| Rota | Descrição |
+|------|-----------|
+| `GET /api/guestbook?q=&category=&limit=` | Busca. `category`: id da categoria, `favoritos`, `recentes` ou `frequentes`. Devolve `categories`, `counts` e `guests` |
+| `GET /api/guestbook/categories` | Categorias e contagem |
+| `GET /api/guestbook/categorize?role=Delegado&name=` | Qual categoria o sistema daria |
+| `GET /api/guestbook/{id}` | Um registro |
+| `POST /api/guestbook` | Cria ou atualiza pelo nome+função: `{"name","role","category":"auto","tags":"a, b","duration":8,"favorite":false,"notes":""}` |
+| `POST /api/guestbook/import` | `{"text":"Nome — Função\n..."}` (também `\|`, `;` ou tabulação) |
+| `POST /api/guestbook/{id}` · `/delete` · `/favorite` | Edita · exclui · alterna favorito |
+| `POST /api/guestbook/{id}/take` | GC no ar (`{"duration":15}` opcional) |
+| `POST /api/guestbook/{id}/to-production` | `{"production":"id"}` adiciona aos convidados (não duplica: devolve `existed`) |
+
+O SSE envia o evento `guestbook` a cada mudança.
 
 ### 7.4c Logo e projeto
 
@@ -622,7 +808,10 @@ o que estava no ar e perfil). Só uma exibição externa por vez (HTTP 409).
 | `POST /api/field/start` · `update` · `end` | equipe de campo | Mesmo mecanismo, para disparos remotos extraordinários |
 | `POST /api/field/login` | clientes de API | Igual a `/api/auth/login` (com captcha), devolvendo também `session` para o cabeçalho `X-Session` |
 | `GET /api/field/me` | página de campo | Usuário, situação (`mine`, `busy`, `fieldBlocked`), perfil/variação e o que está no ar |
+| `POST /api/field/end` | equipe de campo | `{"headlineOff":true}` volta sem a manchete anterior e avisa a Produção (evento `notice`) |
 | `POST /api/field/guest` · `guest-out` | página de campo | `{"name","role","duration"}` mostra / tira o GC do convidado (só com a exibição de campo no ar) |
+| `GET /api/field/data` · `POST` | página de campo | Convidados e rascunho do usuário logado. POST: `{"add":{"name","role"}}`, `{"remove":"id"}`, `{"draft":{...}}` ou `{"guests":[...]}` (lista completa) |
+| `GET /api/field/suggest?q=` | página de campo | Até 5 sugestões do Banco de GCs (só nome e função) |
 | `POST /api/field/logout` | página de campo | Encerra a sessão |
 
 A página de campo usa o login comum (`/login`) e o cookie de sessão.
@@ -670,6 +859,14 @@ recebe um token que só dispara gráficos de campo.
 
 ### 7.4f Tema e stinger no disparo
 
+`POST /api/stinger/select` `{"transition":"cortina"}` só escolhe o estilo (não
+toca); vale para todos os próximos stingers sem estilo explícito. `""` volta
+ao do perfil. O estado traz `stingerPick`.
+
+`POST /api/stinger/in` aceita `{"transition":"barras","duration":1600}` —
+estilos: `faixas`, `cortina`, `barras`, `diagonal`, `circulo`, `persiana`
+(vazio = o do perfil/variação ativos).
+
 `.../take` e `.../next` aceitam `{"stinger":true}`: o stinger toca e o item
 entra no ponto de corte (metade da duração), com corte seco por baixo da
 transição. Pode ser combinado com `profile`.
@@ -679,6 +876,20 @@ aceitam `{"variation":"urgente"}` e/ou `{"profile":"global"}`: o tema muda
 antes de o item entrar. `"profile":""` dispara sem trocar, mesmo que o item
 tenha tema próprio. `/api/commercial/start` e `/api/field/start` também aceitam
 `variation`.
+
+### 7.4f2 Break e avisos
+
+| Rota | Descrição |
+|------|-----------|
+| `POST /api/break/hide` | OCULTAR: tira do ar tudo o que está visível e guarda. `{"keep":["logo","clock"]}` mantém esses; `{"cut":true}` sem animação |
+| `POST /api/break/show` | REEXIBIR: devolve o que foi guardado, como estava (`cut` opcional). Devolve `skipped` = o que já estava no ar |
+| `POST /api/break/toggle` | Um ou outro |
+| `POST /api/break/discard` | Esquece o que foi guardado (nada sai do ar) |
+| `GET /api/break` | `{"hidden":{"active","count","elements","at"}}` (também em `state.hidden`) |
+| `GET /api/notice` | Aviso atual para a Produção (ex.: campo voltou sem manchete) |
+| `POST /api/notice/dismiss` · `/restore` | Fecha o aviso · dispara de novo a manchete anterior |
+
+Bloqueadas (423) durante exibição externa. Eventos SSE: `hidden`, `notice`.
 
 ### 7.4g Rodízio, as-run e backups
 
@@ -725,7 +936,11 @@ Erros: 401 `{"login":true}` (sem sessão), 403 (perfil sem permissão), 429
 - `command` — cada comando executado;
 - `look` — layout/perfil/variação alterado (`profile`, `variation`);
 - `rotation` — rodízio iniciado, avançou ou parou;
-- `commercials` — cadastro de comerciais alterado.
+- `commercials` — cadastro de comerciais alterado;
+- `production` — produção alterada (`{"id"}`);
+- `guestbook` — Banco de GCs alterado;
+- `hidden` — OCULTAR/REEXIBIR (break);
+- `notice` — aviso para a Produção (`null` quando fechado).
 
 O playout também reporta o estado real a cada mudança e a cada 5 s; um playout
 some de `/api/status` → `playouts` após 15 s sem sinal (input fechado ou travado).
@@ -780,12 +995,15 @@ profiles.json      perfis de exibição (com as variações URGENTE / CRÍTICO)
 productions.json   produções (espelhos e convidados)
 presets.json       presets (sequências de comandos)
 users.json         usuários (nome, usuário, perfil, hash da senha)
+guestbook.json     banco de GCs de convidados (criado sozinho)
+field.json         convidados e rascunho de cada repórter de campo (criado sozinho)
 commercials.json   clientes e GCs para o disparo automático de VTs
 sessions.json      sessões de login ativas (criado sozinho; não copie entre máquinas)
+guestbook.js       banco de GCs: categorias automáticas, busca, importação
 auth.js            login, captcha, senhas (scrypt), sessões e perfis de acesso
 asrun/             relatório as-run, um CSV por dia (criado ao usar)
 backups/           backups automáticos do projeto (criado ao usar)
-stinger/           stinger d'A Voz da Cidade em vídeo para o vMix
+stinger/           stingers d'A Voz da Cidade em vídeo para o vMix (3 estilos)
 public/
   playout.html     página do Browser Input
   control.html     painel de controle e editor de layout
@@ -796,6 +1014,7 @@ public/
   usuarios.html    usuários, senhas e sessões
   js/gc-auth.js    sessão nas páginas (menu 👤, volta ao login quando expira)
   img/             logos (a-voz-da-cidade.png)
+  img/social/      (opcional) logos oficiais das redes: whatsapp, youtube, instagram, facebook (.svg/.png)
   css/             theme · effects · animations · profiles · fonts · playout
                    ui-themes (temas da interface: Produção e painel)
   js/gc-schema.js  esquema compartilhado (servidor, playout, painel, /api/schema)

@@ -108,6 +108,7 @@
   <label class="chk"><input type="checkbox" id="cut"> Corte seco</label>
   <button class="in" data-run='{"group":"all","action":"in"}'>TUDO IN</button>
   <button class="out" data-run='{"group":"all","action":"out"}'>TUDO OUT</button>
+  <button id="brk" title="OCULTAR: tira tudo do ar e guarda · REEXIBIR devolve como estava">OCULTAR</button>
   <button class="out" id="clear">LIMPAR</button>
 </header>
 <nav>
@@ -660,6 +661,9 @@
     api('POST', `/api/group/${c.group}/${c.action}`, cmd({}));
   }));
   $('#clear').addEventListener('click', () => api('POST', '/api/clear', {}));
+  let brkOn = false;
+  const renderBrk = (hd) => { brkOn = !!(hd && hd.active); const b = $('#brk'); b.textContent = brkOn ? `REEXIBIR · ${hd.count}` : 'OCULTAR'; b.style.background = brkOn ? '#d97706' : ''; b.style.color = brkOn ? '#111' : ''; };
+  $('#brk').addEventListener('click', () => api('POST', brkOn ? '/api/break/show' : '/api/break/hide', {}));
   $('#projSave').addEventListener('click', () => { location.href = '/api/project/export'; });
   $('#projLoad').addEventListener('click', () => $('#projFile').click());
   $('#projFile').addEventListener('change', async (e) => {
@@ -705,7 +709,7 @@
       b.textContent = `EXTERNO · ${t.label}${t.client ? ' — ' + t.client : ''} (comandos bloqueados)`;
     };
     es.addEventListener('takeover', (e) => showTo(JSON.parse(e.data)));
-    es.addEventListener('state', (e) => showTo(JSON.parse(e.data).takeover));
+    es.addEventListener('state', (e) => { const st = JSON.parse(e.data); showTo(st.takeover); renderBrk(st.hidden); });
     es.addEventListener('look', (e) => {
       look = Object.assign({}, look, JSON.parse(e.data));
       if ($('#tab-layout').classList.contains('on')) renderScopes();

@@ -99,7 +99,7 @@
   .tg input { position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; z-index:1; }
   .tg span { position:absolute; inset:0; border-radius:20px; background:var(--lt-off); transition:background .2s; }
   .tg span::after { content:""; position:absolute; left:3px; top:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,.4); }
-  .tg input:checked + span { background:var(--ok); }
+  .tg input:checked + span { background:var(--take); }
   .tg input:checked + span::after { transform:translateX(20px); }
 
   /* convidados */
@@ -109,6 +109,12 @@
   .durs span { font-size:12.5px; color:var(--mut); margin-right:3px; line-height:1.15; }
   .durs button { height:36px; min-width:0; padding:0; font-size:13px; font-weight:700; background:var(--p2); }
   .durs button.on { background:var(--sel); border-color:var(--sel); color:var(--on-sel); }
+  .sw-end { border-top:1px dashed var(--line); margin-top:4px; }
+  .gsugg { display:flex; flex-direction:column; gap:2px; margin-top:6px; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--p2); }
+  .gsugg[hidden] { display:none; }
+  .gsugg button { text-align:left; border:0; border-radius:0; background:transparent; padding:9px 12px; height:auto; display:block; color:var(--fg); }
+  .gsugg button + button { border-top:1px solid var(--sep); }
+  .gsugg b { display:block; font-size:14.5px; } .gsugg small { color:var(--mut); font-size:12px; }
   ul.guests { list-style:none; margin:12px 0 0; padding:0; }
   ul.guests li { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--sep); }
   ul.guests .g { flex:1; min-width:0; }
@@ -135,9 +141,9 @@
   .actions .wrap { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; }
   .actions button { height:68px; border-radius:14px; font:900 19px var(--font); letter-spacing:.12em; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
   .actions button small { font:600 11px var(--font); letter-spacing:.04em; opacity:.85; text-transform:none; }
-  #btnFire { background:linear-gradient(180deg, #1a9a55, #0f6e3b); border-color:#25b866; box-shadow:0 4px 18px rgba(26,154,85,.35); }
+  #btnFire { background:linear-gradient(180deg, color-mix(in srgb, var(--take) 80%, #fff), var(--take)); border-color:color-mix(in srgb, var(--take) 60%, #fff); box-shadow:0 4px 18px color-mix(in srgb, var(--take) 40%, transparent); }
   #btnFire.upd { background:linear-gradient(180deg, #d98a00, #a86a00); border-color:#f0a020; box-shadow:0 4px 18px rgba(217,138,0,.3); }
-  #btnEnd { background:linear-gradient(180deg, #c8172d, #8f0f1f); border-color:#ff3a4f; box-shadow:0 4px 18px rgba(200,23,45,.3); }
+  #btnEnd { background:linear-gradient(180deg, color-mix(in srgb, var(--danger) 82%, #fff), var(--danger)); border-color:color-mix(in srgb, var(--danger) 55%, #fff); box-shadow:0 4px 18px color-mix(in srgb, var(--danger) 35%, transparent); }
   .actions button:disabled { box-shadow:none; filter:grayscale(.6); opacity:.35; }
 
   .toast { position:fixed; left:50%; bottom:calc(98px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); opacity:0; z-index:60; max-width:calc(100% - 28px); background:var(--toast); border:1px solid var(--toast-l); color:var(--fg); border-radius:12px; padding:11px 16px; font-size:14px; box-shadow:0 10px 30px var(--shadow); transition:opacity .2s, transform .2s; pointer-events:none; text-align:center; }
@@ -182,6 +188,7 @@
       <div class="sw" id="swTagRow"><div class="l" id="swTagLbl">Mostrar selo<small>no canto superior da tela</small></div><label class="tg"><input type="checkbox" id="optTag"><span></span></label></div>
       <div class="sw"><div class="l">Manter o ticker da redação<small>a faixa de notícias continua rodando</small></div><label class="tg"><input type="checkbox" id="optTicker" checked><span></span></label></div>
       <div class="sw"><div class="l">Relógio</div><label class="tg"><input type="checkbox" id="optClock" checked><span></span></label></div>
+      <div class="sw sw-end"><div class="l">Voltar com a manchete desligada<small>ao FINALIZAR, a manchete da redação não volta ao ar — a Produção é avisada</small></div><label class="tg"><input type="checkbox" id="optOff"><span></span></label></div>
     </section>
 
     <section class="card">
@@ -191,9 +198,10 @@
         <input id="gRole" placeholder="Função / cargo" maxlength="80" autocapitalize="sentences" enterkeyhint="done">
         <button type="submit" aria-label="Adicionar convidado">＋</button>
       </form>
+      <div class="gsugg" id="gSugg" hidden></div>
       <div class="durs" id="durs"><span>Tempo<br>em tela</span></div>
       <ul class="guests" id="guests"></ul>
-      <div class="hint" id="gHint">Os convidados ficam salvos neste aparelho. "NO AR" mostra o nome sobre o título — disponível depois de disparar a manchete.</div>
+      <div class="hint" id="gHint">Seus convidados ficam salvos na sua conta — aparecem em qualquer aparelho em que você entrar e só saem quando você apagar. "NO AR" mostra o nome sobre o título — disponível depois de disparar a manchete.</div>
     </section>
 
     <section class="card">
@@ -275,17 +283,51 @@
   /* ---------------------------------------------------------- rascunho */
   const dkey = () => 'rc-field-draft:' + (session ? session.user : '');
   const gkey = () => 'rc-field-guests:' + (session ? session.user : '');
-  let draft = { variation: 'normal', title: '', headline: '', tag: false, keepTicker: true, clock: true, dur: 8 };
+  let draft = { variation: 'normal', title: '', headline: '', tag: false, keepTicker: true, clock: true, dur: 8, headlineOff: false };
   let guests = [];
-  function loadDraft() {
+  // Convidados e rascunho ficam no servidor, por usuário: valem em qualquer aparelho e só somem quando o próprio repórter apaga.
+  // O localStorage fica como cópia local (abre rápido e aguenta uma queda de sinal).
+  async function loadDraft() {
     try { draft = Object.assign(draft, JSON.parse(localStorage.getItem(dkey()) || '{}')); } catch (e) { /* ok */ }
     try { guests = JSON.parse(localStorage.getItem(gkey()) || '[]'); } catch (e) { guests = []; }
+    fillDraft();
+    const r = await api('GET', '/api/field/data');
+    if (!r.ok) return;
+    const srv = Array.isArray(r.guests) ? r.guests : [];
+    // primeira vez com a versão nova: leva para o servidor o que estava só neste aparelho
+    const key = (g) => (g.name + '|' + (g.role || '')).toLowerCase();
+    const missing = guests.filter((g) => !srv.some((x) => key(x) === key(g)));
+    if (missing.length && !localStorage.getItem(gkey() + ':migrated')) {
+      let last = r;
+      for (const g of missing.reverse()) last = await api('POST', '/api/field/data', { add: g });
+      guests = last.guests || srv;
+    } else guests = srv;
+    try { localStorage.setItem(gkey() + ':migrated', '1'); } catch (e) { /* ok */ }
+    if (r.draft && r.draft.variation) draft = Object.assign(draft, r.draft); else api('POST', '/api/field/data', { draft });
+    saveGuestsLocal(); fillDraft(); renderGuests();
+  }
+  function fillDraft() {
     $('#fTitle').value = draft.title; $('#fHeadline').value = draft.headline;
-    $('#optTag').checked = !!draft.tag; $('#optTicker').checked = draft.keepTicker !== false; $('#optClock').checked = draft.clock !== false;
+    $('#optTag').checked = !!draft.tag; $('#optTicker').checked = draft.keepTicker !== false; $('#optClock').checked = draft.clock !== false; $('#optOff').checked = !!draft.headlineOff; endLabel();
     renderVariation(); counters(); renderDurs();
   }
-  function saveDraft() { try { localStorage.setItem(dkey(), JSON.stringify(draft)); } catch (e) { /* ok */ } }
-  function saveGuests() { try { localStorage.setItem(gkey(), JSON.stringify(guests)); } catch (e) { /* ok */ } }
+  let draftT;
+  function saveDraft() {
+    try { localStorage.setItem(dkey(), JSON.stringify(draft)); } catch (e) { /* ok */ }
+    clearTimeout(draftT); draftT = setTimeout(() => api('POST', '/api/field/data', { draft }), 800);
+  }
+  function saveGuestsLocal() { try { localStorage.setItem(gkey(), JSON.stringify(guests)); } catch (e) { /* ok */ } }
+  async function addGuest(g) {
+    guests = [g].concat(guests.filter((x) => (x.name + '|' + x.role).toLowerCase() !== (g.name + '|' + g.role).toLowerCase()));
+    saveGuestsLocal(); renderGuests();
+    const r = await api('POST', '/api/field/data', { add: g });
+    if (r.ok) { guests = r.guests; saveGuestsLocal(); renderGuests(); } else toast('Sem conexão: o convidado ficou só neste aparelho por enquanto', true);
+  }
+  async function removeGuest(g) {
+    guests = guests.filter((x) => x.id !== g.id); saveGuestsLocal(); renderGuests();
+    const r = await api('POST', '/api/field/data', { remove: g.id });
+    if (r.ok) { guests = r.guests; saveGuestsLocal(); renderGuests(); }
+  }
 
   function renderVariation() {
     $$('#varSeg button').forEach((b) => { const on = b.dataset.v === draft.variation; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
@@ -310,6 +352,8 @@
   $('#fTitle').addEventListener('input', () => { draft.title = $('#fTitle').value; counters(); saveDraft(); updateFire(); schedulePreview(); });
   $('#fHeadline').addEventListener('input', () => { draft.headline = $('#fHeadline').value.replace(/\n/g, ' | '); if (/\n/.test($('#fHeadline').value)) $('#fHeadline').value = draft.headline; counters(); saveDraft(); updateFire(); schedulePreview(); });
   $('#fTitle').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#fHeadline').focus(); } });
+  function endLabel() { $('#btnEnd small').textContent = draft.headlineOff ? 'volta sem a manchete' : 'devolve à redação'; }
+  $('#optOff').addEventListener('change', () => { draft.headlineOff = $('#optOff').checked; saveDraft(); endLabel(); buzz(10); });
   [['#optTag', 'tag'], ['#optTicker', 'keepTicker'], ['#optClock', 'clock']].forEach(([sel, k]) => $(sel).addEventListener('change', () => { draft[k] = $(sel).checked; saveDraft(); updateFire(); schedulePreview(); }));
 
   /* -------------------------------------------------------- convidados */
@@ -322,10 +366,30 @@
     e.preventDefault();
     const name = $('#gName').value.trim(); const role = $('#gRole').value.trim();
     if (!name) { $('#gName').focus(); return; }
-    guests.unshift({ id: Date.now().toString(36), name, role });
-    saveGuests(); renderGuests();
-    $('#gName').value = ''; $('#gRole').value = ''; $('#gName').focus(); buzz(10);
+    addGuest({ id: Date.now().toString(36), name, role });
+    $('#gName').value = ''; $('#gRole').value = ''; closeSugg(); $('#gName').focus(); buzz(10);
   });
+  // sugestões do banco de GCs da emissora enquanto digita o nome
+  let suggT;
+  function closeSugg() { $('#gSugg').innerHTML = ''; $('#gSugg').hidden = true; }
+  $('#gName').addEventListener('input', () => {
+    clearTimeout(suggT);
+    const q = $('#gName').value.trim();
+    if (q.length < 2) return closeSugg();
+    suggT = setTimeout(async () => {
+      const r = await api('GET', '/api/field/suggest?q=' + encodeURIComponent(q));
+      if (!r.ok || $('#gName').value.trim() !== q) return;
+      const box = $('#gSugg'); box.innerHTML = '';
+      r.guests.forEach((g) => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.innerHTML = '<b></b><small></small>'; $('b', b).textContent = g.name; $('small', b).textContent = g.role || '—';
+        b.onclick = () => { $('#gName').value = g.name; $('#gRole').value = g.role; closeSugg(); $('#gRole').focus(); };
+        box.append(b);
+      });
+      box.hidden = !r.guests.length;
+    }, 200);
+  });
+  $('#gName').addEventListener('blur', () => setTimeout(closeSugg, 200));
   $('#gRole').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#guestForm').requestSubmit(); } });
   $('#gName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#gRole').focus(); } });
   function guestOnAir(g) { return me && me.onAir && me.onAir.guest && me.onAir.guest.name === g.name && (me.onAir.guest.role || '') === (g.role || ''); }
@@ -341,7 +405,7 @@
       li.innerHTML = `<div class="g"><b></b><small></small></div><button class="go${on ? ' onair' : ''}" ${mine ? '' : 'disabled'}>${on ? 'TIRAR' + rem : 'NO AR'}</button><button class="rm" aria-label="Remover">✕</button>`;
       $('b', li).textContent = g.name; $('small', li).textContent = g.role || '—';
       $('.go', li).onclick = () => (on ? guestOut() : guestIn(g));
-      $('.rm', li).onclick = async () => { if (await GCUI.confirm({ title: `Remover ${g.name}?`, message: 'Só remove da lista deste aparelho.', tone: 'danger', confirmText: 'Remover' })) { guests = guests.filter((x) => x.id !== g.id); saveGuests(); renderGuests(); } };
+      $('.rm', li).onclick = async () => { if (await GCUI.confirm({ title: `Remover ${g.name}?`, message: 'Sai da sua lista em todos os aparelhos. Só você pode apagar seus convidados.', tone: 'danger', confirmText: 'Remover' })) removeGuest(g); };
       ul.append(li);
     });
   }
@@ -389,11 +453,15 @@
     refresh();
   });
   $('#btnEnd').addEventListener('click', async () => {
-    const ok = await GCUI.confirm({ title: 'Finalizar e devolver à redação?', message: 'Sua manchete sai do ar e a programação da redação volta como estava.', tone: 'danger', confirmText: 'FINALIZAR' });
+    const off = !!draft.headlineOff;
+    const ok = await GCUI.confirm({ title: 'Finalizar e devolver à redação?',
+      message: off ? 'Sua manchete sai do ar e a redação volta SEM MANCHETE: a que estava no ar antes não entra de novo. O operador da Produção é avisado para disparar a manchete que quiser.'
+        : 'Sua manchete sai do ar e a programação da redação volta como estava (inclusive a manchete anterior).',
+      tone: 'danger', confirmText: off ? 'FINALIZAR SEM MANCHETE' : 'FINALIZAR' });
     if (!ok) return;
     $('#btnEnd').disabled = true;
-    const r = await api('POST', '/api/field/end');
-    if (r.ok) { buzz(60); toast('Finalizado — playout devolvido à redação'); wasMine = false; sentKey = ''; }
+    const r = await api('POST', '/api/field/end', { headlineOff: off });
+    if (r.ok) { buzz(60); toast(off ? 'Finalizado — redação avisada, manchete desligada' : 'Finalizado — playout devolvido à redação'); wasMine = false; sentKey = ''; }
     else toast(r.error || 'não foi possível finalizar', true);
     refresh();
   });

@@ -32,7 +32,7 @@ html, body {
   transform: translate(calc(var(--tx, 0%) + var(--offset-x, 0px)), calc(var(--ty, 0%) + var(--offset-y, 0px))) scale(var(--el-scale, 1));
   transform-origin: var(--el-origin, 50% 50%);
   opacity: var(--el-opacity, 1);
-  color: var(--fg);
+  color: var(--v-fg, var(--fg));      /* --v-*: estilo alternativo (vence as cores do perfil) */
   font-family: var(--font);
   font-size: var(--size);
   font-weight: var(--weight);
@@ -45,7 +45,7 @@ html, body {
 .gc-el:not([data-state="out"]) { visibility: visible; }
 
 .gc-bar {
-  background: var(--bg);
+  background: var(--v-bg, var(--bg));
   overflow: hidden;
   transform-origin: var(--origin, 50% 100%);
 }
@@ -78,7 +78,8 @@ html, body {
 
 /* ------------------------------------------------------------------- TAG */
 #gc-tag { top: var(--top); right: var(--right); height: var(--height); z-index: 40; }
-#gc-tag .gc-bar { height: 100%; display: flex; align-items: center; padding: 0 var(--pad-x); }
+#gc-tag .gc-bar { position: relative; height: 100%; display: flex; align-items: center; padding: 0 var(--pad-x); }
+#gc-tag .gc-text { position: relative; z-index: 1; }
 
 /* ---------------------------------------------- TÍTULO e ENTREVISTADO */
 .gc-label {
@@ -241,28 +242,114 @@ html, body {
 .gc-quote__role:empty { display: none; }
 
 /* ---------------------------------------------------------- REDES SOCIAIS */
-#gc-social { left: var(--left); top: var(--top); height: var(--height); z-index: 34; }
-#gc-social .gc-bar, #gc-social .gc-text, .gc-social__content { height: 100%; }
+/* REDES SOCIAIS — uma rede, barra, lista ou rodízio; 5 posições */
+#gc-social { z-index: 34; }
+#gc-social[data-pos="top-left"]     { left: var(--left); top: var(--top); --el-origin: 0% 0%; }
+#gc-social[data-pos="top-right"]    { right: var(--safe-right); top: var(--top); --el-origin: 100% 0%; }
+#gc-social[data-pos="bottom-left"]  { left: var(--safe-left); bottom: calc(var(--row-title) + var(--title-height) + 16px); --el-origin: 0% 100%; }
+#gc-social[data-pos="bottom-right"] { right: var(--safe-right); bottom: calc(var(--row-title) + var(--title-height) + 16px); --el-origin: 100% 100%; }
+#gc-social[data-pos="center"]       { left: 50%; top: 50%; --tx: -50%; --ty: -50%; --el-origin: 50% 50%; }
 .gc-social__content { display: flex; align-items: stretch; }
-.gc-social__icon { flex: none; width: var(--height); display: flex; align-items: center; justify-content: center; background: var(--icon-bg); color: var(--icon-fg); font-weight: 900; font-size: calc(var(--height) * 0.55); font-style: normal; }
-.gc-social__body { display: flex; align-items: center; gap: 12px; padding: 0 var(--pad-x); }
-.gc-social__text { font-size: var(--sub-size); font-weight: 400; }
-.gc-social__text:empty { display: none; }
+#gc-social[data-mode="stack"] .gc-social__content { flex-direction: column; }
+.gc-soc__list { display: flex; align-items: stretch; }
+#gc-social[data-mode="stack"] .gc-soc__list { flex-direction: column; }
+.gc-soc { display: flex; align-items: center; gap: 12px; height: var(--height); padding: 0 var(--pad-x) 0 0; }
+#gc-social:not([data-mode="single"]) .gc-soc + .gc-soc { box-shadow: inset 1px 0 0 var(--sep-color); }
+#gc-social[data-mode="stack"] .gc-soc + .gc-soc { box-shadow: inset 0 1px 0 var(--sep-color); }
+.gc-soc__icon { flex: none; width: var(--height); height: var(--height); display: flex; align-items: center; justify-content: center; background: var(--net); color: #FFFFFF; }
+.gc-soc__icon svg { width: 62%; height: 62%; display: block; }
+.gc-soc__icon img { max-width: 70%; max-height: 70%; display: block; }
+.gc-soc__icon.is-official { background: transparent; }
+#gc-social[data-icons="tema"] .gc-soc__icon { background: var(--icon-bg); color: var(--icon-fg); }
+#gc-social[data-icons="branco"] .gc-soc__icon { background: #FFFFFF; color: #1A1C20; }
+#gc-social[data-icons="branco"] [data-net="whatsapp"] .gc-soc__icon { color: #128C4A; }
+#gc-social[data-icons="branco"] [data-net="youtube"] .gc-soc__icon { color: #E00000; }
+#gc-social[data-icons="branco"] [data-net="instagram"] .gc-soc__icon { color: #C1357F; }
+#gc-social[data-icons="branco"] [data-net="facebook"] .gc-soc__icon { color: #1463D1; }
+.gc-soc__body { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; }
+.gc-soc__net { font-size: var(--net-size); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.72; line-height: 1.1; }
+.gc-soc__handle { line-height: 1.15; padding-bottom: 0.04em; }
+#gc-social[data-mode="single"] .gc-soc__net { display: none; }
+.gc-soc__title { display: flex; align-items: center; padding: 0 var(--pad-x); background: var(--title-bg); color: var(--title-fg); font-size: var(--title-size, 18px); font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; }
+#gc-social[data-mode="stack"] .gc-soc__title { height: calc(var(--height) * 0.62); }
+.gc-social__text { display: flex; align-items: center; padding: 0 var(--pad-x); font-size: var(--sub-size); font-weight: 400; box-shadow: inset 1px 0 0 var(--sep-color); }
+#gc-social[data-mode="stack"] .gc-social__text { box-shadow: inset 0 1px 0 var(--sep-color); height: calc(var(--height) * 0.8); }
+/* rodízio: uma rede por vez, subindo */
+#gc-social[data-mode="cycle"] .gc-soc__list { position: relative; display: grid; overflow: hidden; }
+#gc-social[data-mode="cycle"] .gc-soc { grid-area: 1 / 1; transform: translateY(100%); opacity: 0; transition: transform 0.5s cubic-bezier(0.3, 0.6, 0.2, 1), opacity 0.35s; }
+#gc-social[data-mode="cycle"] .gc-soc.on { transform: none; opacity: 1; }
+#gc-social[data-mode="cycle"] .gc-soc.was { transform: translateY(-100%); opacity: 0; }
+/* entrada em cascata nas listas */
+#gc-social[data-state="entering"]:not([data-mode="cycle"]):not([data-mode="single"]) .gc-soc { animation: gc-soc-in 0.45s cubic-bezier(0.3, 0.6, 0.2, 1) both; animation-delay: calc(var(--i) * 90ms + 180ms); }
 
 /* ---------------------------------------------------------------- STINGER */
 /* Três painéis inclinados varrem a tela da direita para a esquerda; o painel
    de cima cobre a tela toda entre 34% e 66% da duração (ponto de corte = 50%). */
-#gc-stinger { inset: 0; z-index: 90; --st-dur: 1600ms; }
-#gc-stinger .st-panel { position: absolute; top: -10%; left: 0; width: 170%; height: 120%; transform: translateX(110%) skewX(-18deg); }
+/* STINGER — todos os estilos cobrem a tela inteira entre ~42% e ~58% da
+   duração (o corte do conteúdo acontece em 50%) e terminam sem tempo morto. */
+#gc-stinger { inset: 0; z-index: 90; --st-dur: 1600ms; contain: strict; }
+#gc-stinger .st-set { position: absolute; inset: 0; display: none; }
+#gc-stinger[data-style="faixas"] .st-faixas, #gc-stinger[data-style="cortina"] .st-cortina,
+#gc-stinger[data-style="barras"] .st-barras, #gc-stinger[data-style="persiana"] .st-persiana,
+#gc-stinger[data-style="diagonal"] .st-diagonal, #gc-stinger[data-style="circulo"] .st-circulo { display: block; }
+#gc-stinger[data-state="out"] .st-set { display: none; }
+#gc-stinger .st-set > *, #gc-stinger .st-set i { will-change: transform; backface-visibility: hidden; }
+
+/* faixas inclinadas: 125% de largura, nenhum trecho viaja fora da tela */
+#gc-stinger .st-panel { position: absolute; top: -10%; left: 0; width: 125%; height: 120%; transform: translateX(90%) skewX(-18deg); }
 #gc-stinger .st-a { background: var(--st-a); }
 #gc-stinger .st-b { background: var(--st-b); }
 #gc-stinger .st-c { background: var(--st-c); }
-#gc-stinger .st-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0; }
-#gc-stinger .st-img { display: block; height: var(--st-logo-h, 300px); width: auto; }
-#gc-stinger .st-shine { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.85) 50%, transparent 65%) no-repeat; background-size: 250% 100%; background-position: 150% 0; -webkit-mask-image: var(--st-mask); -webkit-mask-size: 100% 100%; mask-image: var(--st-mask); mask-size: 100% 100%; mix-blend-mode: screen; }
 #gc-stinger[data-state="entering"] .st-c { animation: gc-st-c var(--st-dur) linear both; }
 #gc-stinger[data-state="entering"] .st-b { animation: gc-st-b var(--st-dur) linear both; }
 #gc-stinger[data-state="entering"] .st-a { animation: gc-st-a var(--st-dur) linear both; }
+
+/* cortina: duas folhas que fecham no centro, com filetes nas bordas */
+#gc-stinger .st-door { position: absolute; top: 0; bottom: 0; width: 50.5%; background: var(--st-a); }
+#gc-stinger .st-d1 { left: 0; transform: translateX(-101%); }
+#gc-stinger .st-d2 { right: 0; transform: translateX(101%); }
+/* filetes como fundo (aceitam degradê, ao contrário de sombras) */
+#gc-stinger .st-door::before, #gc-stinger .st-door::after, #gc-stinger .st-sweep::before, #gc-stinger .st-sweep::after { content: ""; position: absolute; top: 0; bottom: 0; }
+#gc-stinger .st-door::before { width: 22px; background: var(--st-c); }
+#gc-stinger .st-door::after { width: 14px; background: var(--st-b); }
+#gc-stinger .st-d1::before { right: 0; } #gc-stinger .st-d1::after { right: 0; }
+#gc-stinger .st-d2::before { left: 0; } #gc-stinger .st-d2::after { left: 0; }
+#gc-stinger[data-state="entering"] .st-d1 { animation: gc-st-door-l var(--st-dur) linear both; }
+#gc-stinger[data-state="entering"] .st-d2 { animation: gc-st-door-r var(--st-dur) linear both; }
+
+/* barras verticais e persiana horizontal: 8 peças em cascata */
+#gc-stinger .st-barras i, #gc-stinger .st-persiana i { position: absolute; display: block; background: var(--st-a); }
+#gc-stinger .st-barras i { top: 0; bottom: 0; width: calc(12.5% + 2px); transform: translateY(101%); }
+#gc-stinger .st-barras i::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: var(--st-b); }
+#gc-stinger .st-barras i:nth-child(even) { background: var(--st-c); }
+#gc-stinger .st-persiana i { left: 0; right: 0; height: calc(12.5% + 2px); transform: scaleY(0); }
+#gc-stinger .st-persiana i:nth-child(even) { background: var(--st-c); }
+#gc-stinger .st-set i:nth-child(1) { --i: 0; } #gc-stinger .st-set i:nth-child(2) { --i: 1; } #gc-stinger .st-set i:nth-child(3) { --i: 2; } #gc-stinger .st-set i:nth-child(4) { --i: 3; }
+#gc-stinger .st-set i:nth-child(5) { --i: 4; } #gc-stinger .st-set i:nth-child(6) { --i: 5; } #gc-stinger .st-set i:nth-child(7) { --i: 6; } #gc-stinger .st-set i:nth-child(8) { --i: 7; }
+#gc-stinger .st-barras i { left: calc(var(--i) * 12.5% - 1px); }
+#gc-stinger .st-persiana i { top: calc(var(--i) * 12.5% - 1px); }
+#gc-stinger[data-state="entering"] .st-barras i { animation: gc-st-bar calc(var(--st-dur) * 0.825) linear calc(var(--st-dur) * 0.025 * var(--i)) both; }
+#gc-stinger[data-state="entering"] .st-persiana i { animation: gc-st-blind calc(var(--st-dur) * 0.825) linear calc(var(--st-dur) * 0.025 * var(--i)) both; }
+
+/* varredura diagonal: entra pela esquerda e sai pela direita, com filete */
+#gc-stinger .st-sweep { position: absolute; top: -10%; left: 0; width: 140%; height: 120%; background: var(--st-a); transform: translateX(-112%) skewX(-18deg); }
+#gc-stinger .st-sweep::before { right: 0; width: 34px; background: linear-gradient(90deg, var(--st-c) 0 40%, transparent 40%), var(--st-b); }
+#gc-stinger .st-sweep::after { left: 0; width: 34px; background: linear-gradient(270deg, var(--st-c) 0 40%, transparent 40%), var(--st-b); }
+#gc-stinger[data-state="entering"] .st-sweep { animation: gc-st-sweep var(--st-dur) linear both; }
+
+/* círculo: três anéis a partir do centro */
+#gc-stinger .st-circulo i { position: absolute; left: 50%; top: 50%; width: 2400px; height: 2400px; margin: -1200px 0 0 -1200px; border-radius: 50%; transform: scale(0); }
+#gc-stinger .st-circulo .k3 { background: var(--st-c); }
+#gc-stinger .st-circulo .k2 { background: var(--st-b); }
+#gc-stinger .st-circulo .k1 { background: var(--st-a); }
+#gc-stinger[data-state="entering"] .st-circulo .k3 { animation: gc-st-k3 var(--st-dur) linear both; }
+#gc-stinger[data-state="entering"] .st-circulo .k2 { animation: gc-st-k2 var(--st-dur) linear both; }
+#gc-stinger[data-state="entering"] .st-circulo .k1 { animation: gc-st-k1 var(--st-dur) linear both; }
+
+/* logo central (todos os estilos) */
+#gc-stinger .st-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0; will-change: transform, opacity; }
+#gc-stinger .st-img { display: block; height: var(--st-logo-h, 300px); width: auto; }
+#gc-stinger .st-shine { position: absolute; inset: 0; opacity: 0.8; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.9) 50%, transparent 65%) no-repeat; background-size: 250% 100%; background-position: 150% 0; -webkit-mask-image: var(--st-mask); -webkit-mask-size: 100% 100%; mask-image: var(--st-mask); mask-size: 100% 100%; }
 #gc-stinger[data-state="entering"] .st-logo { animation: gc-st-logo var(--st-dur) linear both; }
 #gc-stinger[data-state="entering"] .st-shine { animation: gc-st-shine var(--st-dur) linear both; }
 

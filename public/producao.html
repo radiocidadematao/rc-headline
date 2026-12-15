@@ -44,6 +44,17 @@
   .led.on { background:var(--ok); }
   .profiles { display:flex; gap:2px; }
   @media (max-width: 1750px) { #fxBtn .tx, #inspBtn .tx, #stingerBtn .tx { display:none; } }
+  #clearContent .l1, #panic .l1 { font-size:inherit; }
+  @media (max-width: 1720px) {
+    header { gap:5px; padding:0 8px; }
+    html[data-ui^="apple"] { --btn-pad:5px 8px; }
+    #prodSel { width:118px !important; } #profSel { width:96px !important; }
+    #authSlot button { max-width:34px; overflow:hidden; text-overflow:clip; }
+    #clearContent, #panic, #breakBtn { line-height:1.05; padding-top:3px; padding-bottom:3px; }
+    #clearContent .l1, #panic .l1 { display:block; font-size:8.5px; letter-spacing:.12em; opacity:.85; }
+    .clock { font-size:17px !important; }
+    #fieldSw { font-size:0; gap:0; } #fieldSw input { margin:0; } #fieldSw::after { content:'Campo'; font-size:10px; margin-left:4px; }
+  }
   @media (max-width: 1500px) {
     .brand .tx { display:none; } #prodSel { min-width:110px; max-width:150px; }
     .varbtns button { min-width:0; padding-left:7px; padding-right:7px; letter-spacing:.05em; }
@@ -100,7 +111,27 @@
   .keys { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:12px; align-items:center; }
   .keys div:nth-child(odd) { text-align:right; white-space:nowrap; }
 
-  .fixed { height:40px; flex:none; display:flex; align-items:center; gap:5px; padding:0 10px; background:var(--p2); border-bottom:1px solid var(--line); overflow-x:auto; }
+  .fixed { height:40px; flex:none; display:flex; align-items:center; gap:4px; padding:0 6px; background:var(--p2); border-bottom:1px solid var(--line); }
+  /* barra sem barra de rolagem: rola com a roda do mouse, setas e arrastando */
+  .fixin { flex:1; min-width:0; height:100%; display:flex; align-items:center; gap:5px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; scroll-behavior:smooth; padding:0 4px; }
+  .fixin::-webkit-scrollbar { display:none; }
+  .fixed.ovl .fixin { -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 28px); mask-image:linear-gradient(90deg, transparent 0, #000 28px); }
+  .fixed.ovr .fixin { -webkit-mask-image:linear-gradient(270deg, transparent 0, #000 28px); mask-image:linear-gradient(270deg, transparent 0, #000 28px); }
+  .fixed.ovl.ovr .fixin { -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); mask-image:linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); }
+  .fxs { flex:none; width:22px; height:26px; padding:0; background:transparent; border-color:transparent; color:var(--mut); font-size:15px; visibility:hidden; }
+  .fixed.ovl .fxs.l, .fixed.ovr .fxs.r { visibility:visible; }
+  .fxs:hover { color:var(--strong); background:var(--p3); }
+  #chipCfg { flex:none; padding:4px 7px; background:transparent; border-color:transparent; color:var(--mut); }
+  #chipCfg:hover { background:var(--p3); color:var(--strong); }
+  .chip .x { display:none; margin:0 -3px 0 2px; padding:0 3px; border-radius:2px; color:var(--dim); font-size:11px; line-height:1; }
+  .chip:hover .x { display:inline-block; }
+  .chip .x:hover { background:var(--p1); color:var(--strong); }
+  .chip[hidden], .sepv[hidden] { display:none !important; }
+  [hidden] { display:none !important; }
+  .row.gbrow { grid-template-columns: 14px 22px 62px 1fr auto auto; }
+  .row.gbrow .cat { overflow:hidden; text-overflow:ellipsis; text-align:center; }
+  .row.gbrow .num { font-size:13px; text-align:center; }
+  #edSlot #editor > h3:first-child { display:none; }
   .fixed .lbl { white-space:nowrap; color:var(--dim); font-size:10px; letter-spacing:.12em; text-transform:uppercase; margin:0 2px 0 4px; }
   .chip { display:flex; align-items:center; gap:6px; padding:4px 9px; max-width:240px; }
   .chip .lt { width:7px; height:7px; border-radius:50%; background:var(--lt-off); flex:none; }
@@ -142,7 +173,7 @@
   .kind.gc { background:#5c4300; color:#ffe39a; }
   .kind.ticker { background:#3a1d5c; color:#e3cfff; }
   .kind.countdown { background:#114a4a; color:#c4fff6; }
-  .kind.group { background:#203a2a; color:#c9f5d8; }
+  .kind.group { background:color-mix(in srgb, var(--take) 28%, #16181d); color:#dfe7f5; }
   .kind.breaking { background:#8a0d1a; color:#ffd6db; }
   .kind.infobox { background:#0f3d5c; color:#cfeaff; }
   .kind.quote { background:#4a3a1a; color:#ffe9b8; }
@@ -168,6 +199,65 @@
   .quick { flex:none; display:grid; grid-template-columns: 1fr 1fr 50px auto; gap:4px; padding:6px 10px; border-bottom:1px solid var(--line); background:var(--p1); }
 
   .monitors { flex:none; display:flex; flex-direction:column; gap:8px; padding:8px 10px 10px; border-bottom:1px solid var(--line); background:var(--p1); }
+  /* editor fora do painel: monitores ocupam a coluna */
+  body:not(.ed-dock) .col:last-child .monitors { flex:1; justify-content:flex-start; border-bottom:0; overflow:auto; }
+  #edWin { display:none; flex-direction:column; position:fixed; z-index:160; background:var(--p1); border:1px solid var(--line2); border-radius:8px; box-shadow:0 24px 70px var(--shadow); overflow:hidden; }
+  #edWin.open { display:flex; }
+  body.ed-float #edWin { width:540px; height:min(760px, 82vh); min-width:380px; min-height:300px; resize:both; }
+  body.ed-modal #edWin { left:50% !important; top:50% !important; transform:translate(-50%, -50%); width:min(780px, 94vw); height:auto; max-height:90vh; }
+  #edWin .edbar { flex:none; display:flex; align-items:center; gap:6px; padding:6px 8px 6px 12px; background:var(--p2); border-bottom:1px solid var(--line); user-select:none; }
+  body.ed-float #edWin .edbar { cursor:move; }
+  #edWin .edbar .t { flex:1; min-width:0; font:700 11px var(--font); letter-spacing:.14em; text-transform:uppercase; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #edWin .edbar button { padding:3px 8px; }
+  #edWin .editor { flex:1; min-height:0; }
+  #edBack { display:none; position:fixed; inset:0; z-index:155; background:var(--backdrop); }
+  body.ed-modal.ed-open #edBack { display:block; }
+  .edmode { display:inline-flex; border:1px solid var(--line2); border-radius:var(--radius); overflow:hidden; }
+  .edmode button { border:0; border-radius:0; padding:3px 7px; font-size:11px; background:transparent; color:var(--mut); }
+  .edmode button.on { background:var(--sel); color:var(--on-sel); }
+  /* banco de GCs */
+  .gtabs { display:flex; gap:2px; }
+  .gtabs button { padding:3px 9px; font-size:11px; font-weight:700; letter-spacing:.04em; }
+  .gtabs button.on { background:var(--sel); border-color:var(--sel); color:var(--on-sel); }
+  #gbPane { flex:1; min-height:0; display:flex; flex-direction:column; }
+  .gbtools { flex:none; display:flex; flex-direction:column; gap:6px; padding:6px 10px; border-bottom:1px solid var(--line); background:var(--p1); }
+  .gbtools .r1 { display:flex; gap:4px; }
+  .gbcats { display:flex; gap:3px; flex-wrap:wrap; }
+  .gbcats button { padding:2px 7px; font-size:10.5px; border-radius:10px; background:var(--fk); color:var(--mut); }
+  .gbcats button.on { background:color-mix(in srgb, var(--sel) 22%, var(--p1)); border-color:var(--sel); color:var(--fg); }
+  .gbcats button b { font-weight:600; color:var(--dim); margin-left:3px; }
+  .cat { font:800 8.5px var(--font); letter-spacing:.05em; padding:2px 5px; border-radius:2px; background:var(--p3); color:var(--mut); white-space:nowrap; }
+  .row .fav { color:#f5b301; }
+  .row .uses { color:var(--dim); font-size:10.5px; }
+  .sugg { position:absolute; z-index:140; background:var(--menu); border:1px solid var(--menu-l); border-radius:6px; box-shadow:0 12px 30px var(--shadow); padding:3px; max-height:260px; overflow:auto; }
+  .sugg button { display:flex; flex-direction:column; align-items:flex-start; width:100%; text-align:left; border:0; background:transparent; padding:5px 8px; }
+  .sugg button.on, .sugg button:hover { background:var(--menu-h); }
+  .sugg button small { color:var(--mut); font-weight:400; }
+  /* busca rápida (Ctrl+K) */
+  .qs { position:fixed; inset:0; z-index:300; background:var(--backdrop); display:flex; justify-content:center; align-items:flex-start; padding-top:12vh; }
+  .qs .box { width:min(640px, 92vw); background:var(--menu); border:1px solid var(--menu-l); border-radius:10px; box-shadow:0 30px 80px var(--shadow); overflow:hidden; }
+  .qs input { font-size:17px; padding:14px 16px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+  .qs input:focus { outline:none; border-color:var(--line); }
+  .qs .res { max-height:52vh; overflow:auto; padding:4px; }
+  .qs .it { display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; padding:7px 10px; border-radius:6px; cursor:pointer; }
+  .qs .it.on { background:var(--menu-h); box-shadow:inset 3px 0 0 var(--sel); }
+  .qs .it b { display:block; font-size:13.5px; } .qs .it small { color:var(--mut); }
+  .qs .grp { font:700 10px var(--font); letter-spacing:.12em; text-transform:uppercase; color:var(--dim); padding:8px 10px 3px; }
+  .qs .foot2 { padding:7px 12px; border-top:1px solid var(--line); color:var(--dim); font-size:11px; display:flex; gap:12px; flex-wrap:wrap; }
+  /* rótulos de cor (como as cores de clipe de um editor) */
+  .row[data-color] .num { color:#fff; border-radius:3px; padding:1px 3px; background:var(--lbl); text-align:center; }
+  .row[data-color="amarelo"] .num { color:#1a1300; }
+  .swatches { display:flex; gap:5px; padding:6px 8px; }
+  .swatches button { width:20px; height:20px; padding:0; border-radius:50%; border:2px solid transparent; }
+  .swatches button:hover { border-color:var(--strong); }
+  .menu .sep { height:1px; background:var(--line); margin:4px 2px; }
+  .menu button.danger { color:var(--air2); background:transparent; }
+  .menu button.danger:hover { background:color-mix(in srgb, var(--air) 18%, transparent); }
+  .menu .cb { display:flex; align-items:center; gap:8px; padding:5px 8px; font-weight:600; cursor:pointer; }
+  .menu .cb input { width:auto; }
+  /* painel de redes */
+  .socrow { display:grid; grid-template-columns:20px 110px 1fr; gap:6px; align-items:center; margin-top:6px; }
+  .socrow .ic { width:20px; height:20px; border-radius:3px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; font-weight:800; }
   .mon .cap { display:flex; align-items:center; gap:8px; height:20px; margin-bottom:4px; font-size:10.5px; }
   .mon .cap .lbl { font:700 10px "Segoe UI", sans-serif; letter-spacing:.16em; text-transform:uppercase; }
   .mon.pv .cap .lbl { color:var(--pv-lbl); }
@@ -234,6 +324,24 @@
   .row .themep { background:#3b1d5e; color:#e9d5ff; font-size:9px; padding:2px 5px; display:inline-block; }
 
   /* exibição externa */
+  .notice { flex:none; display:flex; align-items:center; gap:12px; padding:9px 12px; background:linear-gradient(90deg,#b45309,#92400e); color:#fff; border-bottom:1px solid #000; animation:ntin .35s ease-out; }
+  .notice[hidden] { display:none !important; }
+  .notice .nic { font:900 11px var(--font, "Segoe UI"), sans-serif; letter-spacing:.18em; background:#fff; color:#92400e; padding:4px 8px; border-radius:3px; animation:blink 1s steps(2, jump-none) 6; }
+  .notice .info { flex:1; min-width:0; } .notice .info b { font-size:13px; letter-spacing:.03em; display:block; }
+  .notice .info div { font-size:12px; opacity:.92; }
+  .notice button { flex:none; } .notice #ntOk { background:#fff; color:#92400e; border-color:#fff; font-weight:800; }
+  @keyframes ntin { from { transform:translateY(-100%); opacity:0; } }
+  .brk { font-weight:800; letter-spacing:.06em; background:var(--p3); border-color:var(--line); }
+  .brk.on { background:#d97706; border-color:#f59e0b; color:#111; animation:brkp 1.6s ease-in-out infinite; }
+  @keyframes brkp { 50% { box-shadow:0 0 0 4px rgba(245,158,11,.35); } }
+  body.oplock .brk.on { opacity:.3; pointer-events:none; }
+  .stgrp { display:inline-flex; } .stgrp #stingerBtn { border-top-right-radius:0; border-bottom-right-radius:0; }
+  .stgrp #stingerPick { border-top-left-radius:0; border-bottom-left-radius:0; border-left:0; padding:0 6px; }
+  #stPickLbl { font-size:9.5px; font-weight:800; letter-spacing:.06em; margin-left:6px; padding:1px 5px; border-radius:3px; background:var(--accent, #f5b800); color:#111; }
+  #stPickLbl:empty { display:none; }
+  .chip.addfix { border-style:dashed; color:var(--mut); font-weight:800; letter-spacing:.04em; }
+  .chip.addfix:hover { color:var(--fg); border-color:var(--accent, #f5b800); }
+  .mon-break { position:absolute; left:8px; top:8px; z-index:3; font:900 10px var(--font, "Segoe UI"), sans-serif; letter-spacing:.14em; background:#d97706; color:#111; padding:3px 7px; border-radius:3px; pointer-events:none; }
   .takeover { flex:none; display:none; align-items:center; gap:12px; padding:8px 12px; border-bottom:1px solid #000; color:#fff; }
   .takeover.on { display:flex; }
   .takeover.commercial { background:linear-gradient(90deg,#4c1d95,#2e1065); }
@@ -286,7 +394,7 @@
   <div class="profiles varbtns" id="profBtns"></div>
   <button class="ghost" id="fxBtn" title="Animações de entrada/saída de todos os elementos">✦<span class="tx"> Animações</span></button>
   <button class="ghost" id="inspBtn" title="Controles avançados de cada elemento: posição, escala, cores, tempos">⚙<span class="tx"> Elementos</span></button>
-  <button class="ghost" id="stingerBtn" title="Toca o stinger (transição de tela cheia)">◆<span class="tx"> Stinger</span></button>
+  <span class="stgrp"><button class="ghost" id="stingerBtn" title="Toca o stinger (transição de tela cheia)">◆<span class="tx"> Stinger</span><small id="stPickLbl"></small></button><button class="ghost" id="stingerPick" title="Escolher o estilo do stinger (só seleciona, não toca)">▾</button></span>
   <span class="sp"></span>
   <span id="authSlot"></span>
   <button class="ghost" id="themeBtn" title="Interface clara / escura (aparência em ☰)"><svg width="14" height="14" viewBox="0 0 16 16" style="vertical-align:-2px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
@@ -297,11 +405,18 @@
   <span hidden><button id="projSave"></button>
   <button id="projLoad"></button></span>
   <input type="file" id="projFile" accept=".json,application/json" hidden>
-  <button class="warn" id="clearContent" title="Tira do ar tudo, menos os grupos fixos (estruturais)">LIMPAR CONTEÚDO</button>
-  <button class="danger" id="panic" title="Tira TUDO do ar instantaneamente (Shift+Esc)">LIMPAR TUDO</button>
+ <button class="brk" id="breakBtn" title="OCULTAR: tira tudo do ar com animação e guarda; REEXIBIR devolve igual (B) · botão direito: opções">OCULTAR</button>
+  <button class="warn" id="clearContent" title="Tira do ar tudo, menos os grupos fixos (estruturais)"><span class="l1">LIMPAR </span>CONTEÚDO</button>
+  <button class="danger" id="panic" title="Tira TUDO do ar instantaneamente (Shift+Esc)"><span class="l1">LIMPAR </span>TUDO</button>
 </header>
 
 <div class="lockbar"><span>OPERAÇÃO TRAVADA — clique em 🔒 ou tecle L para liberar</span></div>
+<div class="notice" id="noticeBar" hidden>
+  <span class="nic">CAMPO</span>
+  <div class="info"><b id="ntTitle"></b><div id="ntText"></div></div>
+  <button class="take" id="ntRestore" hidden>▶ Disparar a manchete anterior</button>
+  <button id="ntOk">OK, entendi</button>
+</div>
 <div class="takeover" id="takeover">
   <span class="ext">EXTERNO</span>
   <div class="info"><b id="toTitle"></b><div id="toSub"></div></div>
@@ -310,11 +425,14 @@
   <button class="stop" id="toEnd"></button>
 </div>
 
-<div class="fixed">
+<div class="fixed" id="fixedBar">
+  <button class="fxs l" id="fxL" title="Rolar para a esquerda">‹</button>
+  <div class="fixin" id="fixIn">
   <span class="lbl">Fixos</span>
   <span id="structChips" style="display:contents"></span>
+  <button class="chip gear addfix" id="fixAdd" title="Adicionar um botão à barra FIXOS (grupo fixo)">＋ FIXO</button>
   <button class="chip" data-el="logo"><span class="lt"></span>LOGO</button>
-  <button class="chip gear" id="logoGear" title="Posição e escala da logo">⚙</button>
+  <button class="chip gear" id="logoGear" data-for="logo" title="Posição e escala da logo">⚙</button>
   <button class="chip" data-el="tag"><span class="lt"></span>TAG <span class="mem"></span></button>
   <div class="sepv"></div>
   <span class="lbl">No ar</span>
@@ -327,6 +445,10 @@
   <button class="chip" data-el="infobox"><span class="lt"></span>DADOS <span class="mem"></span></button>
   <button class="chip" data-el="quote"><span class="lt"></span>CITAÇÃO <span class="mem"></span></button>
   <button class="chip" data-el="social"><span class="lt"></span>REDES <span class="mem"></span></button>
+  <button class="chip gear" id="socialGear" data-for="social" title="Configurar o quadro de redes sociais">⚙</button>
+  </div>
+  <button class="fxs r" id="fxR" title="Rolar para a direita">›</button>
+  <button id="chipCfg" title="Escolher os botões desta barra">⋯</button>
 </div>
 
 <main>
@@ -359,7 +481,16 @@
     <div class="colhead"><h2>Grupos</h2><span class="count" id="groupCount"></span><span class="sp"></span>
       <button id="newGroup" title="Novo grupo de itens">＋ Grupo</button></div>
     <div class="list" id="groups"></div>
-    <div class="colhead"><h2>Convidados · GCs</h2><span class="count" id="guestCount"></span></div>
+    <div class="colhead"><h2>GCs</h2><span class="count" id="guestCount"></span>
+      <div class="gtabs"><button data-gt="prod" title="Convidados desta produção">Produção</button><button data-gt="bank" title="Banco de GCs: todas as pessoas, por categoria">★ Banco <span id="gbCount"></span></button></div>
+      <span class="sp"></span><button class="ghost" id="qsBtn" title="Busca rápida de GC (Ctrl+K ou G)">🔍</button></div>
+    <div id="gbPane" hidden>
+      <div class="gbtools">
+        <div class="r1"><input id="gbQ" placeholder="Buscar nome, cargo, categoria…" autocomplete="off"><button id="gbNew" title="Novo GC no banco">＋</button><button class="ghost" id="gbImport" title="Colar uma lista de nomes">⇪</button></div>
+        <div class="gbcats" id="gbCats"></div>
+      </div>
+      <div class="list" id="gbList"></div>
+    </div>
     <form class="quick" id="guestQuick" autocomplete="off">
       <input id="qName" placeholder="Nome">
       <input id="qRole" placeholder="Função / cargo">
@@ -390,6 +521,10 @@
   </section>
 </main>
 
+<div id="edBack"></div>
+<div id="edWin"><div class="edbar" id="edBar"><span class="t" id="edTitle">Editor</span>
+  <span class="edmode" id="edModeBtns" title="Onde o editor aparece"><button data-ed="dock" title="No painel, abaixo do Programa">Painel</button><button data-ed="float" title="Janela solta, arrastável">Janela</button><button data-ed="modal" title="Centralizada, por cima de tudo">Modal</button></span>
+  <button class="ghost" id="edClose" title="Fechar (Esc)">✕</button></div><div class="edslot" id="edSlot" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="js/gc-schema.js"></script>
@@ -627,7 +762,9 @@
     const st = stateOf(list, it);
     const isGuest = list === 'guests', isGroup = list === 'groups';
     const cls = 'row' + (st === 'on' ? ' air' : st === 'partial' ? ' part' : '') + (sel.list === list && sel.id === it.id ? ' sel' : '') + (list === 'items' && it.id === nextId() ? ' next' : '');
-    const row = h('div', { class: cls, draggable: 'true', 'data-id': it.id, 'data-list': list, onclick: () => select(list, it.id), ondblclick: () => (oplock ? lockedToast() : stateOf(list, it) !== 'off' ? out(list, it) : take(list, it)) },
+    const row = h('div', { class: cls, draggable: 'true', 'data-id': it.id, 'data-list': list, 'data-color': it.color || null, style: it.color ? `--lbl:${LABEL_COLORS[it.color]}` : null,
+      onclick: () => select(list, it.id), ondblclick: () => (oplock ? lockedToast() : stateOf(list, it) !== 'off' ? out(list, it) : take(list, it)),
+      oncontextmenu: (e) => { e.preventDefault(); select(list, it.id); rowMenu(list, it, e.clientX, e.clientY); } },
       h('span', { class: 'grip', title: 'Arraste para reordenar' }, '⋮⋮'),
       h('span', { class: 'num' }, isGuest ? (i < 9 ? String(i + 1) : '') : String(i + 1).padStart(2, '0')),
       h('span', { class: 'kind ' + (isGuest ? 'gc' : it.kind) }, isGuest ? 'GC' : KIND_SHORT[it.kind]),
@@ -695,7 +832,7 @@
       case 'on': return st === 'on';
       case 'off': return st !== 'on';
       case 'next': return it.id === nextId();
-      case 'urgent': return !!(it.data && (it.data.urgent || it.data.variation === 'urgente')) || /urgent/i.test(it.label || '');
+      case 'urgent': return !!(it.data && (it.data.flag === 'urgente' || it.data.urgent || it.data.variation === 'urgente')) || /urgent/i.test(it.label || '');
       case 'theme': return !!(it.data && (it.data.profile || it.data.variation));
       case 'rotation': return rotation.active && rotation.production === prodId && rotation.items.includes(it.id);
       case 'notes': return !!clean(it.notes);
@@ -760,7 +897,7 @@
     $$('.row').forEach((r) => r.classList.toggle('sel', r.dataset.list === list && r.dataset.id === id));
     const r = $(`.row[data-list="${list}"][data-id="${id}"]`);
     if (r) r.scrollIntoView({ block: 'nearest' });
-    if (!editing || editing.id !== id) startEdit(list, id, true);
+    if ((edMode === 'dock' || edOpen()) && (!editing || editing.id !== id) && !(edMode === 'modal' && edOpen())) startEdit(list, id, true);
     previewSelection();
   }
   async function take(list, it, opts) {
@@ -854,7 +991,7 @@
     else if (f.type === 'bool') inp = h('input', { type: 'checkbox' });
     else if (f.type === 'number') inp = h('input', { type: 'number', min: f.min, max: f.max, step: f.step || 1 });
     else if (f.type === 'variant') inp = h('select', {}, (S.VARIANTS[f.element] || [{ id: '', label: 'Padrão' }]).map((o) => h('option', { value: o.id }, o.label)));
-    else if (f.type === 'enum') inp = h('select', {}, f.options.map((o) => h('option', { value: o }, f.key === 'kind' && S.LIVE_KINDS[o] ? S.LIVE_KINDS[o] : o)));
+    else if (f.type === 'enum') inp = h('select', {}, f.options.map((o) => h('option', { value: o }, enumLabel(f, o))));
     else if (f.type === 'profile') inp = h('select', {}, h('option', { value: '' }, '(mantém o perfil atual)'), profiles.map((p) => h('option', { value: p.id }, p.name)));
     else if (f.type === 'variation') inp = h('select', {}, f.options.map((o) => h('option', { value: o }, o ? VLABEL[o] : '(mantém a variação atual)')));
     else inp = h('input', f.type === 'tz' ? { placeholder: 'America/Sao_Paulo' } : {});
@@ -890,7 +1027,8 @@
   let livePvT;
   function livePreview(build) { clearTimeout(livePvT); livePvT = setTimeout(() => { try { const it = build(); showPreview(it, 'editando: ' + (P.summary(it).main || '')); } catch (e) { /* incompleto */ } }, 250); }
 
-  function renderEditor() {
+  function renderEditor() { renderEditorInner(); syncEdWin(); }
+  function renderEditorInner() {
     const box = $('#editor'); box.innerHTML = '';
     if (!editing) { box.append(h('div', { class: 'hint' }, 'Clique em um item para vê-lo no PREVIEW e editá-lo. Duplo clique ou Enter coloca no ar.')); return; }
     if (editing.list === 'logo') return renderLogoPanel(box);
@@ -901,6 +1039,7 @@
     if (editing.list === 'rotation') return renderRotationPanel(box);
     if (editing.list === 'backups') return renderBackups(box);
     if (editing.list === 'asrun') return renderAsRun(box);
+    if (editing.list === 'social') return renderSocialPanel(box);
     const isGuest = editing.list === 'guests';
     const it = editing.id ? findItem(editing.list, editing.id) : null;
     const fields = isGuest ? P.GUEST_FIELDS : P.KINDS[editing.kind].fields;
@@ -1115,6 +1254,10 @@
       fn('⌨ Atalhos de teclado', '?', showShortcuts),
       h('div', { class: 'mt' }, 'Interface'),
       fn('◐ Aparência', 'temas claro e escuro', () => { editing = { list: 'appearance' }; renderEditor(); }),
+      h('div', { class: 'mt' }, 'GCs e widgets'),
+      fn('★ Banco de GCs', 'todas as pessoas, por categoria', () => setGTab('bank')),
+      fn('🔍 Busca rápida de GC', 'Ctrl+K · G', quickSearch),
+      fn('◎ Redes sociais', 'WhatsApp, YouTube, Instagram, Facebook', () => { editing = { list: 'social' }; renderEditor(); }),
       fn('📱 Página de campo', 'celular do repórter', () => window.open('campo', '_blank')),
       fn('💼 Comerciais', 'clientes e GCs dos VTs', () => window.open('comerciais', '_blank')));
     document.body.append(menuEl);
@@ -1137,6 +1280,7 @@
 
   /* ------------------------------------------------------------ Stinger */
   $('#stingerBtn').addEventListener('click', () => post('/api/stinger/in'));
+  $('#stingerBtn').addEventListener('contextmenu', (e) => { e.preventDefault(); stingerMenu(e.clientX, e.clientY); });
 
   /* ------------------------------------------- Inspetor de elementos */
   // Controles finos por elemento: posição, escala, opacidade, cores,
@@ -1386,8 +1530,9 @@
     const box = $('#structChips'); box.innerHTML = '';
     (prod ? prod.groups.filter((g) => g.structural) : []).forEach((g) => {
       const st = stateOf('groups', g);
-      box.append(h('button', { class: 'chip' + (st === 'on' ? ' air' : st === 'partial' ? ' part' : ''), title: P.summary(g).sub, onclick: () => post(`${base()}/groups/${g.id}/toggle`) }, h('span', { class: 'lt' }), g.name.toUpperCase()));
+      box.append(h('button', { class: 'chip' + (st === 'on' ? ' air' : st === 'partial' ? ' part' : ''), 'data-group': g.id, 'data-label': g.name.toUpperCase(), title: P.summary(g).sub, onclick: () => post(`${base()}/groups/${g.id}/toggle`) }, h('span', { class: 'lt' }), g.name.toUpperCase()));
     });
+    applyChipVisibility();
   }
   $$('.chip[data-el]').forEach((c) => c.addEventListener('click', () => {
     const el = c.dataset.el, pair = c.dataset.pair;
@@ -1405,10 +1550,16 @@
     const tag = (e.target.tagName || '').toLowerCase();
     const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
     if (e.key === 'Escape' && e.shiftKey) { e.preventDefault(); post('/api/clear'); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); quickSearch(); return; }
+    if (document.querySelector('.qs')) return;
     if (mons.classList.contains('expanded') && e.key === 'Escape') { e.preventDefault(); setMonitors('close'); return; }
-    if (typing) { if (e.key === 'Escape') e.target.blur(); return; }
+    if (typing) { if (e.key === 'Escape') { if (edOpen() && e.target.closest('#edWin') && !e.target.closest('.sugg')) closeEditor(); else e.target.blur(); } return; }
     if (document.querySelector('.gcui-back')) return;
     if (menuEl) return;
+    if (e.key === 'Escape' && edOpen()) { e.preventDefault(); closeEditor(); return; }
+    if (edMode === 'modal' && edOpen()) return;
+    if ((e.key === 'g' || e.key === 'G') && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); quickSearch(); return; }
+    if ((e.key === 'b' || e.key === 'B') && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); breakToggle(); return; }
     if (e.altKey && /^[123]$/.test(e.key)) { e.preventDefault(); applyVariation(S.VARIATIONS[Number(e.key) - 1], e.shiftKey); return; }
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === '?') { e.preventDefault(); showShortcuts(); return; }
@@ -1438,7 +1589,7 @@
     } else if (e.key === 'Enter' && cur) { e.preventDefault(); take(list, cur); }
     else if (e.key === 'Escape' && cur) { e.preventDefault(); if (oplock) return lockedToast(); out(list, cur); }
     else if (e.key === ' ') { e.preventDefault(); takeNext(); }
-    else if ((e.key === 'e' || e.key === 'E') && cur) { e.preventDefault(); startEdit(list, cur.id); }
+    else if ((e.key === 'e' || e.key === 'E') && cur) { e.preventDefault(); openEditor(list, cur.id); }
     else if (e.key === 'Delete' && cur) { e.preventDefault(); removeItem(list, cur); }
     else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); $('#qName').focus(); }
     else if (/^[1-9]$/.test(e.key) && prod) {
@@ -1447,6 +1598,577 @@
     }
   });
   document.addEventListener('click', (e) => { const r = e.target.closest && e.target.closest('.row[data-list="items"]'); if (r) lastItemSel = r.dataset.id; }, true);
+
+  /* ===================================================== Rótulos e listas */
+  const LABEL_COLORS = { vermelho: '#e5484d', laranja: '#f76b15', amarelo: '#ffc53d', verde: '#30a46c', ciano: '#00a2c7', azul: '#3e63dd', roxo: '#8e4ec6', rosa: '#d6409f' };
+  const ENUM_LABELS = {
+    flag: { '': 'Nenhum', urgente: 'URGENTE', exclusivo: 'EXCLUSIVO', aovivo: 'AO VIVO', plantao: 'PLANTÃO' },
+    icons: { marca: 'Cores das redes', tema: 'Cor do perfil', branco: 'Fundo branco' },
+  };
+  function enumLabel(f, o) {
+    if (f.key === 'kind' && S.LIVE_KINDS[o]) return S.LIVE_KINDS[o];
+    if (ENUM_LABELS[f.key] && ENUM_LABELS[f.key][o] !== undefined) return ENUM_LABELS[f.key][o];
+    const from = (arr) => (arr.find((x) => x.id === o) || {}).label;
+    if (f.key === 'position' && from(S.SOCIAL_POSITIONS)) return from(S.SOCIAL_POSITIONS);
+    if (f.key === 'mode') return from(S.SOCIAL_MODES) || { auto: 'Automático', single: 'Uma linha', multi: 'Duas linhas', down: 'Regressiva', up: 'Progressiva', target: 'Até um horário' }[o] || o;
+    if (f.key === 'transition') return o ? from(S.STINGER_STYLES) || o : 'Padrão do perfil';
+    if (f.key === 'network') return (S.SOCIAL_NETWORKS[o] || {}).label || o;
+    return o;
+  }
+
+  /* ======================================================= Menu genérico */
+  // itens: { title } · { sep: true } · { label, sub, onClick, danger, disabled, hover } · { node }
+  function openMenu(items, x, y) {
+    closeMenu();
+    menuEl = h('div', { class: 'menu', role: 'menu' }, items.filter(Boolean).map((it) => {
+      if (it.title) return h('div', { class: 'mt' }, it.title);
+      if (it.sep) return h('div', { class: 'sep' });
+      if (it.node) return it.node;
+      return h('button', { class: it.danger ? 'danger' : '', disabled: !!it.disabled, title: it.tip || null,
+        onclick: () => { closeMenu(); it.onClick && it.onClick(); },
+        onmouseenter: it.hover || null }, h('span', {}, it.label), h('small', {}, it.sub || ''));
+    }));
+    document.body.append(menuEl);
+    menuEl.style.left = Math.max(6, Math.min(innerWidth - menuEl.offsetWidth - 8, x)) + 'px';
+    menuEl.style.top = Math.max(6, Math.min(innerHeight - menuEl.offsetHeight - 8, y)) + 'px';
+    const first = menuEl.querySelector('button:not([disabled])'); if (first) first.focus();
+    menuEl.addEventListener('keydown', (e) => {
+      const b = [...menuEl.querySelectorAll('button:not([disabled])')]; const i = b.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); b[(i + 1) % b.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); b[(i + b.length - 1) % b.length].focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(); }
+      else if (e.key === 'Enter') e.stopPropagation();
+    });
+  }
+  function swatches(onPick, current) {
+    return h('div', { class: 'swatches', title: 'Cor do rótulo' },
+      h('button', { title: 'Sem cor', style: 'background:var(--p3)', onclick: () => { closeMenu(); onPick(''); } }, current ? '' : '•'),
+      Object.entries(LABEL_COLORS).map(([k, c]) => h('button', { title: k, style: `background:${c}${current === k ? ';border-color:var(--strong)' : ''}`, onclick: () => { closeMenu(); onPick(k); } })));
+  }
+  const listLabel = { items: 'espelho', groups: 'grupo', guests: 'convidado' };
+  /** Menu de contexto (botão direito) dos itens de espelho, grupos e convidados. */
+  function rowMenu(list, it, x, y) {
+    const st = stateOf(list, it);
+    const idx = prod[list].findIndex((i) => i.id === it.id);
+    const setColor = (c) => post(`${base()}/${list}/${it.id}`, { color: c });
+    const copyText = () => { const t = [P.summary(it).main, P.summary(it).sub].filter(Boolean).join(' — '); navigator.clipboard && navigator.clipboard.writeText(t).then(() => toast('Texto copiado')); };
+    const move = (to) => post(`${base()}/${list}/${it.id}/move`, { to });
+    const common = [
+      { sep: true },
+      { label: '✎ Editar', sub: 'E', onClick: () => openEditor(list, it.id) },
+      { label: '⧉ Duplicar', onClick: () => post(`${base()}/${list}/${it.id}/duplicate`).then((r) => r.ok && toast('Duplicado')) },
+      idx > 0 ? { label: '⇧ Mover para o topo', onClick: () => move(0) } : null,
+      idx < prod[list].length - 1 ? { label: '⇩ Mover para o fim', onClick: () => move(prod[list].length - 1) } : null,
+      { label: '📋 Copiar texto', onClick: copyText },
+      { title: 'Cor do rótulo' }, { node: swatches(setColor, it.color) },
+      { sep: true },
+      { label: '✕ Excluir', danger: true, onClick: () => removeItem(list, it) },
+    ];
+    let head;
+    if (list === 'items') {
+      head = [
+        { title: (P.summary(it).main || '(vazio)').slice(0, 48) },
+        st === 'off' ? { label: '▶ Colocar no ar', sub: 'Enter', onClick: () => take(list, it) } : { label: '■ Tirar do ar', sub: 'Esc', onClick: () => out(list, it) },
+        st !== 'off' ? { label: '▶ Colocar no ar de novo', onClick: () => take(list, it) } : null,
+        { label: '◆ No ar com stinger', onClick: () => takeWithStinger(list, it) },
+        { title: 'No ar em' },
+        ...S.VARIATIONS.map((v) => ({ label: VLABEL[v], sub: v === activeVariation ? 'variação atual' : '', onClick: () => take(list, it, { variation: v }), hover: () => showPreview(it, P.summary(it).main, { profile: '', variation: v }) })),
+        { sep: true },
+        { label: '⏭ Marcar como próximo', sub: 'Espaço', onClick: () => post(`${base()}/items/${it.id}/cue`).then((r) => r.ok && toast('Marcado como PRÓXIMO')) },
+        { label: '👁 Ver no Preview', onClick: () => showPreview(it, P.summary(it).main) },
+        { label: '📌 Fixar na barra FIXOS', sub: 'vira um botão fixo no topo', onClick: () => createFixed((it.label || P.summary(it).main || 'Fixo').slice(0, 40), [{ kind: it.kind, data: it.data }]) },
+      ];
+    } else if (list === 'groups') {
+      head = [
+        { title: it.name },
+        { label: '▶ Ligar todos', onClick: () => take(list, it) },
+        { label: '■ Desligar todos', onClick: () => out(list, it) },
+        { label: it.structural ? '⚑ Deixar de ser fixo' : '⚑ Tornar fixo (barra do topo)', onClick: () => post(`${base()}/groups/${it.id}`, { structural: !it.structural }) },
+      ];
+    } else {
+      const quick = (d) => () => { if (oplock) return lockedToast(); post('/api/name/in', { name: it.name, role: it.role, duration: d }); };
+      head = [
+        { title: it.name },
+        st === 'off' ? { label: '▶ GC no ar', sub: it.duration ? it.duration + ' s' : 'fixo', onClick: () => take(list, it) } : { label: '■ Tirar GC', sub: 'Esc', onClick: () => out(list, it) },
+        { title: 'No ar por' },
+        { label: '5 segundos', onClick: quick(5) }, { label: '15 segundos', onClick: quick(15) }, { label: 'Fixo (até tirar)', onClick: quick(0) },
+        { sep: true },
+        { label: '★ Guardar no banco de GCs', onClick: () => post('/api/guestbook', { name: it.name, role: it.role, duration: it.duration }).then((r) => r.ok && toast(`${it.name} no banco · ${catLabel(r.guest.category)}`)) },
+      ];
+    }
+    openMenu(head.concat(common), x, y);
+  }
+  function openEditor(list, id) {
+    select(list, id);
+    if (edMode !== 'dock' || !editing || editing.id !== id) startEdit(list, id);
+  }
+
+  /* ================================================ Editor: painel/janela */
+  let edMode = ['dock', 'float', 'modal'].includes(localStorage.getItem('gc-edmode')) ? localStorage.getItem('gc-edmode') : 'dock';
+  const edOpen = () => document.body.classList.contains('ed-open');
+  function setEdMode(m) {
+    edMode = m; localStorage.setItem('gc-edmode', m);
+    document.body.classList.remove('ed-dock', 'ed-float', 'ed-modal');
+    document.body.classList.add('ed-' + m);
+    const ed = $('#editor');
+    if (m === 'dock') $('#monitors').parentElement.append(ed); else $('#edSlot').append(ed);
+    if (m === 'float') placeFloat();
+    syncEdWin();
+  }
+  function placeFloat() {
+    const w = $('#edWin');
+    let pos = null; try { pos = JSON.parse(localStorage.getItem('gc-edpos') || 'null'); } catch (e) { pos = null; }
+    const W = Math.min(540, innerWidth - 20);
+    const left = pos ? pos.left : innerWidth - W - 24, top = pos ? pos.top : 96;
+    w.style.left = Math.max(0, Math.min(innerWidth - 120, left)) + 'px';
+    w.style.top = Math.max(0, Math.min(innerHeight - 60, top)) + 'px';
+    if (pos && pos.w) { w.style.width = pos.w + 'px'; w.style.height = pos.h + 'px'; }
+  }
+  function syncEdWin() {
+    const open = edMode !== 'dock' && !!editing;
+    $('#edWin').classList.toggle('open', open);
+    document.body.classList.toggle('ed-open', open);
+    $$('#edModeBtns button').forEach((b) => b.classList.toggle('on', b.dataset.ed === edMode));
+    if (open) { const t = $('#editor h3'); $('#edTitle').textContent = t ? t.textContent.replace(/ON AIR|ATIVO/g, '').trim() : 'Editor'; }
+  }
+  function closeEditor() { editing = null; renderEditor(); previewSelection(); }
+  $('#edClose').addEventListener('click', closeEditor);
+  $('#edBack').addEventListener('mousedown', closeEditor);
+  $$('#edModeBtns button').forEach((b) => b.addEventListener('click', () => setEdMode(b.dataset.ed)));
+  (function dragWin() {
+    const bar = $('#edBar'), w = $('#edWin');
+    let drag = null;
+    bar.addEventListener('mousedown', (e) => {
+      if (edMode !== 'float' || e.target.closest('button')) return;
+      const r = w.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top }; e.preventDefault();
+    });
+    document.addEventListener('mousemove', (e) => { if (!drag) return; w.style.left = Math.max(0, Math.min(innerWidth - 120, e.clientX - drag.dx)) + 'px'; w.style.top = Math.max(0, Math.min(innerHeight - 40, e.clientY - drag.dy)) + 'px'; });
+    const save = () => { const r = w.getBoundingClientRect(); localStorage.setItem('gc-edpos', JSON.stringify({ left: r.left, top: r.top, w: r.width, h: r.height })); };
+    document.addEventListener('mouseup', () => { if (drag) { drag = null; save(); } });
+    new ResizeObserver(() => { if (edMode === 'float' && w.classList.contains('open')) save(); }).observe(w);
+  })();
+  setEdMode(edMode);
+
+  /* ============================================== Barra FIXOS / NO AR */
+  const CHIP_KEY = 'gc-chips-hidden';
+  let chipHidden = new Set(); try { chipHidden = new Set(JSON.parse(localStorage.getItem(CHIP_KEY) || '[]')); } catch (e) { /* ok */ }
+  let chipHideEmpty = localStorage.getItem('gc-chips-hideempty') === '1';
+  const chipKey = (c) => (c.dataset.el ? 'el:' + c.dataset.el : c.dataset.group ? 'gr:' + c.dataset.group : c.dataset.for ? 'gear:' + c.dataset.for : '');
+  const chipName = (c) => (c.dataset.label || c.childNodes[1] && c.childNodes[1].textContent || c.textContent).replace('×', '').trim();
+  function saveChips() { localStorage.setItem(CHIP_KEY, JSON.stringify([...chipHidden])); localStorage.setItem('gc-chips-hideempty', chipHideEmpty ? '1' : '0'); renderChips(); }
+  function addChipClose(c) {
+    if (c.querySelector('.x') || c.classList.contains('gear')) return;
+    c.append(h('span', { class: 'x', title: 'Ocultar da barra (volta em ⋯)', onclick: (e) => { e.stopPropagation(); chipHidden.add(chipKey(c)); saveChips(); toast(`"${chipName(c)}" oculto — ⋯ no fim da barra traz de volta`); } }, '×'));
+    c.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      if (c.dataset.group) return groupChipMenu(c, e.clientX, e.clientY);
+      openMenu([
+        { title: chipName(c) },
+        { label: c.classList.contains('air') ? '■ Tirar do ar' : '▶ Reexibir', onClick: () => c.click() },
+        { label: 'Ocultar da barra', onClick: () => { chipHidden.add(chipKey(c)); saveChips(); } },
+        { label: 'Escolher botões…', onClick: () => chipConfig(e.clientX, e.clientY) },
+      ], e.clientX, e.clientY);
+    });
+  }
+  function applyChipVisibility() {
+    $$('#fixIn .chip').forEach((c) => {
+      const k = chipKey(c);
+      if (c.classList.contains('gear')) { const host = $(`#fixIn .chip[data-el="${c.dataset.for}"]`); c.hidden = !!host && host.hidden; return; }
+      addChipClose(c);
+      c.hidden = chipHidden.has(k) || (chipHideEmpty && c.classList.contains('empty') && !c.classList.contains('air'));
+    });
+    $$('#fixIn .chip.gear').forEach((c) => { const host = $(`#fixIn .chip[data-el="${c.dataset.for}"]`); c.hidden = !!host && host.hidden; });
+    updFixOverflow();
+  }
+  function updFixOverflow() {
+    const f = $('#fixIn'), bar = $('#fixedBar');
+    bar.classList.toggle('ovl', f.scrollLeft > 2);
+    bar.classList.toggle('ovr', f.scrollLeft + f.clientWidth < f.scrollWidth - 2);
+  }
+  function chipConfig(x, y) {
+    const all = $$('#fixIn .chip:not(.gear)');
+    const cb = (label, checked, onChange) => { const i = h('input', { type: 'checkbox' }); i.checked = checked; i.addEventListener('change', () => onChange(i.checked)); return h('label', { class: 'cb' }, i, label); };
+    openMenu([
+      { title: 'Botões da barra' },
+      ...all.map((c) => ({ node: cb(chipName(c), !chipHidden.has(chipKey(c)), (on) => { on ? chipHidden.delete(chipKey(c)) : chipHidden.add(chipKey(c)); saveChips(); }) })),
+      { sep: true },
+      { node: cb('Esconder os que não têm o que reexibir', chipHideEmpty, (on) => { chipHideEmpty = on; saveChips(); }) },
+      { label: 'Mostrar todos', onClick: () => { chipHidden.clear(); chipHideEmpty = false; saveChips(); } },
+    ], x, y);
+  }
+  $('#chipCfg').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); chipConfig(r.right - 240, r.bottom + 4); });
+  $('#fixIn').addEventListener('scroll', updFixOverflow);
+  $('#fixIn').addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $('#fixIn').scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  $('#fxL').addEventListener('click', () => $('#fixIn').scrollBy({ left: -260 }));
+  $('#fxR').addEventListener('click', () => $('#fixIn').scrollBy({ left: 260 }));
+  addEventListener('resize', updFixOverflow);
+  $('#socialGear').addEventListener('click', () => { editing = { list: 'social' }; renderEditor(); });
+
+  /* ======================================================= Banco de GCs */
+  let gtab = localStorage.getItem('gc-gtab') === 'bank' ? 'bank' : 'prod';
+  const gb = { q: '', cat: '', list: [], counts: {}, cats: [], loaded: false };
+  const catInfo = (id) => gb.cats.find((c) => c.id === id) || { label: id, icon: '•' };
+  const catLabel = (id) => catInfo(id).label;
+  function setGTab(t) {
+    gtab = t; localStorage.setItem('gc-gtab', t);
+    $$('.gtabs button').forEach((b) => b.classList.toggle('on', b.dataset.gt === t));
+    $('#guestQuick').hidden = t === 'bank'; $('#guests').hidden = t === 'bank'; $('#gbPane').hidden = t !== 'bank';
+    if (t === 'bank') { loadGB(); setTimeout(() => $('#gbQ').focus(), 30); }
+  }
+  $$('.gtabs button').forEach((b) => b.addEventListener('click', () => setGTab(b.dataset.gt)));
+  let gbT;
+  async function loadGB() {
+    const r = await api('GET', `/api/guestbook?q=${encodeURIComponent(gb.q)}&category=${encodeURIComponent(gb.cat)}`);
+    if (!r.ok) return;
+    gb.list = r.guests; gb.counts = r.counts; gb.cats = r.categories; gb.loaded = true;
+    $('#gbCount').textContent = r.counts.total || '';
+    renderGB();
+  }
+  $('#gbQ').addEventListener('input', () => { gb.q = $('#gbQ').value; clearTimeout(gbT); gbT = setTimeout(loadGB, 120); });
+  $('#gbQ').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && gb.list[0]) { e.preventDefault(); e.shiftKey ? gbToProd(gb.list[0]) : gbTake(gb.list[0]); }
+    if (e.key === 'Escape') { $('#gbQ').value = ''; gb.q = ''; loadGB(); }
+  });
+  function renderGB() {
+    const cats = $('#gbCats'); cats.innerHTML = '';
+    const chip = (id, label, n) => h('button', { class: gb.cat === id ? 'on' : '', onclick: () => { gb.cat = gb.cat === id ? '' : id; loadGB(); } }, label, n !== undefined ? h('b', {}, n) : null);
+    cats.append(chip('', 'Todos', gb.counts.total || 0), chip('favoritos', '★ Favoritos', gb.counts.favoritos || 0), chip('recentes', '🕘 Recentes'), chip('frequentes', '↑ Mais usados'));
+    gb.cats.forEach((c) => { if (gb.counts[c.id] || gb.cat === c.id) cats.append(chip(c.id, `${c.icon} ${c.label}`, gb.counts[c.id] || 0)); });
+    const box = $('#gbList'); box.innerHTML = '';
+    if (!gb.list.length) {
+      box.append(h('div', { class: 'empty' }, gb.q || gb.cat ? 'Nada encontrado.' : 'O banco está vazio. Todo GC que vai ao ar entra aqui sozinho — ou use ＋ e ⇪ para cadastrar.'));
+      return;
+    }
+    const nm = elements && elements.name;
+    gb.list.forEach((g) => {
+      const onAir = nm && nm.visible && nm.data.name === g.name && (nm.data.role || '') === g.role;
+      const ci = catInfo(g.category);
+      box.append(h('div', { class: 'row gbrow' + (onAir ? ' air' : ''), 'data-id': g.id, ondblclick: () => (onAir ? post('/api/name/out') : gbTake(g)),
+        oncontextmenu: (e) => { e.preventDefault(); gbMenu(g, e.clientX, e.clientY); } },
+        h('span', { class: 'grip' }, g.favorite ? h('span', { class: 'fav' }, '★') : ''),
+        h('span', { class: 'num', title: ci.label }, ci.icon),
+        h('span', { class: 'cat', title: g.autoCategory ? 'Categoria automática (pela função)' : 'Categoria escolhida' }, ci.label.toUpperCase().slice(0, 11)),
+        h('div', { class: 'txt' }, h('div', { class: 'main' }, g.name), h('div', { class: 'sub' }, [g.role, g.tags.join(', ')].filter(Boolean).join(' · ') || '—')),
+        h('div', { class: 'badges' }, g.uses ? h('span', { class: 'uses', title: 'Vezes no ar' }, `${g.uses}×`) : null, h('span', { class: 'pill onair' }, 'ON AIR')),
+        h('div', { class: 'acts' },
+          onAir ? h('button', { class: 'out', title: 'Tirar GC', onclick: (e) => { e.stopPropagation(); post('/api/name/out'); } }, '■')
+            : h('button', { class: 'take', title: 'GC no ar', onclick: (e) => { e.stopPropagation(); gbTake(g); } }, '▶'),
+          h('button', { class: 'ghost', title: 'Adicionar aos convidados desta produção', onclick: (e) => { e.stopPropagation(); gbToProd(g); } }, '＋'),
+          h('button', { class: 'ghost', title: 'Mais opções', onclick: (e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); gbMenu(g, r.left - 180, r.bottom + 2); } }, '⋯'))));
+    });
+  }
+  async function gbTake(g, duration) {
+    if (oplock) return lockedToast();
+    const r = await post(`/api/guestbook/${g.id}/take`, duration !== undefined ? { duration } : {});
+    if (r.ok) toast(`${g.name} no ar`);
+  }
+  async function gbToProd(g) {
+    if (!prod) return;
+    const r = await post(`/api/guestbook/${g.id}/to-production`, { production: prodId });
+    if (r.ok) toast(r.existed ? `${g.name} já está nesta produção` : `${g.name} adicionado aos convidados`);
+  }
+  function gbMenu(g, x, y) {
+    openMenu([
+      { title: g.name },
+      { label: '▶ GC no ar', sub: g.duration ? g.duration + ' s' : 'fixo', onClick: () => gbTake(g) },
+      { label: 'No ar por 15 s', onClick: () => gbTake(g, 15) }, { label: 'No ar fixo', onClick: () => gbTake(g, 0) },
+      { sep: true },
+      { label: '＋ Adicionar à produção', onClick: () => gbToProd(g) },
+      { label: g.favorite ? '☆ Tirar dos favoritos' : '★ Favorito', onClick: () => post(`/api/guestbook/${g.id}/favorite`) },
+      { label: '✎ Editar', onClick: () => gbEdit(g) },
+      { sep: true },
+      { label: '✕ Excluir do banco', danger: true, onClick: async () => { if (await GCUI.confirm({ title: `Excluir ${g.name} do banco?`, message: 'Não afeta os convidados já colocados nas produções.', tone: 'danger', confirmText: 'Excluir' })) post(`/api/guestbook/${g.id}/delete`); } },
+    ], x, y);
+  }
+  async function gbEdit(g) {
+    if (!gb.cats.length) await loadGB();
+    const v = await GCUI.prompt({
+      title: g ? `Editar ${g.name}` : 'Novo GC no banco', tone: 'info', confirmText: 'Salvar',
+      message: 'Deixe a categoria em "Automática" para o sistema decidir pela função.',
+      fields: [
+        { key: 'name', label: 'Nome', value: g ? g.name : '' },
+        { key: 'role', label: 'Função / cargo', value: g ? g.role : '' },
+        { key: 'category', label: 'Categoria', value: g && !g.autoCategory ? g.category : 'auto', options: [{ value: 'auto', label: 'Automática (pela função)' }].concat(gb.cats.map((c) => ({ value: c.id, label: `${c.icon} ${c.label}` }))) },
+        { key: 'tags', label: 'Palavras-chave (separadas por vírgula)', value: g ? g.tags.join(', ') : '', placeholder: 'ex.: prefeitura, saúde, entrevista fixa' },
+        { key: 'duration', label: 'Tempo em tela (s, 0 = fixo)', value: String(g ? g.duration : 8) },
+        { key: 'favorite', label: 'Favorito', value: g && g.favorite ? '1' : '0', options: [{ value: '0', label: 'Não' }, { value: '1', label: '★ Sim' }] },
+      ],
+    });
+    if (!v || !v.name.trim()) return;
+    const body = { name: v.name, role: v.role, category: v.category, tags: v.tags, duration: Number(v.duration) || 0, favorite: v.favorite === '1' };
+    const r = await post(g ? `/api/guestbook/${g.id}` : '/api/guestbook', body);
+    if (r.ok) toast(`Salvo · ${catLabel(r.guest.category)}`);
+  }
+  $('#gbNew').addEventListener('click', () => gbEdit(null));
+  $('#gbImport').addEventListener('click', async () => {
+    const v = await GCUI.prompt({ title: 'Importar lista de GCs', tone: 'info', confirmText: 'Importar',
+      message: 'Uma pessoa por linha: Nome — Função (também vale "|", ";" ou tabulação). A categoria é definida pela função.',
+      fields: [{ key: 'text', type: 'textarea', rows: 10, label: 'Lista', placeholder: 'Ana Souza — Prefeita de Itu\nCarlos Lima — Delegado da Polícia Civil\nMaria Santos — Moradora' }] });
+    if (!v || !v.text.trim()) return;
+    const r = await post('/api/guestbook/import', { text: v.text });
+    if (r.ok) toast(`${r.imported} GC(s) importados`);
+  });
+
+  /* ---- sugestões do banco ao cadastrar convidado na produção */
+  let suggEl = null, suggIdx = -1, suggT;
+  function closeSugg() { if (suggEl) { suggEl.remove(); suggEl = null; suggIdx = -1; } }
+  $('#qName').addEventListener('input', () => {
+    clearTimeout(suggT);
+    const q = $('#qName').value.trim();
+    if (q.length < 2) return closeSugg();
+    suggT = setTimeout(async () => {
+      const r = await api('GET', `/api/guestbook?q=${encodeURIComponent(q)}&limit=6`);
+      closeSugg();
+      if (!r.ok || !r.guests.length || $('#qName').value.trim() !== q) return;
+      const rect = $('#qName').getBoundingClientRect();
+      suggEl = h('div', { class: 'sugg', style: `left:${rect.left}px;top:${rect.bottom + 2}px;width:${Math.max(260, rect.width * 2)}px;position:fixed` },
+        r.guests.map((g, i) => h('button', { 'data-i': i, onmousedown: (e) => { e.preventDefault(); pickSugg(g); } }, h('b', {}, g.name), h('small', {}, [g.role, catLabel(g.category)].filter(Boolean).join(' · ')))));
+      suggEl._list = r.guests;
+      document.body.append(suggEl);
+    }, 120);
+  });
+  function pickSugg(g) { $('#qName').value = g.name; $('#qRole').value = g.role; $('#qDur').value = g.duration || 8; closeSugg(); $('#qRole').focus(); }
+  $('#qName').addEventListener('keydown', (e) => {
+    if (!suggEl) return;
+    const items = $$('button', suggEl);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); suggIdx = (suggIdx + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length; items.forEach((b, i) => b.classList.toggle('on', i === suggIdx)); }
+    else if (e.key === 'Enter' && suggIdx >= 0) { e.preventDefault(); pickSugg(suggEl._list[suggIdx]); }
+    else if (e.key === 'Escape') closeSugg();
+  });
+  $('#qName').addEventListener('blur', () => setTimeout(closeSugg, 150));
+
+  /* ---- busca rápida de GC: Ctrl+K ou G */
+  function quickSearch() {
+    if ($('.qs')) return;
+    const inp = h('input', { placeholder: 'Nome, cargo ou categoria…  (Enter = no ar · Shift+Enter = adicionar à produção)', autocomplete: 'off' });
+    const res = h('div', { class: 'res' });
+    let flat = [], idx = 0;
+    const back = h('div', { class: 'qs', onmousedown: (e) => { if (e.target === back) close(); } },
+      h('div', { class: 'box' }, inp, res,
+        h('div', { class: 'foot2' }, h('span', {}, '↑↓ escolher'), h('span', {}, 'Enter no ar'), h('span', {}, 'Shift+Enter adicionar à produção'), h('span', {}, 'Ctrl+Enter editar'), h('span', {}, 'Esc fechar'))));
+    const close = () => { back.remove(); };
+    const draw = () => {
+      res.innerHTML = '';
+      let i = 0;
+      const group = (title, arr, kind) => {
+        if (!arr.length) return;
+        res.append(h('div', { class: 'grp' }, title));
+        arr.forEach((g) => {
+          const my = i++;
+          const ci = kind === 'bank' ? catInfo(g.category) : { icon: 'GC', label: 'Produção' };
+          res.append(h('div', { class: 'it' + (my === idx ? ' on' : ''), onmouseenter: () => { idx = my; draw(); }, onclick: () => act(my, 'take') },
+            h('span', { class: 'cat' }, ci.icon + ' ' + ci.label.slice(0, 10).toUpperCase()), h('div', {}, h('b', {}, g.name), h('small', {}, g.role || '—')),
+            h('small', {}, kind === 'bank' && g.uses ? g.uses + '×' : '')));
+        });
+      };
+      group('Nesta produção', flat.filter((x) => x.kind === 'prod').map((x) => x.g), 'prod');
+      group('Banco de GCs', flat.filter((x) => x.kind === 'bank').map((x) => x.g), 'bank');
+      if (!flat.length) res.append(h('div', { class: 'empty' }, inp.value ? 'Nada encontrado.' : 'Digite para buscar.'));
+      const on = res.querySelector('.it.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+    };
+    const act = async (i, how) => {
+      const x = flat[i]; if (!x) return;
+      close();
+      if (how === 'edit') return x.kind === 'bank' ? gbEdit(x.g) : (setGTab('prod'), openEditor('guests', x.g.id));
+      if (how === 'add') return x.kind === 'bank' ? gbToProd(x.g) : toast('Já está nesta produção');
+      if (x.kind === 'bank') return gbTake(x.g);
+      take('guests', x.g);
+    };
+    let t;
+    const search = () => {
+      clearTimeout(t);
+      t = setTimeout(async () => {
+        const q = inp.value.trim(); const nq = norm(q);
+        const local = (prod ? prod.guests : []).filter((g) => !nq || norm(g.name + ' ' + g.role).includes(nq)).slice(0, 8);
+        const r = await api('GET', `/api/guestbook?q=${encodeURIComponent(q)}&limit=20&category=${q ? '' : 'frequentes'}`);
+        if (r.ok && r.categories) gb.cats = r.categories;
+        const seen = new Set(local.map((g) => norm(g.name + '|' + g.role)));
+        flat = local.map((g) => ({ kind: 'prod', g })).concat((r.guests || []).filter((g) => !seen.has(norm(g.name + '|' + g.role))).map((g) => ({ kind: 'bank', g })));
+        idx = 0; draw();
+      }, 90);
+    };
+    inp.addEventListener('input', search);
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); idx = Math.min(flat.length - 1, idx + 1); draw(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); idx = Math.max(0, idx - 1); draw(); }
+      else if (e.key === 'Enter') { e.preventDefault(); act(idx, e.ctrlKey || e.metaKey ? 'edit' : e.shiftKey ? 'add' : 'take'); }
+    });
+    document.body.append(back);
+    inp.focus(); search();
+  }
+  $('#qsBtn').addEventListener('click', quickSearch);
+
+  /* ===================================================== Redes sociais */
+  const SOC_MAIN = ['whatsapp', 'youtube', 'instagram', 'facebook'];
+  function renderSocialPanel(box) {
+    const d = (elements && elements.social && elements.social.data) || {};
+    const onAir = elements && elements.social && elements.social.visible;
+    const nets = S.parseNetworks(d.networks);
+    const handleOf = (n) => (nets.find((x) => x.network === n) || {}).handle || '';
+    box.append(h('h3', {}, 'Redes sociais', onAir ? h('span', { class: 'pill onair' }, 'ON AIR') : null));
+    const sel = (key, opts, val) => { const e = h('select', { 'data-k': key }, opts.map((o) => h('option', { value: o.id }, o.label))); e.value = val; return e; };
+    const mode = sel('mode', S.SOCIAL_MODES, d.mode && d.mode !== 'single' ? d.mode : 'bar');
+    const pos = sel('position', S.SOCIAL_POSITIONS, d.position || 'top-left');
+    const icons = sel('icons', [{ id: 'marca', label: 'Cores das redes' }, { id: 'tema', label: 'Cor do perfil' }, { id: 'branco', label: 'Fundo branco' }], d.icons || 'marca');
+    const title = h('input', { value: d.title || 'SIGA E PARTICIPE', maxlength: 80 });
+    const text = h('input', { value: d.text || '', maxlength: 160, placeholder: 'ex.: Mande sua foto, vídeo ou denúncia' });
+    const interval = h('input', { type: 'number', min: 2, max: 60, value: d.interval || 4 });
+    const autoOut = h('input', { type: 'number', min: 0, max: 3600, value: d.autoOut || 0 });
+    const rows = SOC_MAIN.map((n) => {
+      const on = h('input', { type: 'checkbox' }); on.checked = !!handleOf(n) || !nets.length;
+      const hd = h('input', { value: handleOf(n), placeholder: { whatsapp: '(11) 99999-0000', youtube: '/seucanal', instagram: '@seuperfil', facebook: '/suapagina' }[n] });
+      const info = S.SOCIAL_NETWORKS[n];
+      return { n, on, hd, el: h('div', { class: 'socrow' }, on, h('span', { style: 'display:flex;align-items:center;gap:6px' }, h('span', { class: 'ic', style: `background:${info.color}` }, info.label[0]), info.label), hd) };
+    });
+    const others = h('textarea', { rows: 2, placeholder: 'Outras (opcional), uma por linha: site | www.seusite.com.br' }, nets.filter((x) => !SOC_MAIN.includes(x.network)).map((x) => `${x.network} | ${x.handle}`).join('\n'));
+    box.append(
+      h('div', { class: 'g2' }, h('div', {}, h('label', { class: 'f' }, 'Formato'), mode), h('div', {}, h('label', { class: 'f' }, 'Posição'), pos)),
+      h('label', { class: 'f' }, 'Título do quadro'), title,
+      h('label', { class: 'f' }, 'Redes (marque e preencha)'), ...rows.map((r) => r.el), others,
+      h('label', { class: 'f' }, 'Chamada (aparece no fim)'), text,
+      h('div', { class: 'g2' }, h('div', {}, h('label', { class: 'f' }, 'Ícones'), icons), h('div', {}, h('label', { class: 'f' }, 'Troca no rodízio (s)'), interval)),
+      h('div', { class: 'g2' }, h('div', {}, h('label', { class: 'f' }, 'Sai sozinho após (s, 0 = não)'), autoOut), h('div', {})));
+    const build = () => {
+      const list = rows.filter((r) => r.on.checked && r.hd.value.trim()).map((r) => `${r.n} | ${r.hd.value.trim()}`)
+        .concat(others.value.split('\n').map((x) => x.trim()).filter(Boolean));
+      const m = mode.value;
+      const first = S.parseNetworks(list)[0] || {};
+      return { mode: m, title: title.value, text: text.value, networks: list, position: pos.value, icons: icons.value, interval: Number(interval.value) || 4, autoOut: Number(autoOut.value) || 0, network: first.network || 'whatsapp', handle: first.handle || '' };
+    };
+    const pv = () => showPreview({ kind: 'social', data: build() }, 'redes sociais');
+    box.addEventListener('input', pv); box.addEventListener('change', pv);
+    box.append(h('div', { class: 'btns' },
+      h('button', { class: 'take', onclick: () => { if (oplock) return lockedToast(); post('/api/social/in', build()); } }, onAir ? 'ATUALIZAR NO AR' : 'NO AR'),
+      onAir ? h('button', { class: 'out', onclick: () => post('/api/social/out') }, 'TIRAR DO AR') : null,
+      h('button', { onclick: async () => { const r = await post('/api/social/update', build()); if (r.ok) toast('Configuração salva'); } }, 'Salvar sem colocar no ar'),
+      h('button', { class: 'ghost', onclick: () => { editing = null; renderEditor(); previewSelection(); } }, 'Fechar')));
+    box.append(h('p', { class: 'hint', style: 'margin-top:12px' }, 'Os ícones que vêm no sistema são genéricos. Para usar as logos oficiais, coloque os arquivos em public/img/social/ com os nomes whatsapp, youtube, instagram e facebook (.svg ou .png) — baixe nas páginas de marca de cada empresa. Também dá para colocar o quadro no espelho: ＋ Redes.'));
+    pv();
+  }
+
+  /* ================================================ OCULTAR / REEXIBIR (break) */
+  let hiddenSt = { active: false, count: 0, elements: [] };
+  let stingerPick = '';
+  let notice = null;
+  const EL_LABEL = (el) => (S.ELEMENT_LABELS && S.ELEMENT_LABELS[el]) || el;
+  function renderBreak() {
+    const b = $('#breakBtn'); const on = !!hiddenSt.active;
+    b.classList.toggle('on', on);
+    b.textContent = on ? `REEXIBIR · ${hiddenSt.count}` : 'OCULTAR';
+    b.title = on ? `REEXIBIR: devolve ao ar ${hiddenSt.elements.map(EL_LABEL).join(', ')} exatamente como estavam (B) · botão direito: opções`
+      : 'OCULTAR: tira tudo do ar com animação e guarda como estava (B) · botão direito: opções';
+    const scr = $('.mon.pgm .screen');
+    let tagEl = scr && scr.querySelector('.mon-break');
+    if (on && scr && !tagEl) { tagEl = h('span', { class: 'mon-break' }); scr.style.position = 'relative'; scr.append(tagEl); }
+    if (tagEl) { if (on) tagEl.textContent = `BREAK · ${hiddenSt.count} OCULTO${hiddenSt.count > 1 ? 'S' : ''}`; else tagEl.remove(); }
+  }
+  async function breakToggle(opts) {
+    if (hiddenSt.active) { if (oplock) return lockedToast(); const r = await post('/api/break/show', opts || {}); if (r.ok) toast(`Reexibido: ${r.executed.filter((x) => x.action === 'in').length} elemento(s)${r.skipped && r.skipped.length ? ' · já no ar: ' + r.skipped.map(EL_LABEL).join(', ') : ''}`); return; }
+    const r = await post('/api/break/hide', opts || {});
+    if (r.ok) toast(`Ocultado: ${r.hidden.count} elemento(s) guardados — REEXIBIR traz de volta`);
+  }
+  $('#breakBtn').addEventListener('click', () => breakToggle());
+  $('#breakBtn').addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const on = hiddenSt.active;
+    openMenu([
+      { title: on ? `Guardados: ${hiddenSt.elements.map(EL_LABEL).join(', ')}` : 'Break' },
+      on ? { label: '▶ REEXIBIR tudo como estava', sub: 'B', onClick: () => breakToggle() } : null,
+      on ? { label: 'Reexibir sem animação', onClick: () => breakToggle({ cut: true }) } : null,
+      { label: on ? 'Ocultar também o que entrou depois' : '■ Ocultar tudo', sub: on ? '' : 'B', onClick: () => post('/api/break/hide') },
+      { label: 'Ocultar tudo, menos a logo', onClick: () => post('/api/break/hide', { keep: ['logo'] }) },
+      { label: 'Ocultar tudo, menos logo e relógio', onClick: () => post('/api/break/hide', { keep: ['logo', 'clock'] }) },
+      { label: 'Ocultar sem animação', onClick: () => post('/api/break/hide', { cut: true }) },
+      on ? { sep: true } : null,
+      on ? { label: '✕ Descartar o que está guardado', danger: true, onClick: async () => { if (await GCUI.confirm({ title: 'Descartar o conteúdo guardado?', message: 'Nada sai do ar; só não será mais possível REEXIBIR o que foi ocultado.', tone: 'danger', confirmText: 'Descartar' })) post('/api/break/discard'); } } : null,
+    ], e.clientX, e.clientY);
+  });
+
+  /* ======================================= Aviso do campo (manchete desligada) */
+  let lastNoticeId = '';
+  function beep() {
+    try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, 0.22].forEach((t) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.0001, a.currentTime + t); g.gain.exponentialRampToValueAtTime(0.18, a.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t + 0.18); o.connect(g).connect(a.destination); o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.2); }); } catch (e) { /* sem áudio */ }
+  }
+  function renderNotice() {
+    const bar = $('#noticeBar');
+    if (!notice) { bar.hidden = true; return; }
+    bar.hidden = false;
+    const hm = new Date(notice.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    $('#ntTitle').textContent = `${notice.name} voltou com a MANCHETE DESLIGADA · ${hm}`;
+    $('#ntText').textContent = notice.prevText ? `A manchete que estava no ar antes do campo não voltou: "${notice.prevText}". Dispare a manchete desejada.` : 'Nenhuma manchete voltou ao ar. Dispare a manchete desejada.';
+    $('#ntRestore').hidden = !(notice.prev && Object.keys(notice.prev).length);
+    if (notice.id !== lastNoticeId) { lastNoticeId = notice.id; beep(); toast(`${notice.name} pediu para voltar com a manchete desligada`, true); }
+  }
+  $('#ntOk').addEventListener('click', () => post('/api/notice/dismiss'));
+  $('#ntRestore').addEventListener('click', () => { if (oplock) return lockedToast(); post('/api/notice/restore'); });
+
+  /* ======================================= Stinger: escolher o estilo (sem tocar) */
+  function renderStingerPick() {
+    const st = S.STINGER_STYLES.find((x) => x.id === stingerPick);
+    $('#stPickLbl').textContent = st ? st.label.split(/[ (]/)[0].toUpperCase() : '';
+    $('#stingerBtn').title = `Toca o stinger · estilo: ${st ? st.label : 'o do perfil/variação'} · ▾ escolhe o estilo sem tocar`;
+  }
+  function stingerMenu(x, y) {
+    const pick = (id) => post('/api/stinger/select', { transition: id }).then((r) => r.ok && toast(id ? `Stinger selecionado: ${S.STINGER_STYLES.find((s2) => s2.id === id).label} (não tocou)` : 'Stinger: volta ao estilo do perfil'));
+    openMenu([
+      { title: 'Estilo do stinger — só seleciona' },
+      { label: (stingerPick ? '' : '✓ ') + 'Automático', sub: 'o do perfil/variação', onClick: () => pick('') },
+      ...S.STINGER_STYLES.map((st) => ({ label: (st.id === stingerPick ? '✓ ' : '') + st.label, onClick: () => pick(st.id) })),
+      { sep: true },
+      { label: '◆ Tocar agora', onClick: () => post('/api/stinger/in') },
+    ], x, y);
+  }
+  $('#stingerPick').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); stingerMenu(r.left - 120, r.bottom + 4); });
+
+  /* ======================================= Adicionar à barra FIXOS */
+  const FIX_PRESETS = [
+    ['Ticker + relógio', ['ticker', 'clock']], ['Ticker', ['ticker']], ['Relógio', ['clock']], ['Logo', ['logo']],
+    ['Tag / selo', ['tag']], ['Título', ['title']], ['Crédito', ['credit']], ['Ao vivo', ['live']],
+    ['Contagem', ['countdown']], ['Redes sociais', ['social']], ['Dados', ['infobox']], ['Vazio (montar no editor)', []],
+  ];
+  async function createFixed(name, items) {
+    if (!prod) return;
+    const r = await post(`${base()}/groups`, { name, structural: true, stagger: 120, items });
+    if (!r.ok) return;
+    toast(`"${name}" adicionado aos FIXOS — ajuste o conteúdo no editor`);
+    setTimeout(() => { editing = { list: 'groups', id: r.item.id }; groupDraft = null; renderEditor(); }, 150);
+  }
+  function fixMenu(x, y) {
+    const others = prod ? prod.groups.filter((g) => !g.structural) : [];
+    const cur = sel && sel.list === 'items' && sel.id ? findItem('items', sel.id) : null;
+    openMenu([
+      { title: 'Adicionar à barra FIXOS' },
+      { label: '＋ Novo fixo…', sub: 'ticker, relógio, logo, tag…', onClick: () => openMenu([{ title: 'Novo fixo com' }].concat(FIX_PRESETS.map(([n, ks]) => ({ label: n, onClick: () => createFixed(n, ks.map((k) => ({ kind: k }))) }))), x, y) },
+      cur ? { label: '📌 Fixar o item selecionado do espelho', sub: (P.summary(cur).main || '').slice(0, 30), onClick: () => createFixed((cur.label || P.summary(cur).main || 'Fixo').slice(0, 40), [{ kind: cur.kind, data: cur.data }]) } : null,
+      others.length ? { title: 'Tornar fixo um grupo existente' } : null,
+      ...others.map((g) => ({ label: '⚑ ' + g.name, sub: P.summary(g).sub, onClick: () => post(`${base()}/groups/${g.id}`, { structural: true }).then((r) => r.ok && toast(`"${g.name}" agora é fixo`)) })),
+      { sep: true },
+      { label: 'Dica: no espelho, botão direito → "Fixar na barra FIXOS"', disabled: true },
+    ], x, y);
+  }
+  $('#fixAdd').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); fixMenu(r.left, r.bottom + 4); });
+  function groupChipMenu(c, x, y) {
+    const g = prod && prod.groups.find((gg) => gg.id === c.dataset.group); if (!g) return;
+    openMenu([
+      { title: g.name },
+      { label: stateOf('groups', g) === 'off' ? '▶ Ligar' : '■ Desligar', onClick: () => post(`${base()}/groups/${g.id}/toggle`) },
+      { label: '✎ Editar o fixo', onClick: () => { editing = { list: 'groups', id: g.id }; groupDraft = null; renderEditor(); } },
+      { label: '⚑ Deixar de ser fixo', sub: 'volta para Grupos', onClick: () => post(`${base()}/groups/${g.id}`, { structural: false }) },
+      { label: 'Ocultar da barra', onClick: () => { chipHidden.add(chipKey(c)); saveChips(); } },
+      { sep: true },
+      { label: '＋ Adicionar outro fixo…', onClick: () => fixMenu(x, y) },
+    ], x, y);
+  }
+
+  /* ---- aba do navegador mostra quando há algo no ar (útil com a aba em segundo plano) */
+  function tabTally() {
+    const live = elements && ['headline', 'name', 'breaking', 'live', 'social', 'infobox', 'quote'].some((el) => elements[el] && elements[el].visible);
+    const t = (live ? '● NO AR · ' : '') + 'RC Produção';
+    if (document.title !== t) document.title = t;
+  }
+  setGTab(gtab);
+  api('GET', '/api/guestbook/categories').then((r) => { if (r.ok) { gb.cats = r.categories; $('#gbCount').textContent = r.counts.total || ''; } });
 
   /* ------------------------------------------------- Travar operação */
   function lockedToast() { toast('Operação travada — clique em 🔒 ou tecle L para liberar', true); }
@@ -1469,14 +2191,31 @@
     box.append(h('label', { class: 'f' }, 'Tema'));
     box.append(h('div', { class: 'themes' }, GCTheme.THEMES.map((t) => h('button', {
       class: 'theme' + (t.id === cur.theme ? ' on' : ''),
-      onclick: () => { GCTheme.set({ theme: t.id, [t.dark ? 'lastDark' : 'lastLight']: t.id }); renderEditor(); },
+      onclick: () => { GCTheme.set(Object.assign({ theme: t.id, [t.dark ? 'lastDark' : 'lastLight']: t.id }, t.apple ? { accent: 'azul' } : {})); renderEditor(); },
     }, h('span', { class: 'sw' }, t.sw.map((c) => h('i', { style: `background:${c}` }))), h('b', {}, t.label), h('small', {}, t.desc)))));
     box.append(h('label', { class: 'f', style: 'margin-top:12px' }, 'Cor de destaque (seleção e botões ativos)'));
     box.append(h('div', { class: 'accents' }, GCTheme.ACCENTS.map((a) => h('button', {
       class: 'accent' + (a.id === cur.accent ? ' on' : ''), title: a.label, style: `background:${a.color}`,
       onclick: () => { GCTheme.set({ accent: a.id }); renderEditor(); },
     }))));
-    box.append(h('p', { class: 'hint', style: 'margin-top:12px' }, 'Verde e vermelho continuam reservados para PREVIEW e NO AR em todos os temas. O botão ◐ no topo alterna rapidamente entre o último tema claro e o último escuro. Use Ctrl + / Ctrl − do navegador para aumentar ou reduzir a interface.'));
+    // cores dos botões de ação
+    box.append(h('label', { class: 'f', style: 'margin-top:14px' }, 'Cores dos botões (colocar no ar · tirar · limpar)'));
+    box.append(h('div', { class: 'themes' }, GCTheme.BUTTONS.map((b) => {
+      const c = b.id === 'custom' ? Object.assign({ take: '#1f6fd1', out: '#4a525e', danger: '#b3121f' }, cur.btn || {}) : b;
+      return h('button', { class: 'theme' + ((cur.buttons || 'azul') === b.id ? ' on' : ''), onclick: () => { GCTheme.set({ buttons: b.id }); renderEditor(); } },
+        h('span', { class: 'sw' }, h('i', { style: `background:${c.take}` }), h('i', { style: `background:${c.out}` }), h('i', { style: `background:${c.danger}` })), h('b', {}, b.label));
+    })));
+    if (cur.buttons === 'custom') {
+      const c = Object.assign({ take: '#1f6fd1', out: '#4a525e', danger: '#b3121f' }, cur.btn || {});
+      const pick = (k, label) => { const i = h('input', { type: 'color', value: c[k], style: 'height:32px;padding:2px' }); i.addEventListener('input', () => { GCTheme.set({ btn: Object.assign({}, GCTheme.get().btn || c, { [k]: i.value }) }); }); return h('div', {}, h('label', { class: 'f' }, label), i); };
+      box.append(h('div', { class: 'g2', style: 'grid-template-columns:1fr 1fr 1fr' }, pick('take', 'No ar ▶'), pick('out', 'Tirar ■'), pick('danger', 'Limpar / excluir')));
+    }
+    box.append(h('div', { class: 'btns', style: 'margin-top:10px' }, h('button', { class: 'take' }, '▶ NO AR'), h('button', { class: 'out' }, '■ TIRAR'), h('button', { class: 'danger' }, 'LIMPAR TUDO')));
+    // onde o editor aparece
+    box.append(h('label', { class: 'f', style: 'margin-top:14px' }, 'Onde o editor aparece'));
+    box.append(h('div', { class: 'themes' }, [['dock', 'Painel', 'abaixo do Programa (padrão)'], ['float', 'Janela', 'solta, arrastável e redimensionável'], ['modal', 'Modal', 'centralizado, por cima de tudo']].map(([id, label, desc]) =>
+      h('button', { class: 'theme' + (edMode === id ? ' on' : ''), onclick: () => { setEdMode(id); renderEditor(); } }, h('b', {}, label), h('small', {}, desc)))));
+    box.append(h('p', { class: 'hint', style: 'margin-top:12px' }, 'Na Janela e no Modal, clicar num item só mostra no PREVIEW; para editar use ✎, a tecla E ou o botão direito → Editar. Verde e vermelho dos monitores continuam reservados para PREVIEW e NO AR. O botão ◐ no topo alterna entre o último tema claro e o último escuro. Ctrl + / Ctrl − do navegador aumentam ou reduzem a interface.'));
   }
 
   /* --------------------------------------------------------- Rodízio */
@@ -1579,7 +2318,7 @@
       ['Esc', 'tirar do ar'], ['Espaço', 'próximo item do espelho'], ['Duplo clique', 'no ar / tirar do ar'], ['1…9', 'GC do convidado'],
       ['Alt + 1 · 2 · 3', 'variação NORMAL / URGENTE / CRÍTICO'], ['Alt + Shift + 1 · 2 · 3', 'variação com stinger'],
       ['E', 'editar'], ['Del', 'excluir'], ['N', 'novo convidado'], ['/', 'buscar no espelho'], ['R', 'rodízio automático'],
-      ['F', 'monitores ampliados'], ['L', 'travar / liberar a operação'], ['Ctrl + S', 'salvar no editor'], ['Shift + Esc', 'LIMPAR TUDO (funciona mesmo travado)'], ['?', 'esta lista'],
+      ['F', 'monitores ampliados'], ['L', 'travar / liberar a operação'], ['Ctrl + S', 'salvar no editor'], ['B', 'OCULTAR tudo (break) / REEXIBIR como estava'], ['G · Ctrl + K', 'busca rápida de GC'], ['Shift + Esc', 'LIMPAR TUDO (funciona mesmo travado)'], ['?', 'esta lista'],
     ];
     const back = h('div', { class: 'gcui-back', onclick: (e) => { if (e.target === back) close(); } },
       h('div', { class: 'gcui-card', style: 'width:min(560px, calc(100vw - 40px))' },
@@ -1601,6 +2340,11 @@
     const onState = (e) => {
       const st = JSON.parse(e.data);
       elements = st.elements;
+      if (st.hidden) { hiddenSt = st.hidden; renderBreak(); }
+      if ('notice' in st) { notice = st.notice; renderNotice(); }
+      if (typeof st.stingerPick === 'string' && st.stingerPick !== stingerPick) { stingerPick = st.stingerPick; renderStingerPick(); }
+      tabTally();
+      if (gtab === 'bank' && gb.loaded) renderGB();
       if (st.serverTime) clockOffset = st.serverTime - Date.now();
       if (st.rotation) rotation = st.rotation;
       fixedFx = st.effects || {};
@@ -1633,6 +2377,9 @@
       if (look.profile !== activeProfile || (look.variation || 'normal') !== activeVariation) { activeProfile = look.profile; activeVariation = look.variation || 'normal'; $('#profSel').value = activeProfile; renderProfileButtons(); renderProgramCaption(); }
     });
     es.addEventListener('rotation', (e) => { rotation = JSON.parse(e.data); if (rotation.serverTime) clockOffset = rotation.serverTime - Date.now(); renderRotationBar(); if (prod) LISTS.forEach(renderList); if (editing && editing.list === 'rotation') renderEditor(); });
+    es.addEventListener('notice', (e) => { notice = JSON.parse(e.data); renderNotice(); });
+    es.addEventListener('hidden', (e) => { hiddenSt = JSON.parse(e.data); renderBreak(); });
+    es.addEventListener('guestbook', () => { clearTimeout(gbT); gbT = setTimeout(() => { if (gtab === 'bank') loadGB(); else api('GET', '/api/guestbook/categories').then((r) => { if (r.ok) { gb.cats = r.categories; $('#gbCount').textContent = r.counts.total || ''; } }); }, 150); });
     es.addEventListener('production', (e) => {
       const d = JSON.parse(e.data);
       clearTimeout(refT);

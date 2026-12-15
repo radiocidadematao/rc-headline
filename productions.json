@@ -10,12 +10,14 @@
         "kind": "manchete",
         "label": "Abertura",
         "notes": "",
+        "color": "",
         "data": {
           "title": "Cidade",
           "sub": "",
           "headline": "Prefeitura anuncia novo plano de mobilidade | Obras na Avenida Central começam em março",
           "mode": "auto",
-          "urgent": false,
+          "flag": "",
+          "stinger": false,
           "variation": "",
           "profile": ""
         }
@@ -25,12 +27,14 @@
         "kind": "manchete",
         "label": "VT 1 — Incêndio",
         "notes": "",
+        "color": "",
         "data": {
           "title": "Urgente",
           "sub": "",
           "headline": "Incêndio atinge depósito no bairro Industrial | Bombeiros controlam as chamas",
           "mode": "auto",
-          "urgent": true,
+          "flag": "urgente",
+          "stinger": false,
           "variation": "",
           "profile": ""
         }
@@ -40,6 +44,7 @@
         "kind": "live",
         "label": "Link — Ana Lima",
         "notes": "",
+        "color": "",
         "data": {
           "kind": "aovivo",
           "label": "",
@@ -54,12 +59,14 @@
         "kind": "manchete",
         "label": "VT 2 — Saúde",
         "notes": "",
+        "color": "",
         "data": {
           "title": "Saúde",
           "sub": "",
           "headline": "Campanha de vacinação é ampliada para todas as idades",
           "mode": "auto",
-          "urgent": false,
+          "flag": "",
+          "stinger": false,
           "variation": "",
           "profile": ""
         }
@@ -69,6 +76,7 @@
         "kind": "breaking",
         "label": "Plantão — explosão",
         "notes": "",
+        "color": "",
         "data": {
           "label": "URGENTE",
           "text": "Explosão atinge fábrica na zona industrial",
@@ -81,6 +89,7 @@
         "kind": "infobox",
         "label": "Previsão do tempo",
         "notes": "",
+        "color": "",
         "data": {
           "title": "Previsão do tempo",
           "rows": [
@@ -96,6 +105,7 @@
         "kind": "quote",
         "label": "Fala do secretário",
         "notes": "",
+        "color": "",
         "data": {
           "text": "Vamos reabrir a avenida ainda nesta semana, assim que a perícia terminar.",
           "author": "João Mendes",
@@ -107,10 +117,17 @@
         "kind": "social",
         "label": "WhatsApp da redação",
         "notes": "",
+        "color": "",
         "data": {
+          "mode": "single",
+          "title": "SIGA E PARTICIPE",
+          "networks": [],
           "network": "whatsapp",
           "handle": "(11) 99999-0000",
-          "text": "Envie sua denúncia"
+          "text": "Envie sua denúncia",
+          "position": "top-left",
+          "icons": "marca",
+          "interval": 4
         }
       },
       {
@@ -118,6 +135,7 @@
         "kind": "credit",
         "label": "Imagens do incêndio",
         "notes": "",
+        "color": "",
         "data": {
           "prefix": "Imagens",
           "text": "Cinegrafista amador"
@@ -128,12 +146,14 @@
         "kind": "manchete",
         "label": "Entrevista — trânsito",
         "notes": "",
+        "color": "",
         "data": {
           "title": "Trânsito",
           "sub": "Ao vivo",
           "headline": "Moradores cobram semáforo no cruzamento da Rua 7 | Prefeitura promete estudo",
           "mode": "auto",
-          "urgent": false,
+          "flag": "",
+          "stinger": false,
           "variation": "",
           "profile": ""
         }
@@ -143,6 +163,7 @@
         "kind": "countdown",
         "label": "Volta do intervalo",
         "notes": "",
+        "color": "",
         "data": {
           "label": "Voltamos em",
           "mode": "down",
@@ -157,6 +178,7 @@
         "kind": "ticker",
         "label": "Ticker do dia",
         "notes": "",
+        "color": "",
         "data": {
           "items": [
             "Feira do produtor neste sábado na Praça da Matriz",
@@ -172,6 +194,7 @@
         "id": "gc-pfbrd50",
         "kind": "gc",
         "notes": "",
+        "color": "",
         "name": "Carla Abu Câmbio",
         "role": "Apresentadora",
         "duration": 8
@@ -180,6 +203,7 @@
         "id": "gc-uohz8ks",
         "kind": "gc",
         "notes": "",
+        "color": "",
         "name": "João Mendes",
         "role": "Secretário de Obras",
         "duration": 8
@@ -188,6 +212,7 @@
         "id": "gc-a40i4dm",
         "kind": "gc",
         "notes": "",
+        "color": "",
         "name": "Dra. Marta Silva",
         "role": "Secretária de Saúde",
         "duration": 8
@@ -196,6 +221,7 @@
         "id": "gc-xi7hfsf",
         "kind": "gc",
         "notes": "",
+        "color": "",
         "name": "Cap. Ricardo Alves",
         "role": "Corpo de Bombeiros",
         "duration": 8
@@ -204,6 +230,7 @@
         "id": "gc-tdk6czp",
         "kind": "gc",
         "notes": "",
+        "color": "",
         "name": "Seu Antônio",
         "role": "Morador do bairro Industrial",
         "duration": 6
@@ -217,12 +244,14 @@
         "structural": true,
         "stagger": 120,
         "notes": "",
+        "color": "",
         "items": [
           {
             "id": "gm-tk",
             "kind": "ticker",
             "label": "",
             "notes": "",
+            "color": "",
             "data": {
               "items": [
                 "Feira do produtor neste sábado na Praça da Matriz",
@@ -237,6 +266,7 @@
             "kind": "clock",
             "label": "",
             "notes": "",
+            "color": "",
             "data": {
               "format": "HH:mm A",
               "timezone": "America/Sao_Paulo"
@@ -251,12 +281,14 @@
         "structural": true,
         "stagger": 0,
         "notes": "",
+        "color": "",
         "items": [
           {
             "id": "gm-lg",
             "kind": "logo",
             "label": "",
             "notes": "",
+            "color": "",
             "data": {
               "src": "img/a-voz-da-cidade.png"
             }
@@ -270,12 +302,14 @@
         "structural": false,
         "stagger": 120,
         "notes": "",
+        "color": "",
         "items": [
           {
             "id": "gm-tg",
             "kind": "tag",
             "label": "",
             "notes": "",
+            "color": "",
             "data": {
               "text": "URGENTE",
               "variant": "pulse"
@@ -286,6 +320,7 @@
             "kind": "ticker",
             "label": "",
             "notes": "",
+            "color": "",
             "data": {
               "items": [
                 "Incêndio atinge depósito no bairro Industrial",
@@ -299,6 +334,7 @@
             "kind": "clock",
             "label": "",
             "notes": "",
+            "color": "",
             "data": {
               "format": "HH:mm A",
               "timezone": "America/Sao_Paulo"
@@ -307,7 +343,7 @@
         ]
       }
     ],
-    "lastTaken": "it-9c2jg8o",
-    "updatedAt": 1797207100776
+    "lastTaken": "it-pums4wf",
+    "updatedAt": 1797325802519
   }
 }

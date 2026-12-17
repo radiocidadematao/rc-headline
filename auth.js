@@ -20,16 +20,18 @@ const crypto = require('crypto');
 
 const ROLES = {
   admin:     { label: 'Administrador', home: '/producao', desc: 'Tudo, inclusive usuários' },
-  operador:  { label: 'Operador',      home: '/producao', desc: 'Produção, painel, comerciais e campo' },
-  comercial: { label: 'Comercial',     home: '/comerciais', desc: 'Cadastro e disparo de comerciais' },
-  campo:     { label: 'Campo',         home: '/campo', desc: 'Página de campo (celular)' },
+  operador:  { label: 'Operador',      home: '/producao', desc: 'Produção, painel, programador, comerciais e campo' },
+  comercial: { label: 'Comercial',     home: '/comerciais', desc: 'Cadastro e disparo de comerciais; programação de VTs comerciais; marca d\'água' },
+  campo:     { label: 'Campo',         home: '/campo', desc: 'Página de campo e marca d\'água (celular)' },
 };
 /** Páginas protegidas e quem pode abrir cada uma (playout e login são livres). */
 const PAGES = {
   'producao.html':   ['admin', 'operador'],
   'control.html':    ['admin', 'operador'],
   'comerciais.html': ['admin', 'operador', 'comercial'],
+  'programador.html': ['admin', 'operador', 'comercial'],
   'campo.html':      ['admin', 'operador', 'campo'],
+  'marcadagua.html': ['admin', 'operador', 'comercial', 'campo'],
   'usuarios.html':   ['admin', 'operador', 'comercial', 'campo'],
 };
 const PUBLIC_PAGES = new Set(['playout.html', 'login.html']);

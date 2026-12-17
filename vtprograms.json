@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "settings": {
+    "enabled": true
+  },
+  "vts": [
+    {
+      "id": "exemplo-materia",
+      "name": "Exemplo — Matéria da enchente",
+      "category": "materia",
+      "match": "EXEMPLO_MATERIA.mp4",
+      "duration": 90,
+      "active": true,
+      "validFrom": "",
+      "validUntil": "",
+      "entry": "keep",
+      "endHideHeadline": true,
+      "offset": 0,
+      "client": "",
+      "notes": "VT de exemplo. Renomeie um vídeo para EXEMPLO_MATERIA.mp4 no vMix (ou use \"Testar no ar\") para ver os gráficos entrando sozinhos.",
+      "cues": [
+        {
+          "id": "cue-4c4ab455",
+          "kind": "credit",
+          "start": 3,
+          "dur": 6,
+          "label": "",
+          "enabled": true,
+          "gb": "",
+          "notes": "",
+          "data": {
+            "prefix": "IMAGENS",
+            "text": "CINEGRAFISTA AMADOR"
+          }
+        },
+        {
+          "id": "cue-423b8d3f",
+          "kind": "gc",
+          "start": 12,
+          "dur": 6,
+          "label": "",
+          "enabled": true,
+          "gb": "",
+          "notes": "",
+          "data": {
+            "name": "Ana Souza",
+            "role": "Prefeita"
+          }
+        },
+        {
+          "id": "cue-05006dc3",
+          "kind": "manchete",
+          "start": 25,
+          "dur": 10,
+          "label": "",
+          "enabled": true,
+          "gb": "",
+          "notes": "",
+          "data": {
+            "title": "Enchente",
+            "sub": "",
+            "headline": "Rio sobe 3 metros | Defesa Civil mantém alerta",
+            "mode": "auto",
+            "flag": "",
+            "stinger": false,
+            "variation": "",
+            "profile": ""
+          }
+        },
+        {
+          "id": "cue-a3bfa24d",
+          "kind": "gc",
+          "start": 40,
+          "dur": 6,
+          "label": "",
+          "enabled": true,
+          "gb": "",
+          "notes": "",
+          "data": {
+            "name": "Carlos Lima",
+            "role": "Coordenador da Defesa Civil"
+          }
+        },
+        {
+          "id": "cue-0befa718",
+          "kind": "tag",
+          "start": 55,
+          "dur": 8,
+          "label": "",
+          "enabled": true,
+          "gb": "",
+          "notes": "",
+          "data": {
+            "text": "AO VIVO",
+            "variant": "aovivo"
+          }
+        },
+        {
+          "id": "cue-ffe8ee39",
+          "kind": "gc",
+          "start": 70,
+          "dur": 6,
+          "label": "",
+          "enabled": true,
+          "gb": "",
+          "notes": "",
+          "data": {
+            "name": "Maria Santos",
+            "role": "Moradora do bairro"
+          }
+        }
+      ],
+      "markers": [
+        {
+          "t": 12,
+          "label": "sonora prefeita"
+        },
+        {
+          "t": 40,
+          "label": "sonora Defesa Civil"
+        }
+      ],
+      "rev": 1,
+      "createdAt": "2026-12-16T18:50:39.984Z",
+      "createdBy": "RC Headline (exemplo)",
+      "updatedAt": "2026-12-16T18:50:39.983Z",
+      "updatedBy": "RC Headline (exemplo)"
+    },
+    {
+      "id": "exemplo-comercial",
+      "name": "Exemplo — Comercial 30s",
+      "category": "comercial",
+      "match": "EXEMPLO_COMERCIAL*",
+      "duration": 30,
+      "active": true,
+      "validFrom": "",
+      "validUntil": "",
+      "entry": "hideAll",
+      "endHideHeadline": true,
+      "offset": 0,
+      "client": "",
+      "notes": "",
+      "cues": [
+        {
+          "id": "cue-a722cbfc",
+          "kind": "manchete",
+          "start": 2,
+          "dur": 12,
+          "label": "",
+          "enabled": true,
+          "gb": "",
+          "notes": "",
+          "data": {
+            "title": "OFERTA DA SEMANA",
+            "sub": "",
+            "headline": "Tudo com 30% de desconto | Só até domingo",
+            "mode": "auto",
+            "flag": "",
+            "stinger": false,
+            "variation": "",
+            "profile": ""
+          }
+        },
+        {
+          "id": "cue-878bc3af",
+          "kind": "ticker",
+          "start": 2,
+          "dur": 26,
+          "label": "",
+          "enabled": true,
+          "gb": "",
+          "notes": "",
+          "data": {
+            "items": [
+              "Aberto todos os dias até 22h",
+              "Entrega grátis acima de R$ 150"
+            ],
+            "speed": 150
+          }
+        }
+      ],
+      "markers": [],
+      "rev": 1,
+      "createdAt": "2026-12-16T18:50:39.986Z",
+      "createdBy": "RC Headline (exemplo)",
+      "updatedAt": "2026-12-16T18:50:39.986Z",
+      "updatedBy": "RC Headline (exemplo)"
+    }
+  ]
+}

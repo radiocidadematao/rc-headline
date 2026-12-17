@@ -21,6 +21,9 @@ const P = require('./public/js/gc-production.js');
 const ROOT = __dirname;
 const AUTH = require('./auth');
 const GB = require('./guestbook');
+const VT = require('./vtauto');
+const R = require('./render');        // ffmpeg + Chrome sem janela: exportações e fila de render
+const WM = require('./watermark');    // módulo de marca d'água (fotos e vídeos)       // programador de GC automático (VT no PGM do vMix)
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const FILES = {
   config: path.join(ROOT, 'config.json'),
@@ -372,6 +375,19 @@ function computeLook(p, v, overrides) {
     overrides: overrides || {}, vars,
   };
 }
+/** Visual e dados de um perfil + variação (para exportar gráficos fora do ar). Sem perfil: o que está no ar. */
+function lookFor(profileId, variation) {
+  const cur = state.look;
+  const pid = profileId && profiles[profileId] ? profileId : cur.profile;
+  const v = S.toVariation(variation) || (profileId && profiles[profileId] && profileId !== cur.profile ? 'normal' : cur.variation);
+  const same = pid === cur.profile && v === cur.variation;
+  const p = profiles[pid] || profiles.normal;
+  const look = same ? effectiveLook() : computeLook(p, v, {});
+  const pd = same ? {} : profileData(p, v);
+  const elements = {};
+  for (const el of S.ELEMENTS) elements[el] = { visible: false, data: { ...JSON.parse(JSON.stringify(state.elements[el].data)), ...(pd[el] || {}) } };
+  return { look, snapshot: { look, elements, groups: config.groups, socialIcons: getSocialIcons(), serverTime: Date.now() } };
+}
 /** Dados padrão (efeitos, textos de tag...) de um perfil + variação. */
 function profileData(p, v) {
   const L = variationLayer(p, v);
@@ -416,6 +432,7 @@ function publicState() {
     rotation: rotationInfo(),
     hidden: hiddenInfo(),
     notice: state.notice,
+    vtauto: VT.status(),
     stingerPick: state.stingerPick,
     effects: state.saved.effects,
     updatedAt: state.updatedAt,
@@ -656,7 +673,9 @@ function run(cmds, source) {
   }
   persist();
   broadcastState();
-  return events.filter((e) => e.type === 'command').map(({ element, action, requested, delay, cut }) => ({ element, action, requested, delay, cut }));
+  const done = events.filter((e) => e.type === 'command');
+  try { VT.onRun(done, source); } catch (e) { console.error('[programador] gancho:', e.message); }
+  return done.map(({ element, action, requested, delay, cut }) => ({ element, action, requested, delay, cut }));
 }
 
 /* ============================================================ As-run */
@@ -962,6 +981,7 @@ function takeoverStart(kind, params, source) {
   const fresh = !cur;
   const now = Date.now();
   const cmds = [];
+  if (fresh) VT.beforeTakeover(source);
   if (fresh) {
     state.suspended = { elements: JSON.parse(JSON.stringify(state.elements)), look: JSON.parse(JSON.stringify(state.look)), at: now };
     cmds.push({ group: 'all', action: 'out', cut: S.toBool(params.cut || false) });
@@ -1066,7 +1086,7 @@ function hiddenInfo() {
 function breakHide(source, opts = {}) {
   const keep = new Set((Array.isArray(opts.keep) ? opts.keep : String(opts.keep || '').split(',')).map((x) => String(x).trim()).filter(Boolean));
   const now = Date.now();
-  const vis = S.ELEMENTS.filter((el) => el !== 'stinger' && !keep.has(el) && state.elements[el].visible);
+  const vis = S.ELEMENTS.filter((el) => el !== 'stinger' && !keep.has(el) && state.elements[el].visible && !VT.isOwned(el));
   if (!vis.length) {
     if (state.hidden) return { executed: [], hidden: hiddenInfo() };
     throw new ApiError(400, 'não há nada no ar para ocultar');
@@ -1193,6 +1213,7 @@ function exportProject() {
     look: state.look, saved: state.saved, elements, profiles, presets, productions,
     commercials: { clients: commercialClients() },
     guestbook: { guests: GB.all() },
+    vtprograms: { vts: VT.all() },
   };
 }
 
@@ -1200,6 +1221,7 @@ function importProject(pj, source) {
   if (typeof pj === 'string') { try { pj = JSON.parse(pj); } catch (e) { throw new ApiError(400, 'arquivo JSON inválido'); } }
   if (!pj || pj.format !== 'rc-headline-project') throw new ApiError(400, 'o arquivo não é um projeto do RC Headline');
   rotationStop('projeto carregado', source);
+  VT.onReset();
   run([{ group: 'all', action: 'out', cut: true }], source);
   for (const t of Object.values(timers)) clearTimeout(t);
 
@@ -1238,6 +1260,7 @@ function importProject(pj, source) {
   state.saved = { logo: pj.saved && pj.saved.logo ? logoPos(pj.saved.logo) : null, effects: sanitizeEffects(pj.saved && pj.saved.effects), commercialIdx: {} };
   if (pj.commercials && Array.isArray(pj.commercials.clients)) saveCommercials(pj.commercials.clients);
   if (pj.guestbook && Array.isArray(pj.guestbook.guests)) GB.replaceAll(pj.guestbook.guests);
+  if (pj.vtprograms && Array.isArray(pj.vtprograms.vts)) VT.replaceAll(pj.vtprograms.vts);
   state.takeover = null; state.suspended = null; clearTimeout(timers.takeover);
   state.elements = freshElements();
   for (const el of S.ELEMENTS) {
@@ -1292,6 +1315,8 @@ async function readParams(req, url) {
       const type = String(req.headers['content-type'] || '');
       if (type.includes('application/x-www-form-urlencoded')) {
         for (const [k, v] of new URLSearchParams(raw)) add(k, v);
+      } else if (type.includes('xml') || raw.trimStart().startsWith('<')) {
+        params.xml = raw;                       // XML do vMix enviado direto pelo RC Controle
       } else {
         let body;
         try { body = JSON.parse(raw); } catch (e) { throw new ApiError(400, 'JSON inválido no corpo da requisição'); }
@@ -1336,6 +1361,7 @@ function whoIs(req, url, params) {
   if (config.token && given.includes(config.token)) return { kind: 'token', scope: 'main', name: 'token' };
   if (config.commercialToken && given.includes(config.commercialToken)) return { kind: 'token', scope: 'commercial', name: 'token comercial' };
   if (config.fieldToken && given.includes(config.fieldToken)) return { kind: 'token', scope: 'field', name: 'token de campo' };
+  if (config.vmixToken && given.includes(config.vmixToken)) return { kind: 'token', scope: 'vmix', name: 'token do vMix' };
   return null;
 }
 /**
@@ -1351,8 +1377,8 @@ function allowed(who, area) {
   if (r === 'admin') return true;
   if (area === 'users') return false;
   if (r === 'operador' || area === 'read') return true;
-  if (r === 'comercial') return area === 'commercial' || area === 'commercials';
-  if (r === 'campo') return area === 'field';
+  if (r === 'comercial') return area === 'commercial' || area === 'commercials' || area === 'vt' || area === 'wm';
+  if (r === 'campo') return area === 'field' || area === 'wm';
   return false;
 }
 const whoLabel = (who, req) => (who && who.kind === 'session' ? `${who.name} (${clientIp(req)})` : clientIp(req));
@@ -1409,7 +1435,8 @@ function handleAuth(req, res, url, parts, params, who) {
 async function handleApi(req, res, url) {
   const parts = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
   const p0 = parts[0];
-  const params = await readParams(req, url);
+  // envio de vídeo do programador: o corpo vai direto para o disco (não passa por readParams)
+  const params = (p0 === 'vtmedia' && parts[1] === 'upload') || WM.isUpload(parts) ? Object.fromEntries(url.searchParams) : await readParams(req, url);
 
   /* ---------------------------------------------------- Autenticação */
   const who = whoIs(req, url, params);
@@ -1678,6 +1705,23 @@ async function handleApi(req, res, url) {
       return json(res, 200, { ok: true, takeover: takeoverInfo(), executed });
     }
     throw new ApiError(404, p0 === 'field' ? 'use /api/field/login, /me, /start, /update, /guest, /guest-out, /end ou /logout' : 'use /api/commercial/auto, /start, /update ou /end');
+  }
+
+  /* ---------------------------------- Programador de GC (VT no PGM do vMix) */
+  if (p0 === 'vt' || p0 === 'vtauto' || p0 === 'vmix' || p0 === 'vtlog' || p0 === 'vtmedia') {
+    const gate = (area) => {
+      if (AUTH.cfg().enabled) { if (!allowed(who, area)) throw new ApiError(403, 'seu usuário não tem acesso a esta função'); }
+      else if (area !== 'read' && !(who && who.kind === 'session') && !authorized(req, url, params)) throw new ApiError(401, 'token inválido ou ausente');
+    };
+    if (VT.handle({ req, res, parts, params, who, source: whoLabel(who, req), json, gate, ip: clientIp(req) })) return;
+  }
+  /* ------------------------------------- Marca d'água e fila de render */
+  if (p0 === 'wm' || p0 === 'render') {
+    const gate = (area) => {
+      if (AUTH.cfg().enabled) { if (!allowed(who, area)) throw new ApiError(403, 'seu usuário não tem acesso a esta função'); }
+    };
+    if (p0 === 'render') { gate('wm'); if (R.handleJobs({ req, res, parts, params, who, json, ApiError })) return; }
+    if (await WM.handle({ req, res, parts, params, who, source: whoLabel(who, req), json, gate })) return;
   }
 
   /* ------------------------------------------------- Comandos (token) */
@@ -2017,6 +2061,7 @@ async function handleApi(req, res, url) {
     if (a === 'clear' && !b) {
       // tira do ar tudo que não pertence a grupos estruturais
       rotationStop('limpar conteúdo', source);
+      VT.onClear(source, 'LIMPAR CONTEÚDO');
       const keep = new Set([].concat(...p.groups.filter((g) => g.structural).map((g) => P.elementsOf(g))));
       const els = S.ELEMENTS.filter((e) => state.elements[e].visible && !keep.has(e));
       const executed = els.length ? run([{ elements: els, action: 'out', stagger: 60, cut: params.cut }], source) : [];
@@ -2128,10 +2173,12 @@ async function handleApi(req, res, url) {
     cmds = list.map((c) => (c && (c.element || c.group || c.elements) ? { ...c, data: c.data || splitParams(c) } : c));
   } else if (p0 === 'clear') {
     rotationStop('LIMPAR TUDO', source);
+    VT.onClear(source, 'LIMPAR TUDO');
     if (state.takeover) { clearTimeout(timers.takeover); state.takeover = null; state.suspended = null; broadcast('takeover', takeoverInfo()); addLog(source, { note: 'LIMPAR TUDO encerrou a exibição externa' }); }
     cmds = [{ group: 'all', action: 'out', cut: true }];
   } else if (p0 === 'reset') {
     rotationStop('reset', source);
+    VT.onReset();
     run([{ group: 'all', action: 'out', cut: true }], source);
     state.elements = freshElements();
     state.hidden = null; state.notice = null;
@@ -2169,7 +2216,7 @@ function serveStatic(req, res, url) {
   let p = decodeURIComponent(url.pathname);
   if (p === '/') { const s0 = AUTH.sessionFromReq(req); res.writeHead(302, { Location: s0 ? s0.home : AUTH.cfg().enabled ? '/login' : '/control' }); return res.end(); }
   // endereços sem extensão: /producao → producao.html (e alguns apelidos)
-  const ALIAS = { '/controle': '/control', '/painel': '/control', '/producão': '/producao', '/produção': '/producao', '/entrar': '/login', '/conta': '/usuarios', '/sair': '/logout' };
+  const ALIAS = { '/controle': '/control', '/painel': '/control', '/producão': '/producao', '/produção': '/producao', '/entrar': '/login', '/conta': '/usuarios', '/sair': '/logout', '/marca-dagua': '/marcadagua', '/watermark': '/marcadagua', '/marca': '/marcadagua' };
   if (p.length > 2 && p.endsWith('/') && !p.slice(1, -1).includes('/')) {
     // "/producao/" quebraria os caminhos relativos (css/, js/): redireciona
     res.writeHead(301, { Location: p.slice(0, -1) + url.search }); return res.end();
@@ -2204,6 +2251,14 @@ function serveStatic(req, res, url) {
 
 AUTH.init({ root: ROOT, config, addLog, ApiError });
 GB.init({ root: ROOT, config, ApiError, changed: () => { broadcast('guestbook', { updatedAt: Date.now() }); scheduleBackup(); } });
+VT.init({
+  root: ROOT, config, S, P, GB, ApiError, run, broadcast, asRun, localParts, R, lookFor, port: () => config.port,
+  getState: () => state, takeoverActive: () => !!state.takeover,
+  changed: () => { broadcast('vtprograms', { updatedAt: Date.now() }); scheduleBackup(); },
+});
+R.init({ root: ROOT, config, notify: (j) => broadcast('render', j.status === 'deleted' ? { id: j.id, status: 'deleted' } : R.jobView(j)) });
+WM.init({ root: ROOT, config, R, ApiError, addLog });
+setInterval(() => R.expireJobs(((config.render && config.render.keepHours) || 48) * 3600000), 3600000).unref();
 if (AUTH.cfg().enabled && !config.token) {
   // automação e RC Controle precisam de um token quando o login está ligado
   config.token = crypto.randomBytes(18).toString('base64url');
@@ -2245,6 +2300,8 @@ server.listen(config.port, config.host, () => {
   console.log(`  Campo (celular):              ${base}/campo`);
   console.log(`  Usuários:                     ${base}/usuarios`);
   console.log(`  Comerciais (clientes e GCs):  ${base}/comerciais  · ${commercialClients().length} cliente(s) em commercials.json`);
+  console.log(`  Programador de GC (VTs):      ${base}/programador  · ${VT.summary().count} VT(s) em vtprograms.json · relatório do vMix: POST ${base}/api/vmix/report`);
+  console.log(`  Pastas de mídia (prévia):     ${path.join(ROOT, 'media')}${((config.vtauto || {}).mediaDirs || []).map((d) => ' · ' + d).join('')}`);
   console.log(`  API:                          ${base}/api   (esquema: ${base}/api/schema)`);
   console.log(`  Perfil ativo: ${state.look.profile} (${S.VARIATION_LABELS[state.look.variation]}) · Token: ${config.token ? 'ativado' : 'desativado'}`);
   console.log(`  As-run: ${ASRUN_DIR} · Backups: ${BACKUP_DIR}`);

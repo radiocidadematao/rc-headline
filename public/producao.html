@@ -342,6 +342,29 @@
   .chip.addfix { border-style:dashed; color:var(--mut); font-weight:800; letter-spacing:.04em; }
   .chip.addfix:hover { color:var(--fg); border-color:var(--accent, #f5b800); }
   .mon-break { position:absolute; left:8px; top:8px; z-index:3; font:900 10px var(--font, "Segoe UI"), sans-serif; letter-spacing:.14em; background:#d97706; color:#111; padding:3px 7px; border-radius:3px; pointer-events:none; }
+  .vtbar { flex:none; display:flex; align-items:center; gap:12px; padding:7px 12px; border-bottom:1px solid #000; color:#fff; background:linear-gradient(90deg,#5b21b6,#312e81); }
+  .vtbar[hidden] { display:none !important; }
+  .vtbar.sim { background:linear-gradient(90deg,#c2410c,#7c2d12); }
+  .vtbar.susp { background:linear-gradient(90deg,#a16207,#713f12); }
+  .vtbar.canc { background:linear-gradient(90deg,#374151,#1f2937); }
+  .vtbar.pvw { background:linear-gradient(90deg,#14532d,#1f2937); padding:5px 12px; }
+  .vtbar.nosig .vtag { background:#f59e0b; color:#111; }
+  .vtbar .vtag { font:900 11px "Segoe UI", sans-serif; letter-spacing:.16em; background:#fff; color:#5b21b6; padding:4px 8px; border-radius:3px; white-space:nowrap; }
+  .vtbar.run .vtag { animation:blink 1.2s steps(2, jump-none) infinite; }
+  .vtbar.sim .vtag { color:#c2410c; } .vtbar.susp .vtag { color:#a16207; } .vtbar.canc .vtag { color:#374151; } .vtbar.pvw .vtag { color:#14532d; }
+  .vtbar .info { flex:1; min-width:0; }
+  .vtbar .info b { font-size:13px; letter-spacing:.03em; }
+  .vtbar .info div { font-size:11.5px; opacity:.88; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vtbar .tm { font:700 16px Consolas, monospace; white-space:nowrap; }
+  .vtbar .vnext { font:800 11px "Segoe UI", sans-serif; letter-spacing:.04em; background:rgba(255,255,255,.16); padding:3px 8px; border-radius:3px; white-space:nowrap; }
+  .vtbar .vnext:empty { display:none; }
+  .vtbar button { background:rgba(0,0,0,.3); border-color:rgba(255,255,255,.35); color:#fff; }
+  .vtbar button:hover { background:rgba(0,0,0,.45); }
+  .vtbar button.stop { background:#b91c1c; border-color:#ef4444; color:#fff; font-weight:800; position:relative; overflow:hidden; user-select:none; }
+  .vtbar button.stop .fill { position:absolute; left:0; top:0; bottom:0; width:0; background:rgba(255,255,255,.38); pointer-events:none; }
+  .mon-vt { position:absolute; right:8px; top:8px; z-index:3; font:900 10px var(--font, "Segoe UI"), sans-serif; letter-spacing:.12em; background:#7c3aed; color:#fff; padding:3px 7px; border-radius:3px; pointer-events:none; max-width:60%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chip.auto { box-shadow:inset 0 0 0 2px #8b5cf6; }
+  .chip.auto::after { content:'AUTO'; font:900 8px var(--font, "Segoe UI"), sans-serif; letter-spacing:.1em; background:#7c3aed; color:#fff; padding:1px 4px; border-radius:2px; margin-left:6px; }
   .takeover { flex:none; display:none; align-items:center; gap:12px; padding:8px 12px; border-bottom:1px solid #000; color:#fff; }
   .takeover.on { display:flex; }
   .takeover.commercial { background:linear-gradient(90deg,#4c1d95,#2e1065); }
@@ -416,6 +439,17 @@
   <div class="info"><b id="ntTitle"></b><div id="ntText"></div></div>
   <button class="take" id="ntRestore" hidden>▶ Disparar a manchete anterior</button>
   <button id="ntOk">OK, entendi</button>
+</div>
+<div class="vtbar" id="vtBar" hidden>
+  <span class="vtag" id="vtTag">VT AUTO</span>
+  <div class="info"><b id="vtTitle"></b><div id="vtSub"></div></div>
+  <span class="vnext" id="vtNext"></span>
+  <span class="tm" id="vtTime"></span>
+  <button id="vtOpen" title="Abre a programação deste VT no programador">Programador ↗</button>
+  <button id="vtSusp" hidden title="Tira os gráficos programados e devolve a tela para você">⏸ Suspender</button>
+  <button id="vtResume" hidden>▶ Retomar</button>
+  <button id="vtRearm" hidden>↻ Reativar</button>
+  <button class="stop hold" id="vtCancel" hidden title="Segure por 1,5 s e confirme">■ Cancelar<span class="fill"></span></button>
 </div>
 <div class="takeover" id="takeover">
   <span class="ext">EXTERNO</span>
@@ -1258,6 +1292,8 @@
       fn('★ Banco de GCs', 'todas as pessoas, por categoria', () => setGTab('bank')),
       fn('🔍 Busca rápida de GC', 'Ctrl+K · G', quickSearch),
       fn('◎ Redes sociais', 'WhatsApp, YouTube, Instagram, Facebook', () => { editing = { list: 'social' }; renderEditor(); }),
+      fn('🎬 Programador de GC', 'gráficos automáticos dos VTs do vMix', () => window.open('programador', 'rc-programador')),
+      fn('💧 Marca d\'água', 'logo em fotos e vídeos (também no celular)', () => window.open('marcadagua', 'rc-marcadagua')),
       fn('📱 Página de campo', 'celular do repórter', () => window.open('campo', '_blank')),
       fn('💼 Comerciais', 'clientes e GCs dos VTs', () => window.open('comerciais', '_blank')));
     document.body.append(menuEl);
@@ -2161,6 +2197,95 @@
     ], x, y);
   }
 
+  /* ===================================== VT com programação ativa (vMix) */
+  let vtst = null, vtOff = 0;
+  const VCAT = { materia: 'MATÉRIA', comercial: 'COMERCIAL', institucional: 'INSTITUCIONAL', outros: 'VT' };
+  const vfmt = (sec) => { sec = Math.max(0, sec || 0); const m = Math.floor(sec / 60), s = Math.floor(sec - m * 60); return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); };
+  const vtPos = () => { const s = vtst && vtst.session; if (!s) return 0; return s.pos + (s.state === 'running' ? (Date.now() + vtOff - vtst.serverTime) / 1000 : 0); };
+  function renderVtBar() {
+    const bar = $('#vtBar'); const st = vtst;
+    const s = st && st.session;
+    bar.className = 'vtbar';
+    if (!st || (!s && !st.cancelled && !(st.preview && st.preview.match && st.signal.ok))) { bar.hidden = true; markAutoChips(); return; }
+    bar.hidden = false;
+    const tag = $('#vtTag'), title = $('#vtTitle'), sub = $('#vtSub');
+    $('#vtSusp').hidden = true; $('#vtResume').hidden = true; $('#vtCancel').hidden = true; $('#vtRearm').hidden = true; $('#vtOpen').hidden = false;
+    if (s) {
+      bar.classList.add(s.suspended ? 'susp' : s.sim ? 'sim' : 'run');
+      if (s.state === 'signal') bar.classList.add('nosig');
+      tag.textContent = s.suspended ? 'SUSPENSO' : s.sim ? 'TESTE' : 'VT AUTO';
+      title.textContent = `${VCAT[s.category] || 'VT'} · ${s.vtName}`;
+      const onAir = s.onAir.map((x) => x.label + ` (sai ${vfmt(x.end)})`).join(' · ');
+      sub.textContent = [
+        s.suspended ? `suspensa por ${s.suspended.by}${s.suspended.reason && s.suspended.reason !== 'pelo operador' ? ' (' + s.suspended.reason + ')' : ''} — os gráficos programados não entram` : s.state === 'signal' ? 'SEM SINAL DO vMix — segurando os gráficos' : s.state === 'paused' ? 'VT pausado no vMix' : 'programação de gráficos ativa',
+        onAir ? 'no ar: ' + onAir : '',
+        s.next && !s.suspended ? `próximo: ${s.next.label} em ${vfmt(s.next.start)}` : '',
+        `${s.counts.fired}/${s.counts.total} gráficos`,
+        s.assumed.length ? 'você está usando: ' + s.assumed.map((e) => S.ELEMENT_LABELS[e] || e).join(', ') : '',
+      ].filter(Boolean).join('  ·  ');
+      $('#vtSusp').hidden = !!s.suspended; $('#vtResume').hidden = !s.suspended; $('#vtCancel').hidden = false;
+    } else if (st.cancelled) {
+      bar.classList.add('canc');
+      tag.textContent = 'CANCELADO'; title.textContent = st.cancelled.vtName;
+      sub.textContent = `programação cancelada por ${st.cancelled.by} — só volta quando o VT sair e entrar de novo no PGM`;
+      $('#vtRearm').hidden = false;
+    } else {
+      bar.classList.add('pvw');
+      tag.textContent = 'NO PREVIEW'; title.textContent = `${VCAT[st.preview.match.category] || 'VT'} · ${st.preview.match.name}`;
+      sub.textContent = `VT programado (${st.preview.match.cues} gráficos) no PREVIEW do vMix — os gráficos entram sozinhos quando ele for para o PGM`;
+      $('#vtOpen').hidden = false;
+    }
+    markAutoChips();
+  }
+  function markAutoChips() {
+    const own = new Set(vtst && vtst.session ? [].concat(...vtst.session.onAir.map((x) => x.elements)) : []);
+    $$('.chip[data-el]').forEach((c) => c.classList.toggle('auto', !!(own.has(c.dataset.el) || (c.dataset.pair && own.has(c.dataset.pair)))));
+    const scr = $('.mon.pgm .screen');
+    let b = scr && scr.querySelector('.mon-vt');
+    const s = vtst && vtst.session;
+    if (s && scr && !b) { b = h('span', { class: 'mon-vt' }); scr.style.position = 'relative'; scr.append(b); }
+    if (b) { if (s) b.textContent = s.suspended ? 'VT AUTO · SUSPENSO' : `VT AUTO · ${s.vtName}`; else b.remove(); }
+  }
+  function vtTick() {
+    const s = vtst && vtst.session;
+    if (s && !$('#vtBar').hidden) $('#vtTime').textContent = vfmt(vtPos()) + (s.duration ? ' / ' + vfmt(s.duration) : '');
+    else $('#vtTime').textContent = '';
+    if (s && s.next && !s.suspended) {
+      const left = s.next.start - vtPos();
+      $('#vtNext').textContent = left > 0 && left < 10 ? `${s.next.label} em ${Math.ceil(left)} s` : '';
+    } else $('#vtNext').textContent = '';
+  }
+  setInterval(vtTick, 250);
+  function applyVt(st) { if (!st) return; vtst = st; vtOff = st.serverTime - Date.now(); renderVtBar(); vtTick(); }
+  async function vtCtl(op, body) { const r = await post('/api/vtauto/' + op, body || {}); if (r.ok) applyVt(r.status); return r; }
+  $('#vtOpen').addEventListener('click', () => {
+    const id = vtst && (vtst.session ? vtst.session.vtId : vtst.cancelled ? vtst.cancelled.vtId : vtst.preview && vtst.preview.match ? vtst.preview.match.id : '');
+    window.open('programador' + (id ? '?vt=' + encodeURIComponent(id) : ''), 'rc-programador');
+  });
+  $('#vtSusp').addEventListener('click', async () => {
+    if (await GCUI.confirm({ title: 'Suspender os gráficos programados?', message: 'Os gráficos do VT saem do ar e a tela volta para você (a manchete fica desligada; o ticker que já rodava continua). Dá para retomar depois.', confirmText: '⏸ Suspender' })) vtCtl('suspend').then((r) => r.ok && toast('Programação suspensa'));
+  });
+  $('#vtResume').addEventListener('click', () => { if (oplock) return lockedToast(); vtCtl('resume').then((r) => r.ok && toast('Programação retomada (o que você colocou no ar fica)')); });
+  $('#vtRearm').addEventListener('click', async () => { if (await GCUI.confirm({ title: 'Reativar a programação?', message: 'Os gráficos voltam a entrar no tempo atual do VT.', confirmText: 'Reativar' })) vtCtl('rearm'); });
+  // cancelar: segurar 1,5 s e depois confirmar (duas etapas para não cancelar sem querer)
+  (function holdToCancel() {
+    const btn = $('#vtCancel'); const fill = btn.querySelector('.fill');
+    let t0 = 0, raf = 0;
+    const stop = () => { cancelAnimationFrame(raf); t0 = 0; fill.style.width = '0'; };
+    const step = async () => {
+      const p = Math.min(1, (performance.now() - t0) / 1500);
+      fill.style.width = (p * 100) + '%';
+      if (p < 1) { raf = requestAnimationFrame(step); return; }
+      stop();
+      const name = vtst && vtst.session ? vtst.session.vtName : '';
+      const ok = await GCUI.confirm({ title: `Cancelar a programação de "${name}"?`, message: 'Os gráficos programados saem e NÃO voltam nesta exibição (só quando o VT sair e entrar de novo no PGM). A tela volta para você com a manchete desligada.', tone: 'danger', confirmText: 'Sim, cancelar', cancelText: 'Manter' });
+      if (ok) vtCtl('cancel', { confirm: 'CANCELAR' }).then((r) => r.ok && toast('Programação cancelada'));
+    };
+    btn.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; t0 = performance.now(); raf = requestAnimationFrame(step); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => btn.addEventListener(ev, () => { if (t0) { stop(); toast('Segure o botão por 1,5 s para cancelar'); } }));
+    btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') e.preventDefault(); });
+  })();
+
   /* ---- aba do navegador mostra quando há algo no ar (útil com a aba em segundo plano) */
   function tabTally() {
     const live = elements && ['headline', 'name', 'breaking', 'live', 'social', 'infobox', 'quote'].some((el) => elements[el] && elements[el].visible);
@@ -2341,6 +2466,7 @@
       const st = JSON.parse(e.data);
       elements = st.elements;
       if (st.hidden) { hiddenSt = st.hidden; renderBreak(); }
+      if (st.vtauto) applyVt(st.vtauto);
       if ('notice' in st) { notice = st.notice; renderNotice(); }
       if (typeof st.stingerPick === 'string' && st.stingerPick !== stingerPick) { stingerPick = st.stingerPick; renderStingerPick(); }
       tabTally();
@@ -2377,6 +2503,8 @@
       if (look.profile !== activeProfile || (look.variation || 'normal') !== activeVariation) { activeProfile = look.profile; activeVariation = look.variation || 'normal'; $('#profSel').value = activeProfile; renderProfileButtons(); renderProgramCaption(); }
     });
     es.addEventListener('rotation', (e) => { rotation = JSON.parse(e.data); if (rotation.serverTime) clockOffset = rotation.serverTime - Date.now(); renderRotationBar(); if (prod) LISTS.forEach(renderList); if (editing && editing.list === 'rotation') renderEditor(); });
+    es.addEventListener('vtauto', (e) => applyVt(JSON.parse(e.data)));
+    es.addEventListener('vtauto-end', (e) => { const x = JSON.parse(e.data); toast(`Programação de "${x.vtName}" encerrada (${x.reason}) — ${x.fired}/${x.total} gráficos · a tela é sua`); });
     es.addEventListener('notice', (e) => { notice = JSON.parse(e.data); renderNotice(); });
     es.addEventListener('hidden', (e) => { hiddenSt = JSON.parse(e.data); renderBreak(); });
     es.addEventListener('guestbook', () => { clearTimeout(gbT); gbT = setTimeout(() => { if (gtab === 'bank') loadGB(); else api('GET', '/api/guestbook/categories').then((r) => { if (r.ok) { gb.cats = r.categories; $('#gbCount').textContent = r.counts.total || ''; } }); }, 150); });

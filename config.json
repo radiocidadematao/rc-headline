@@ -1,7 +1,7 @@
 {
   "port": 8088,
   "host": "0.0.0.0",
-  "token": "P88aNn8zmz9nPjWA0KbkWKA_",
+  "token": "",
   "commercialToken": "",
   "fieldToken": "",
   "auth": {
@@ -105,5 +105,34 @@
     "stinger": {
       "duration": 1600
     }
+  },
+  "vtauto": {
+    "leadMs": 0,
+    "staleMs": 2500,
+    "signalEndMs": 10000,
+    "minRemainingMs": 1000,
+    "restore": [
+      "ticker",
+      "clock",
+      "logo",
+      "social",
+      "countdown"
+    ],
+    "mediaDirs": [],
+    "maxUploadMB": 4096
+  },
+  "render": {
+    "chromePath": "",
+    "ffmpegPath": "",
+    "ffprobePath": "",
+    "keepHours": 48
+  },
+  "watermark": {
+    "maxUploadMB": 4096,
+    "keepDays": 7,
+    "keepOutputHours": 48,
+    "proxyHeight": 720,
+    "crf": 18,
+    "preset": "medium"
   }
 }

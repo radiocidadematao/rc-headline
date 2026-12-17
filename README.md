@@ -1,4 +1,4 @@
-# RC Headline — Playout de GC para vMix (v2.10)
+# RC Headline — Playout de GC para vMix (v3.2)
 
 Playout em HTML5 (fundo transparente, 1920×1080) com API de controle própria,
 pensada para ser usada por um controlador externo (ex.: programa Windows em
@@ -41,6 +41,8 @@ Requisito: **Node.js 18+** (sem dependências). `node server.js` — no Windows,
 | `http://IP:8088/login`            | **Entrar** (usuário, senha e código de verificação) |
 | `http://IP:8088/campo`            | **Campo** (celular): repórter dispara manchete e convidados |
 | `http://IP:8088/comerciais`       | **Comerciais**: cadastro de clientes e GCs para o disparo automático de VTs |
+| `http://IP:8088/programador`      | **Programador de GC**: gráficos automáticos dos VTs no PGM do vMix (timeline) |
+| `http://IP:8088/marcadagua`       | **Marca d'água**: logo/elemento em fotos e vídeos (também no celular) |
 | `http://IP:8088/usuarios`         | Usuários, senhas e sessões (cada um troca a própria senha) |
 | `http://IP:8088/api/schema`            | Descrição completa da API (para o C++)     |
 
@@ -77,9 +79,9 @@ perfil e ajustes de layout.
   | Perfil | Abre | Pode |
   |---|---|---|
   | `admin` | tudo | tudo, inclusive usuários e sessões |
-  | `operador` | Produção, Painel, Comerciais, Campo | toda a operação |
-  | `comercial` | Comerciais | cadastro e disparo de comerciais (`/api/commercial*`) |
-  | `campo` | Campo | só `/api/field/*` |
+  | `operador` | Produção, Painel, Programador, Comerciais, Campo, Marca d'água | toda a operação |
+  | `comercial` | Comerciais, Programador, Marca d'água | cadastro e disparo de comerciais (`/api/commercial*`); programação só dos VTs comerciais |
+  | `campo` | Campo, Marca d'água | só `/api/field/*` e `/api/wm/*` |
 
   Quem abre uma página que o perfil não permite volta à sua página inicial
   com um aviso.
@@ -266,6 +268,267 @@ Interface compacta para operar o programa ao vivo. Tudo fica salvo no servidor
 - Teclado: `↑↓` seleciona, `←→` troca entre espelho, grupos e convidados,
   `Enter` no ar, `Esc` tira, `E` edita, `Del` exclui, `N` novo convidado,
   `Ctrl+S` salva, `Alt+1/2/3` variação, `L` trava, `R` rodízio, `?` atalhos.
+
+## 6.0g Programador de GC — gráficos automáticos dos VTs (v3.0 · módulo v3.1)
+
+Página **`/programador`**. Cada VT (pelo **nome do arquivo**) recebe uma
+programação de gráficos numa timeline. Quando o arquivo está no **PGM do
+vMix**, o servidor dispara cada gráfico no segundo exato e o tira no fim do
+tempo em tela. Se o VT for pausado, avançado, voltado ou sair e voltar ao PGM,
+o sistema entende a posição atual e mostra o que deveria estar no ar naquele
+ponto.
+
+```
+RC Controle (máquina do vMix) ──GET http://127.0.0.1:<porta>/api──► vMix
+        │  a cada ≤ 1 s (XML com input ativo, estado e posição)
+        └──POST /api/vmix/report──► servidor RC Headline
+                 ├─ o arquivo do PGM está programado? (vtprograms.json)
+                 ├─ posição atual (extrapolada entre consultas, ±0,1 s)
+                 └─ coloca/tira os gráficos no playout · avisa a Produção · registra tudo
+```
+
+### Cadastro
+- **Categorias**: Matéria jornalística, Comercial, Institucional e Outros.
+  Comerciais também podem ter os gráficos automatizados (e importar os GCs do
+  cadastro de comerciais: título, manchete e ticker de cada GC do cliente).
+- **Arquivo no vMix**: como o input aparece no vMix (com ou sem extensão,
+  sem diferenciar maiúsculas e acentos). Um por linha; `*` aceita qualquer
+  trecho (`COMERCIAL_LOJA*` cobre todas as versões). Em listas de vídeo
+  (VideoList) vale o item selecionado. Nome exato vence curinga.
+  **⇣ Usar o PGM atual / o PREVIEW** preenche com o que está no vMix agora; a
+  lista **Vistos no vMix** mostra os arquivos que passaram pelo PGM/PREVIEW,
+  com a duração, e cadastra com um clique.
+- **Ativo** e **validade** (de/até) — útil para campanhas.
+- **Quando o VT entrar no PGM**: *manter os gráficos do operador* (padrão;
+  só sai o que o VT precisar), *tirar manchete, título e GC* ou *tirar tudo*
+  (padrão dos comerciais).
+- **Ao devolver para o operador, deixar a manchete desligada** (padrão: sim).
+- **Ajuste fino** (−10 a +10 s) para compensar atraso do VT.
+- Cada gravação gera uma **versão** (⋯ → Versões anteriores → restaurar) e
+  duas pessoas editando o mesmo VT são avisadas (a segunda não grava por cima
+  sem confirmar). Alterações não salvas ficam guardadas no navegador e são
+  oferecidas de volta se a página fechar.
+
+### Gráficos (cues)
+Qualquer widget: **GC (nome)**, manchete, crédito, tag, título, ao vivo,
+ticker, redes sociais, dados, citação, plantão, contagem, logo e relógio —
+com os mesmos campos da Produção, **entrada** (mm:ss.d), **tempo em tela**
+(s; 0 = até o fim do VT) e **saída**. O GC pode ser **temporário** (nome e
+função digitados) ou **do banco de GCs** (busca instantânea; vinculado: se a
+função mudar no banco, muda no VT). O programa nunca troca o perfil, a
+variação ou o stinger do operador.
+
+### O módulo (v3.1)
+O programador é um módulo à parte, com um trilho à esquerda:
+
+| Tela | O que tem |
+|------|-----------|
+| **Início** (Alt+1) | Tela de boas-vindas: **Novo projeto de VT**, **Adicionar arquivo de mídia** (escolher ou **arrastar o vídeo**: nome, arquivo e duração já vêm preenchidos), **Escolher vídeo do servidor**, **Abrir projeto**, **Importar**. Abaixo, os **projetos recentes** (cartões com miniatura, duração, mini-timeline e situação) e os arquivos **vistos no vMix** (＋ programar com um clique). |
+| **Projetos** (Alt+2) | Lista completa: projeto e categoria, arquivo no vMix, duração, nº de gráficos, mini-timeline, validade, situação da mídia e quem alterou (versão). Busca (também no texto dos gráficos), filtros por categoria e situação (ativos, inativos, fora da validade, sem duração, conflito de arquivo, mídia ausente), ordenação por coluna. Um clique mostra os detalhes ao lado; **duplo clique, Enter ou botão direito → Abrir** abre no editor. Botão direito: Abrir, Duplicar, Renomear (F2), Ativar/Desativar, Testar no ar, Versões, Ver no registro, Exportar, Excluir (Del). |
+| **Editor** (Alt+3) | **Abas de projetos** (vários abertos ao mesmo tempo, cada um com a sua mídia, desfazer e posição; ● = não salvo; Ctrl+W fecha, Ctrl+Tab troca; as abas voltam ao recarregar a página). |
+| **Programação** (Alt+4) | Visão geral: indicadores (VTs ativos, gráficos programados, vencendo em 7 dias, sem duração, conflitos), cada VT com a timeline proporcional (trilhas por tipo, régua, cabeça PGM ao vivo) e a tabela de gráficos (entra, sai, tempo, tipo, conteúdo, origem). Filtros, ⬇ CSV (Excel) e 🖨 Imprimir. Duplo clique num gráfico abre o editor nele. |
+| **Registro** (Alt+5) | O registro do dia (abaixo). |
+
+**Duração do VT**: campo com máscara mm:ss obrigatória (digite só os
+números: 1 3 0 → 01:30; aceita h:mm:ss). Pode ficar em branco ao criar —
+nesse caso o editor pede a duração antes de tudo (digitar ou arrastar o
+vídeo). Se a duração do vídeo for diferente da cadastrada, a barra de mídia
+avisa e oferece **Usar a duração do vídeo**.
+
+### Mídia do projeto (vídeo de referência)
+O vídeo serve só para a prévia no editor — quem toca o VT é o vMix; a
+programação funciona sem ele. O projeto **lembra a mídia** e, ao abrir,
+carrega de novo. Se não encontrar, avisa **"Mídia não encontrada"** com o
+**caminho exato** de onde estava, e a barra abaixo do monitor oferece
+**Localizar** (no computador ou no servidor) e **Remover do projeto**.
+
+Navegadores não informam o caminho de um arquivo do computador, por
+segurança. Por isso a mídia que o projeto lembra pelo caminho fica **no
+servidor**:
+- **Pastas de mídia**: `config.json` → `vtauto.mediaDirs`, por exemplo
+  `["D:\\VTs", "\\\\servidor\\jornalismo\\VTs"]` (até 4 níveis de subpastas). O
+  servidor só lê vídeos dessas pastas e da pasta `media/` do RC Headline —
+  nenhum outro caminho é servido.
+- **Arrastar o vídeo** para o monitor (ou para a tela "qual é a duração")
+  carrega na hora. Se um arquivo com o mesmo nome e tamanho existir nas
+  pastas de mídia, o projeto passa a lembrar esse caminho; se não, a barra
+  oferece **⬆ Enviar para o servidor** (vai para `media/`, com barra de
+  progresso; limite em `vtauto.maxUploadMB`, padrão 4096).
+- Sem caminho no servidor, o projeto guarda o nome e o tamanho do arquivo;
+  ao abrir em outro computador, procura nas pastas de mídia pelo nome.
+
+### Editor (timeline)
+- Monitor de **simulação** com os gráficos exatamente como no ar, sobre um
+  slate com o timecode — ou sobre o **vídeo do VT** (arraste o arquivo para o
+  monitor; a tira de miniaturas aparece na trilha VÍDEO). Ao trocar de
+  projeto, a prévia é limpa e mostra só os gráficos do projeto aberto.
+- Uma trilha por tipo; arraste o clipe para mover, as bordas para mudar
+  entrada/saída; **ímã** nos segundos, nos outros gráficos, nos marcadores e
+  na cabeça (Shift desliga); Alt+arrastar copia; duplo clique na trilha cria.
+  Gráficos que disputam o mesmo elemento ao mesmo tempo ficam marcados (⚠).
+- Teclas: Espaço, J/K/L, ←/→ (0,1 s; Shift 1 s), Home/End, [ ], G (novo GC
+  na cabeça), I/O (entrada/saída na cabeça), M (marcador), Del, Ctrl+D,
+  Ctrl+Z/Ctrl+Shift+Z, Ctrl+S, Ctrl+roda (zoom), Shift+Z (ajustar), ? (lista).
+- **▶ Testar no ar**: simula o VT no PGM (os gráficos vão para o playout de
+  verdade, com confirmação) a partir da posição escolhida; ■ Parar simulação.
+- Com o VT no PGM, a timeline mostra a cabeça **PGM** em vermelho, os
+  clipes no ar piscam e **◉ Seguir o PGM** acompanha a posição real.
+
+### Regras com o operador
+- O que o operador colocou **antes** do VT e o VT precisa usar sai do ar e é
+  **guardado** (nada se perde: a memória dos botões da Produção continua com
+  o texto do operador). **Ticker, relógio, logo, redes e contagem voltam
+  sozinhos** quando o gráfico programado termina; manchete, título, GC, ao
+  vivo, crédito, tag… não voltam (o assunto mudou). Lista configurável em
+  `config.json` → `vtauto.restore`.
+- O que o operador colocar **durante** o VT tem prioridade: o programa não
+  mexe naquele elemento enquanto ele estiver no ar (o gráfico programado é
+  registrado como "não entrou"). Se o operador tirar um gráfico programado do
+  ar, ele não volta nessa exibição.
+- **Quando a execução volta para o operador** (fim do VT, saída do PGM,
+  suspensão, cancelamento, perda de sinal): a **manchete fica desligada** e o
+  **ticker que já rodava antes continua**.
+- OCULTAR (break) não leva os gráficos do programa; LIMPAR TUDO / LIMPAR
+  CONTEÚDO **suspendem** a programação (Retomar na faixa).
+
+### Na Produção
+Faixa roxa **VT AUTO** abaixo do topo: VT, categoria, posição/duração,
+gráficos no ar (e quando saem), próximo gráfico (contagem regressiva nos
+últimos 10 s), quantos já entraram e o que o operador está usando. O monitor
+PROGRAMA mostra "VT AUTO" e os botões da barra NO AR controlados pelo
+programa ficam marcados **AUTO**. Também avisa quando um VT programado está
+no **PREVIEW** do vMix.
+- **⏸ Suspender** (com confirmação): os gráficos programados saem e a tela
+  volta para o operador; **▶ Retomar** continua do ponto atual (respeitando o
+  que o operador pôs no ar).
+- **■ Cancelar** em duas etapas: **segurar o botão 1,5 s** e confirmar no
+  diálogo (o foco começa em "Manter"). Cancelado, o VT só volta a disparar
+  quando sair e entrar de novo no PGM (ou **↻ Reativar**).
+- Sem sinal do vMix por mais de 2,5 s: a faixa avisa e os gráficos ficam como
+  estão; depois de 10 s a execução é encerrada e a tela volta ao operador.
+
+### Registro
+Aba **Registro** do programador: tudo por dia (`vtlog/AAAA-MM-DD.jsonl`) —
+VT detectado, execução iniciada/encerrada (com motivo e quantos gráficos
+entraram), cada gráfico que entrou/saiu (com a posição real do VT), os que não
+entraram (e por quê), pausa, avanço/retrocesso, suspensões, cancelamentos,
+perda de sinal, simulações e **todas as alterações no cadastro** (quem, quando,
+o que mudou). Filtros por VT, tipo e texto; exporta CSV para o Excel. As
+execuções também entram no as-run (`origem = programador`).
+
+### Acesso
+Admin e operador: tudo. **Comercial**: só VTs da categoria Comercial (não
+suspende/cancela). Campo: não abre. O RC Controle usa o token da API
+(`X-API-Key`) ou um `vmixToken` próprio no `config.json` (só envia o
+relatório do vMix).
+
+### `config.json` → `vtauto`
+| Chave | Padrão | O que faz |
+|---|---|---|
+| `leadMs` | `0` | adianta (ms) todos os disparos, para compensar atraso de animação |
+| `staleMs` | `2500` | sem relatório por esse tempo = "sem sinal" (segura os gráficos) |
+| `signalEndMs` | `10000` | sem sinal por esse tempo = encerra e devolve ao operador |
+| `minRemainingMs` | `1000` | ao retomar no meio de um gráfico, só mostra se faltar pelo menos isso |
+| `restore` | `["ticker","clock","logo","social","countdown"]` | o que volta sozinho depois de emprestado |
+| `mediaDirs` | `[]` | pastas (locais ou de rede) onde o servidor procura os vídeos dos VTs para a prévia |
+| `maxUploadMB` | `4096` | tamanho máximo de um vídeo enviado pelo programador (vai para `media/`) |
+
+**Porta**: o vMix usa a 8088 por padrão. Se o servidor RC Headline rodar na
+mesma máquina do vMix, troque a porta de um dos dois.
+
+## 6.0h Render: ffmpeg e Chrome no servidor (v3.2)
+
+A exportação dos gráficos do programador e a marca d'água em vídeos rodam no
+**computador do servidor RC Headline**. Ele precisa de:
+
+| Ferramenta | Para quê | Onde o servidor procura |
+|---|---|---|
+| **ffmpeg** e **ffprobe** | ler e gravar vídeo (ProRes, H.264, WebM) | `config.json` → `render.ffmpegPath` / `render.ffprobePath`; senão a pasta **`tools/`** do RC Headline (`tools/ffmpeg.exe`, `tools/ffprobe.exe`); senão o PATH |
+| **Google Chrome** ou **Microsoft Edge** | desenhar os gráficos quadro a quadro (só a exportação do programador) | `render.chromePath`; senão as pastas padrão de instalação (o Edge já vem no Windows 10/11) |
+
+No Windows: baixe um build do ffmpeg ("release essentials", por exemplo em
+gyan.dev), copie `ffmpeg.exe` e `ffprobe.exe` de `bin\` para a pasta `tools\`
+do RC Headline e reinicie o servidor. A situação aparece em `GET /api/render/tools`, na
+tela de exportação do programador e no topo da página Marca d'água. Fotos com
+marca d'água não precisam de nada disso (são feitas no próprio navegador).
+
+Os trabalhos entram numa **fila** (um por vez), com progresso, tempo restante
+e cancelamento; os arquivos prontos ficam no servidor por 48 h
+(`render.keepHours`, `watermark.keepOutputHours`).
+
+## 6.0i Programador: exportar os gráficos em vídeo transparente (v3.2)
+
+Editor → **⬇ Exportar** (ou ⋯ → *Exportar os gráficos*, ou botão direito no
+projeto). Sai **só a camada de gráficos**, com fundo transparente, do tamanho
+do playout (1920×1080), para colocar por cima do VT no editor de vídeo
+(Premiere, DaVinci, Final Cut, vMix…) alinhada no início:
+
+- **ProRes 4444 com alfa (.mov)** — padrão profissional; ou **WebM VP9 com alfa** (menor).
+- **Quadros por segundo**: 23,976 · 24 · 25 · 29,97 · 30 · 50 · 59,94 · 60 (use o do VT).
+- **Trecho**: o VT todo ou de/até (mm:ss).
+- **Perfil visual e variação**: o que está no ar ou qualquer outro (ex.: A Voz
+  da Cidade em CRÍTICO) — sem mudar nada no ar.
+- **Prévia em MP4 com o vídeo do VT por baixo** (quando a mídia do projeto está
+  nas pastas do servidor).
+
+Como funciona: o servidor abre o playout num Chrome/Edge **sem janela**, com um
+**relógio virtual** — timers, animações CSS, ticker e GC avançam exatamente
+1/fps por quadro —, então as entradas, saídas e trocas saem idênticas ao ar e
+sem pular quadros, seja qual for a velocidade da máquina. Trechos sem gráfico
+são gravados quase instantaneamente. Os arquivos aparecem na própria janela
+de exportação e numa caixinha no canto da tela, com **⬇ Baixar**.
+
+## 6.0j Marca d'água — fotos e vídeos (marcadagua.html, v3.2)
+
+Módulo separado, feito para **computador e celular** (toque, arrastar com o
+dedo, pinça para aumentar/diminuir). Abre com o login de qualquer perfil
+(admin, operador, comercial e campo — na página de campo há o botão 💧).
+
+1. **Enviar foto ou vídeo** (escolher ou arrastar). O arquivo já aparece
+   enquanto é enviado ao servidor; se o navegador não tocar o formato (MXF,
+   HEVC no Windows…), o servidor prepara uma prévia.
+2. **Adicionar** a marca: uma das **marcas d'água do servidor** (presets), um
+   **elemento seu** (PNG/WebP/GIF com transparência, ou **MOV ProRes 4444** /
+   **WebM com alfa** para marca animada) ou um **texto** (ex.: "IMAGENS:
+   REPRODUÇÃO", com cor, fundo e sombra).
+3. **Ajustar**: arraste na imagem (ímã nas margens e no centro; Alt desliga),
+   alças de canto ou pinça para o tamanho, 9 posições prontas com margem,
+   opacidade. Em vídeo, cada marca tem uma **barra na timeline**: arraste para
+   mover e as pontas para mudar quando entra e sai; *Entra aqui / Sai aqui*,
+   fade de entrada e saída, repetir a animação, e **✂ Dividir aqui** para a
+   marca mudar de lugar no meio do vídeo. Várias marcas por trabalho
+   (Camadas: ordem, ocultar, duplicar). Desfazer/refazer (Ctrl+Z).
+4. **Exportar**:
+   - Vídeo (no servidor, na fila): **MP4 H.264** (mesma resolução e som do
+     original; qualidade alta/média/leve), **MOV ProRes 422 HQ**, ou **só a
+     marca d'água em ProRes 4444 com alfa** (mesma duração e tamanho do
+     vídeo, para pôr por cima no editor).
+   - Foto (no próprio aparelho, na hora): mesmo formato, JPG, PNG ou só a
+     marca em PNG transparente. No celular, **Compartilhar** manda direto
+     para o WhatsApp/galeria.
+
+Os trabalhos ficam salvos (Trabalhos recentes) e os arquivos enviados ficam
+`watermark.keepDays` dias (padrão 7) no servidor.
+
+### Marcas d'água do servidor (presets)
+Arquivos na pasta **`watermark/presets/`** do RC Headline (ou
+`config.json` → `watermark.presetsDir`): `.png`, `.webp`, `.gif`, `.mov`
+(ProRes 4444 com alfa) e `.webm` (VP9 com alfa). Um `.json` com o mesmo nome
+define o nome exibido e a posição padrão:
+
+```json
+{ "name": "A Voz da Cidade (logo)",
+  "defaults": { "anchor": "top-right", "width": 0.18, "margin": 0.035, "opacity": 0.9, "loop": true } }
+```
+`anchor`: `top-left`, `top`, `top-right`, `left`, `center`, `right`,
+`bottom-left`, `bottom`, `bottom-right`; `width` = fração da largura da
+imagem. Admin e operador também adicionam, renomeiam e removem pela página
+(**＋ Adicionar ao servidor**). O pacote traz três: a logo d'A Voz da Cidade
+(PNG), a logo com brilho animado e um selo AO VIVO pulsante (ambos ProRes 4444
+com alfa, em loop contínuo).
+
+No iPhone/Safari a prévia das marcas animadas mostra um quadro parado (o
+Safari não toca vídeo com transparência); o arquivo final sai animado.
 
 ## 6.0f Novidades da v2.10
 
@@ -891,6 +1154,82 @@ tenha tema próprio. `/api/commercial/start` e `/api/field/start` também aceita
 
 Bloqueadas (423) durante exibição externa. Eventos SSE: `hidden`, `notice`.
 
+### 7.4h Programador de GC e vMix
+
+| Rota | Descrição |
+|------|-----------|
+| `POST /api/vmix/report` | **RC Controle → servidor**, a cada ≤ 1 s. Corpo: o **XML do vMix** como veio de `http://127.0.0.1:<porta>/api` (`Content-Type: application/xml`), ou `{"xml":"<vmix>…"}`, ou JSON `{"active":{"title","file","state","position","duration","number","key"},"preview":{…},"ageMs":0}` (`position`/`duration` em ms, `state` = `Running`/`Paused`/`Completed`; `ageMs` = quanto tempo passou entre a consulta ao vMix e o envio). Resposta: `{"session":{"vt","state","pos","next"},"match","enabled"}` |
+| `GET /api/vtauto/status` | Estado do motor: sinal, PGM, PREVIEW, VT casado, execução (posição, gráficos no ar, próximo, contagens), cancelado, simulação |
+| `GET /api/vtauto/seen` | Arquivos vistos no PGM/PREVIEW (nome, duração, quando) |
+| `GET /api/vtauto/match?name=arquivo.mp4` | Qual VT casa com um nome (`all=1` inclui inativos) |
+| `GET /api/vtauto/recent` | Últimos eventos do registro |
+| `POST /api/vtauto/suspend` · `/resume` | Suspende / retoma a execução atual |
+| `POST /api/vtauto/cancel` | `{"confirm":"CANCELAR"}` (obrigatório) — cancela até o VT sair do PGM |
+| `POST /api/vtauto/rearm` | Reativa depois de cancelar |
+| `POST /api/vtauto/enabled` | `{"enabled":false}` desliga toda a automação |
+| `POST /api/vtauto/simulate` | `{"vt":"id","from":"00:12"}` testa no ar; `{"action":"pause"}`, `{"action":"stop"}` |
+| `GET /api/vt` · `/api/vt/{id}` | VTs programados (`categories`, `entryModes`) |
+| `POST /api/vt/{id}` | Cria/grava: `{"name","category","match","duration","active","validFrom","validUntil","entry","endHideHeadline","offset","client","notes","cues":[{"kind":"gc","start":"00:12.5","dur":5,"data":{"name","role"},"gb":"id do banco"}],"markers":[{"t","label"}],"baseRev":3}` — com `baseRev` diferente da versão do servidor → 409 |
+| `POST /api/vt/{id}/delete` · `/duplicate` · `/restore {"rev":2}` · `GET …/history` | Excluir, duplicar, versões |
+| `GET /api/vt/export` · `POST /api/vt/import` | `{"vts":[…],"merge":true}` |
+| `GET /api/vtlog` · `/api/vtlog/{AAAA-MM-DD}` | Registro (`?vt=id`, `?type=cue-in,cue-skip`, `?format=csv`) |
+| `GET /api/vtmedia/roots` | Pastas de mídia do servidor (`media/` + `vtauto.mediaDirs`) e o limite de envio |
+| `GET /api/vtmedia/list?q=` | Vídeos nas pastas de mídia (nome, pasta, tamanho, data); `refresh=1` relê o disco |
+| `GET /api/vtmedia/check?path=` | `{"allowed","exists","size"}` — o caminho existe e está numa pasta de mídia? |
+| `GET /api/vtmedia/resolve?name=&size=` | Procura um arquivo pelo nome (e tamanho) nas pastas de mídia |
+| `GET /api/vtmedia/file?path=` | Entrega o vídeo (com `Range`, para a prévia); 403 fora das pastas, 404 se não existir |
+| `POST /api/vtmedia/upload?name=arquivo.mp4` | Corpo = o arquivo (binário); grava em `media/`. Perfis: admin, operador, comercial |
+| `POST /api/vt/{id}/export` | Exporta os gráficos: `{"format":"prores"\|"webm","fps":"29.97","from":"00:00","to":"01:30","profile":"avozdacidade","variation":"critico","withVideo":false}` → `{"job"}` (fila em `/api/render/jobs`) |
+
+O projeto guarda `media: {"name","path","size","duration","source":"server|upload|local"}`
+e a lista informa `mediaStatus` (`ok`, `missing`, `outside`, `local`, `none`).
+
+Tipos de gráfico (`kind`): `gc` e os mesmos da Produção (`manchete`, `credit`,
+`tag`, `title`, `live`, `ticker`, `social`, `infobox`, `quote`, `breaking`,
+`countdown`, `logo`, `clock`) com os mesmos campos em `data`.
+Eventos SSE: `vtauto` (estado), `vtauto-end` (execução encerrada), `vtlog`
+(cada registro), `vtprograms` (cadastro alterado).
+
+**RC Controle — exemplo (C++ / cpp-httplib):**
+
+```cpp
+httplib::Client vmix("127.0.0.1", 8088);            // API do vMix
+httplib::Client rc("192.168.0.10", 8090);            // servidor RC Headline
+rc.set_default_headers({{"X-API-Key", token}});
+while (running) {
+  auto t0 = std::chrono::steady_clock::now();
+  if (auto r = vmix.Get("/api"); r && r->status == 200) {
+    auto age = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+    rc.Post(("/api/vmix/report?ageMs=" + std::to_string(age)).c_str(), r->body, "application/xml");
+  }
+  std::this_thread::sleep_for(std::chrono::milliseconds(500));   // ≤ 1 s
+}
+```
+O servidor extrapola a posição entre as consultas; 500 ms é um bom intervalo.
+Não é preciso interpretar o XML no RC Controle.
+
+### 7.4i Marca d'água e fila de render
+
+| Rota | Descrição |
+|------|-----------|
+| `GET /api/wm/status` | Ferramentas disponíveis, limites, se o usuário administra presets |
+| `GET /api/wm/presets` | Marcas d'água do servidor (`id`, `name`, `type`, `animated`, `width`, `height`, `duration`, `defaults`) |
+| `GET /api/wm/presets/{id}/file` · `/preview` · `/poster` | Arquivo original · prévia (WebM com alfa ou a própria imagem) · quadro PNG |
+| `POST /api/wm/presets/upload?name=logo.png&title=Nome` | Corpo = o arquivo. Admin/operador |
+| `POST /api/wm/presets/{id}` · `/delete` | `{"name","category","defaults"}` · remove (admin/operador) |
+| `POST /api/wm/upload?role=media\|element&name=arquivo.mp4` | Corpo = o arquivo (binário, até `watermark.maxUploadMB`) → `{"file"}` com dimensões, duração e preparo |
+| `GET /api/wm/files/{id}` · `/file` · `/proxy` · `/poster` · `/strip` · `/preview` | Informações e prévias (com `Range`) |
+| `GET /api/wm/projects` · `GET/POST /api/wm/projects/{id}` (`new` cria) · `/delete` | Trabalhos: `{"name","mediaId","layers":[…],"output"}` |
+| `POST /api/wm/projects/{id}/render` | `{"format":"mp4"\|"prores"\|"alpha"}` → `{"job"}` |
+| `GET /api/render/jobs` (`?kind=watermark\|vt-graphics`) · `/api/render/jobs/{id}` | Fila: situação, progresso, tempo restante, arquivos |
+| `GET /api/render/jobs/{id}/download/{arquivo}` | Baixa o resultado |
+| `POST /api/render/jobs/{id}/cancel` · `/delete` | Cancela · remove (apaga o arquivo) |
+| `GET /api/render/tools` | ffmpeg / Chrome encontrados |
+
+Camada (`layers[]`): `{"name","src":{"type":"preset"|"file","id"},"x","y","w"` (frações da
+imagem; `x`,`y` = canto superior esquerdo, `w` = largura)`,"opacity","start","end"` (s; `end` 0 =
+até o fim)`,"fadeIn","fadeOut","loop","hidden"}`. Evento SSE: `render` (cada mudança de um trabalho).
+
 ### 7.4g Rodízio, as-run e backups
 
 | Rota | Descrição |
@@ -940,7 +1279,8 @@ Erros: 401 `{"login":true}` (sem sessão), 403 (perfil sem permissão), 429
 - `production` — produção alterada (`{"id"}`);
 - `guestbook` — Banco de GCs alterado;
 - `hidden` — OCULTAR/REEXIBIR (break);
-- `notice` — aviso para a Produção (`null` quando fechado).
+- `notice` — aviso para a Produção (`null` quando fechado);
+- `vtauto`, `vtauto-end`, `vtlog`, `vtprograms` — programador de GC (seção 7.4h).
 
 O playout também reporta o estado real a cada mudança e a cada 5 s; um playout
 some de `/api/status` → `playouts` após 15 s sem sinal (input fechado ou travado).
@@ -1000,6 +1340,18 @@ field.json         convidados e rascunho de cada repórter de campo (criado sozi
 commercials.json   clientes e GCs para o disparo automático de VTs
 sessions.json      sessões de login ativas (criado sozinho; não copie entre máquinas)
 guestbook.js       banco de GCs: categorias automáticas, busca, importação
+vtauto.js          programador de GC: VT no PGM do vMix → gráficos nos tempos certos
+vtprograms.json    VTs programados (criado sozinho)
+vt-history.json    versões anteriores dos VTs programados
+vtlog/             registro do programador, um arquivo por dia (.jsonl)
+media/             vídeos de referência enviados pelo programador (criado ao usar)
+render.js          fila de render, ffmpeg e Chrome/Edge sem janela (relógio virtual)
+watermark.js       módulo de marca d'água (envios, presets, trabalhos, render)
+watermark/presets/ marcas d'água do servidor (PNG, GIF, MOV ProRes 4444, WebM com alfa + .json)
+watermark/files/   fotos, vídeos e elementos enviados (expiram)
+watermark/out/     vídeos prontos (expiram)
+exports/           gráficos exportados pelo programador (expiram)
+tools/             (opcional) ffmpeg.exe e ffprobe.exe
 auth.js            login, captcha, senhas (scrypt), sessões e perfis de acesso
 asrun/             relatório as-run, um CSV por dia (criado ao usar)
 backups/           backups automáticos do projeto (criado ao usar)
@@ -1010,6 +1362,8 @@ public/
   producao.html    produção: espelho, convidados e ON AIR
   campo.html       página de campo para celular (login + /api/field)
   comerciais.html  cadastro de clientes e GCs dos comerciais
+  programador.html programador de GC (timeline dos VTs)
+  marcadagua.html  marca d'água em fotos e vídeos (celular e computador)
   login.html       tela de login com código de verificação
   usuarios.html    usuários, senhas e sessões
   js/gc-auth.js    sessão nas páginas (menu 👤, volta ao login quando expira)

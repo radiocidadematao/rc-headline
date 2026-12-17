@@ -1,0 +1,14 @@
+RC Headline — pasta tools
+
+Coloque aqui o ffmpeg para exportar os gráficos do programador e gerar vídeos
+com marca d'água:
+
+  tools\ffmpeg.exe
+  tools\ffprobe.exe
+
+Onde conseguir (Windows): baixe um build "release essentials" do ffmpeg
+(por exemplo em https://www.gyan.dev/ffmpeg/builds/), abra o .zip e copie os
+dois arquivos da pasta bin\ para esta pasta. Reinicie o servidor.
+
+A exportação dos gráficos também usa o Google Chrome ou o Microsoft Edge
+instalado no computador (o Edge já vem no Windows 10/11).

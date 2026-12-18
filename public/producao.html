@@ -646,7 +646,15 @@
     if (!profCache[key]) { const r = await api('GET', `/api/profiles/${encodeURIComponent(pid)}/look?variation=${v}`); if (!r.ok) return { look, data: null }; profCache[key] = r; }
     return profCache[key];
   }
-  let pvThemed = false;
+  let pvThemed = false, pvSeq = 0;
+  /** No PREVIEW o item fica parado na tela: sem tempo em tela do GC, sem saída
+   *  automática, sem a contagem sumir no fim e sem stinger. */
+  function previewCmd(c) {
+    const d = { ...(c.data || {}), autoOut: 0 };
+    if (c.element === 'name') d.duration = 0;
+    if (c.element === 'countdown') d.endAction = 'stay';
+    return { ...c, data: d, delay: 0, cut: true };
+  }
   function showPreview(item, label, theme) {
     pvQueue = { item, label, theme };
     const t = theme !== undefined ? theme : itemTheme(item);
@@ -655,20 +663,36 @@
     if (!pvReady || !pvGC()) return;
     clearTimeout(pvT);
     pvT = setTimeout(async () => {
-      const gc = pvGC();
-      const pl = await profileLook(t);
-      gc.applyLook(pl.look);
-      await gc.exec({ group: 'all', action: 'out', cut: true });
-      // dados do perfil/variação (textos de tag, variantes) só na prévia
-      if (pl.data) { pvThemed = true; for (const [el, d] of Object.entries(pl.data)) gc.exec({ element: el, action: 'update', data: d }); }
-      else if (pvThemed && elements) { pvThemed = false; for (const el of S.ELEMENTS) if (el !== 'stinger') gc.exec({ element: el, action: 'update', data: elements[el].data }); }
-      if (!item) return;
-      for (const c of P.takeCommands(item)) {
-        if (c.action === 'out' || c.profile || c.variation) continue;
-        await gc.exec({ ...c, delay: 0, cut: true });
-      }
+      // cada seleção cancela a anterior: uma prévia que ainda esperava a rede
+      // (item com tema) não pode limpar a tela depois que a nova já entrou
+      const seq = ++pvSeq;
+      const gc = pvGC(); if (!gc) return;
+      try {
+        const pl = await profileLook(t);
+        if (seq !== pvSeq) return;
+        if (pl.look) await gc.applyLook(pl.look);
+        if (seq !== pvSeq) return;
+        await gc.exec({ group: 'all', action: 'out', cut: true });
+        // dados do perfil/variação (textos de tag, variantes) só na prévia
+        if (pl.data) { pvThemed = true; for (const [el, d] of Object.entries(pl.data)) if (el !== 'stinger') gc.exec({ element: el, action: 'update', data: { ...d, autoOut: 0 } }); }
+        else if (pvThemed && elements) { pvThemed = false; for (const el of S.ELEMENTS) if (el !== 'stinger' && elements[el]) gc.exec({ element: el, action: 'update', data: { ...elements[el].data, autoOut: 0 } }); }
+        if (!item || seq !== pvSeq) return;
+        for (const c of P.takeCommands(item)) {
+          if (c.action === 'out' || c.profile || c.variation || !c.element || c.element === 'stinger') continue;
+          if (seq !== pvSeq) return;
+          await gc.exec(previewCmd(c));
+        }
+      } catch (e) { console.warn('[preview]', e); }
     }, 60);
   }
+  // rede de segurança: se o item selecionado sumir do PREVIEW por qualquer motivo, volta
+  setInterval(() => {
+    const gc = pvGC();
+    if (!pvReady || !gc || !pvQueue || !pvQueue.item || document.hidden || testingFx) return;
+    const doc = pvFrame.contentDocument; if (!doc) return;
+    const shown = [...doc.querySelectorAll('[data-state]')].some((e) => e.dataset.state !== 'out');
+    if (!shown) showPreview(pvQueue.item, pvQueue.label, pvQueue.theme);
+  }, 1500);
   function previewSelection() {
     if (!prod) return showPreview(null);
     const it = findItem(sel.list, sel.id);
@@ -1233,8 +1257,10 @@
   $('#fxBtn').addEventListener('click', () => { editing = { list: 'effects' }; renderEditor(); });
   const fxOptions = (sel) => S.EFFECTS.map((e) => { const o = h('option', { value: e.id }, e.label); if (e.id === sel) o.selected = true; return o; });
   const swapOptions = (sel) => S.SWAPS.map((e) => { const o = h('option', { value: e.id }, e.label); if (e.id === sel) o.selected = true; return o; });
+  let testingFx = false, testFxT = null;
   async function testFx(el, fx) {
     const gc = pvGC(); if (!gc) return;
+    testingFx = true; clearTimeout(testFxT); ++pvSeq;
     const d = (elements && elements[el] && elements[el].data) || {};
     const data = { ...d, ...(S.hasContent(el, d) ? {} : FX_SAMPLE[el]), ...(fx || {}) };
     if (el === 'name') data.duration = 0;
@@ -1244,6 +1270,8 @@
     await gc.exec({ element: el, action: 'update', data, cut: true });
     setTimeout(() => gc.exec({ element: el, action: 'in' }), 150);
     setTimeout(() => gc.exec({ element: el, action: 'out' }), 2300);
+    // terminado o teste, o PREVIEW volta a mostrar o item selecionado
+    testFxT = setTimeout(() => { testingFx = false; previewSelection(); }, 3600);
   }
   function renderEffectsPanel(box) {
     box.append(h('h3', {}, 'Animações de entrada e saída'));

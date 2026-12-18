@@ -32,6 +32,7 @@ const PAGES = {
   'programador.html': ['admin', 'operador', 'comercial'],
   'campo.html':      ['admin', 'operador', 'campo'],
   'marcadagua.html': ['admin', 'operador', 'comercial', 'campo'],
+  'ia.html':         ['admin'],
   'usuarios.html':   ['admin', 'operador', 'comercial', 'campo'],
 };
 const PUBLIC_PAGES = new Set(['playout.html', 'login.html']);

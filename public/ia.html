@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RC Redator IA — configuração</title>
+<link rel="stylesheet" href="css/ui-themes.css">
+<script src="js/gc-uitheme.js"></script>
+<script src="js/gc-auth.js"></script>
+<style>
+  /* ==========================================================================
+     RC HEADLINE — REDATOR IA · configuração (administrador)
+     1) escolher a IA  2) colar a chave  3) testar. O resto é opcional.
+     ========================================================================== */
+  * { box-sizing:border-box; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--fg); font:14px/1.45 var(--font); }
+  button { font:inherit; color:var(--fg); background:var(--p3); border:1px solid var(--line2); border-radius:var(--radius); padding:var(--btn-pad); cursor:pointer; white-space:nowrap; }
+  button:hover { background:var(--hov); }
+  button:disabled { opacity:.45; pointer-events:none; }
+  button.pri { background:var(--sel); border-color:var(--sel); color:var(--on-sel); font-weight:700; }
+  button.ghost { background:transparent; border-color:transparent; }
+  button.danger { background:transparent; color:var(--air); border-color:var(--air); }
+  input, select, textarea { width:100%; font:inherit; color:var(--fg); background:var(--input); border:1px solid var(--line2); border-radius:var(--radius); padding:8px 10px; outline:none; }
+  input:focus, select:focus, textarea:focus { border-color:var(--sel); }
+  input[type=checkbox] { width:auto; accent-color:var(--sel); }
+  textarea { resize:vertical; line-height:1.4; }
+  header { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:10px; padding:8px 16px; background:var(--p1); border-bottom:1px solid var(--line); min-height:50px; }
+  .brand { font:900 14px var(--font); letter-spacing:.14em; color:var(--strong); white-space:nowrap; }
+  .brand b { color:#a78bfa; }
+  header a { color:var(--sel); font-weight:600; text-decoration:none; font-size:13px; }
+  .sp { flex:1; }
+  main { max-width:1100px; margin:0 auto; padding:18px 16px 70px; }
+  h1 { margin:4px 0 2px; font-size:24px; color:var(--strong); }
+  .lead { color:var(--mut); margin:0 0 16px; }
+  .card { background:var(--p1); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:14px; }
+  .card h2 { margin:0 0 4px; font-size:15px; color:var(--strong); display:flex; align-items:center; gap:10px; }
+  .card h2 .step { width:24px; height:24px; border-radius:50%; background:var(--sel); color:var(--on-sel); display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex:none; }
+  .card > p { margin:0 0 12px; color:var(--mut); font-size:13px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:8px; }
+  .prov { text-align:left; padding:10px 12px; border-radius:10px; white-space:normal; display:flex; flex-direction:column; gap:3px; min-height:62px; }
+  .prov b { font-size:13.5px; }
+  .prov small { color:var(--dim); font-size:11.5px; }
+  .prov.on { border-color:var(--sel); background:color-mix(in srgb, var(--sel) 14%, var(--p3)); box-shadow:0 0 0 1px var(--sel); }
+  .prov .ok { color:var(--ok); font-weight:700; }
+  .prov .no { color:var(--dim); }
+  label.f { display:flex; justify-content:space-between; gap:8px; font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); margin:12px 0 5px; }
+  label.f small { text-transform:none; letter-spacing:0; font-weight:500; color:var(--dim); }
+  .r2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .r3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+  .r4 { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
+  .keyrow { display:flex; gap:6px; }
+  .keyrow input { flex:1; font-family:Consolas, ui-monospace, monospace; }
+  .hint { color:var(--dim); font-size:12px; margin-top:4px; }
+  .hint a { color:var(--sel); }
+  .chk { display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13.5px; cursor:pointer; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; align-items:center; }
+  .res { margin-top:12px; padding:10px 12px; border-radius:10px; font-size:13px; }
+  .res.ok { background:color-mix(in srgb, var(--ok) 12%, var(--p2)); border:1px solid var(--ok); }
+  .res.err { background:color-mix(in srgb, var(--air) 12%, var(--p2)); border:1px solid var(--air); }
+  .res b { display:block; }
+  .pill { font:800 10px var(--font); letter-spacing:.08em; padding:3px 8px; border-radius:999px; background:var(--p3); color:var(--mut); border:1px solid var(--line2); }
+  .pill.ok { background:color-mix(in srgb, var(--ok) 20%, transparent); color:var(--ok); border-color:transparent; }
+  .pill.warn { background:color-mix(in srgb, #f59e0b 22%, transparent); color:#f59e0b; border-color:transparent; }
+  .switch { display:flex; align-items:center; gap:8px; font-weight:700; }
+  details > summary { cursor:pointer; color:var(--sel); font-weight:600; margin-top:12px; }
+  .stats { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin-bottom:10px; }
+  .stat { background:var(--p2); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .stat b { display:block; font-size:20px; color:var(--strong); }
+  .stat span { font-size:11px; color:var(--mut); }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th { text-align:left; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--mut); padding:6px 8px; border-bottom:1px solid var(--line2); }
+  td { padding:6px 8px; border-bottom:1px solid var(--sep); vertical-align:top; }
+  td.t { white-space:nowrap; font-family:Consolas, monospace; color:var(--mut); }
+  td .st { font-weight:700; } td .st.aprovada { color:var(--ok); } td .st.rejeitada { color:var(--air); }
+  .two { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:14px; align-items:start; }
+  .toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:var(--toast); border:1px solid var(--toast-l); padding:8px 14px; border-radius:6px; opacity:0; transition:.2s; pointer-events:none; z-index:100; }
+  .toast.show { opacity:1; } .toast.err { border-color:var(--air); }
+  .sticky { position:sticky; bottom:0; background:color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter:blur(6px); padding:10px 0; display:flex; gap:8px; align-items:center; z-index:10; }
+  @media (max-width: 860px) { .two, .r3, .r4 { grid-template-columns:1fr; } .stats { grid-template-columns:repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">RC <b>✦</b> REDATOR IA</div>
+  <span class="pill" id="statusPill">…</span>
+  <span class="sp"></span>
+  <a href="producao">Produção ↗</a>
+  <a href="campo">Campo ↗</a>
+  <span id="authSlot"></span>
+  <button class="ghost" id="themeBtn" title="Claro / escuro">◐</button>
+</header>
+<main>
+  <h1>Redator IA</h1>
+  <p class="lead">Transforma o relato de uma notícia em sugestões de título e manchete para o GC. Funciona na <b>Produção</b> (botão ✦ Redator IA ou tecla I) e no <b>Campo</b>. Nada vai ao ar sem alguém aprovar.</p>
+
+  <section class="card">
+    <h2><span class="step">1</span> Escolha a IA <span class="sp"></span><label class="switch"><input type="checkbox" id="enabled"> Ligado</label></h2>
+    <p>Qualquer uma serve; dá para trocar quando quiser. Sem chave? O <b>modo de teste</b> deixa experimentar o fluxo (as opções saem de regras simples, sem IA).</p>
+    <div class="grid" id="provGrid"></div>
+  </section>
+
+  <section class="card" id="credCard">
+    <h2><span class="step">2</span> <span id="credTitle">Credenciais</span></h2>
+    <p id="credLead"></p>
+    <div id="credFields"></div>
+    <details id="advBox"><summary>Opções avançadas deste fornecedor</summary><div id="advFields"></div></details>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">3</span> Teste</h2>
+    <p>Salva e manda um relato de exemplo (chuva em Itu) para a IA escolhida.</p>
+    <div class="acts"><button class="pri" id="testBtn">✦ Salvar e testar</button><span class="hint" id="testHint"></span></div>
+    <div id="testRes"></div>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>Estilo da emissora</h2>
+      <p>Tamanho das linhas e regras da redação. Vale para todas as sugestões.</p>
+      <div class="r3">
+        <div><label class="f">Título <small>máx. caracteres</small></label><input type="number" id="titleMax" min="10" max="80"></div>
+        <div><label class="f">Cada linha <small>máx. caracteres</small></label><input type="number" id="lineMax" min="15" max="120"></div>
+        <div><label class="f">Opções por pedido</label><select id="suggestions"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      </div>
+      <div class="r2">
+        <div><label class="f">Linhas</label><select id="lines"><option value="auto">Automático (1 ou 2)</option><option value="1">Sempre uma linha</option><option value="2">Sempre duas linhas</option></select></div>
+        <div><label class="f">Tom padrão</label><select id="tone"></select></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="upper"> Título e manchete em MAIÚSCULAS</label>
+      <label class="chk"><input type="checkbox" id="ticker"> Sugerir também itens para o ticker</label>
+      <label class="chk"><input type="checkbox" id="gcs"> Sugerir GCs das pessoas citadas (nome e função)</label>
+      <label class="chk"><input type="checkbox" id="alerts"> Alertas editoriais (informação a confirmar, dado sensível)</label>
+      <label class="f">Contexto da emissora <small>ex.: TV de Itu e região, interior de SP</small></label><input id="context" maxlength="300">
+      <label class="f">Manual de redação <small>regras próprias, uma por linha</small></label><textarea id="guide" rows="5" placeholder="Ex.: Use &quot;Prefeitura de Itu&quot;, não &quot;PMI&quot;&#10;Em acidentes, informe a rodovia e o km"></textarea>
+      <label class="f">Palavras proibidas <small>separadas por vírgula</small></label><input id="avoid" maxlength="1000" placeholder="Ex.: tragédia anunciada, caos, absurdo">
+    </section>
+    <section class="card">
+      <h2>Reserva, acesso e limites</h2>
+      <p>Se a IA principal falhar (fora do ar, cota esgotada), a reserva responde no lugar.</p>
+      <label class="f">IA reserva</label><select id="fallback"></select>
+      <label class="f">Quem pode usar</label>
+      <label class="chk"><input type="checkbox" checked disabled> Administrador</label>
+      <label class="chk"><input type="checkbox" id="acc_operador"> Operador (Produção)</label>
+      <label class="chk"><input type="checkbox" id="acc_campo"> Campo (repórteres no celular)</label>
+      <label class="chk"><input type="checkbox" id="acc_comercial"> Comercial</label>
+      <div class="hint">Automações e o RC Controle usam o token da API (X-API-Key) e sempre têm acesso.</div>
+      <div class="r2">
+        <div><label class="f">Pedidos por minuto <small>por usuário</small></label><input type="number" id="perMinute" min="1" max="120"></div>
+        <div><label class="f">Pedidos por dia <small>0 = sem limite</small></label><input type="number" id="perDay" min="0"></div>
+        <div><label class="f">Tamanho máximo do relato</label><input type="number" id="maxInput" min="200" max="30000"></div>
+        <div><label class="f">Tempo máximo de espera <small>segundos</small></label><input type="number" id="timeoutS" min="5" max="120"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="logText"> Guardar o texto dos relatos no histórico (ailog/)</label>
+      <div class="hint">O relato é enviado ao fornecedor escolhido. Para não sair da rede, use o <b>Ollama</b> num computador da emissora.</div>
+    </section>
+  </div>
+
+  <div class="sticky"><button class="pri" id="saveBtn">Salvar</button><span class="hint" id="saveHint"></span></div>
+
+  <div class="two">
+    <section class="card">
+      <h2>Experimentar</h2>
+      <p>O mesmo painel que aparece na Produção e no Campo.</p>
+      <div id="playMount"></div>
+    </section>
+    <section class="card">
+      <h2>Histórico <span class="sp"></span><button class="ghost" id="histRefresh" title="Atualizar">↻</button></h2>
+      <div class="stats" id="stats"></div>
+      <div style="max-height:620px;overflow:auto"><table><thead><tr><th>Hora</th><th>Quem</th><th>IA</th><th>Relato → 1ª opção</th><th>Resultado</th></tr></thead><tbody id="histBody"></tbody></table></div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script src="js/gc-ui.js"></script>
+<script src="js/gc-ai.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') el.className = v; else if (k === 'value') el.value = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of kids.flat(Infinity)) if (c !== null && c !== undefined && c !== false) el.append(c.nodeType ? c : String(c));
+    return el;
+  }
+  let toastT;
+  function toast(m, err) { const t = $('#toast'); t.textContent = m; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => { t.className = 'toast'; }, err ? 5000 : 2500); }
+  async function api(method, url, body) {
+    try { const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }); const j = await r.json(); if (!j.ok && j.error) toast(j.error, true); return j; }
+    catch (e) { toast('Sem conexão com o servidor', true); return { ok: false }; }
+  }
+  $('#themeBtn').addEventListener('click', () => GCTheme.toggleLight());
+  let cfg = null, P = null, sel = 'demo', dirty = false;
+  const keys = {};           // chaves digitadas (só enviadas ao salvar)
+  const ORDER = ['openai', 'anthropic', 'gemini', 'azure', 'mistral', 'deepseek', 'groq', 'xai', 'openrouter', 'ollama', 'custom', 'demo'];
+  const ADV = { openai: ['organization', 'project', 'api', 'baseUrl'], anthropic: ['baseUrl'], gemini: ['baseUrl'], mistral: ['baseUrl'], deepseek: ['baseUrl'], groq: ['baseUrl'], xai: ['baseUrl'], openrouter: ['baseUrl'], ollama: [], custom: ['headers'], azure: [], demo: [] };
+
+  async function load() {
+    const r = await api('GET', '/api/ai/config');
+    if (!r.ok) return;
+    cfg = r.config; P = r.providers; sel = cfg.provider;
+    renderProviders(); renderCred(); fillStyle(); renderStats(r.stats); loadHistory(); updatePill();
+  }
+  function updatePill() {
+    const p = cfg.providers[cfg.provider];
+    const pill = $('#statusPill');
+    pill.className = 'pill ' + (!cfg.enabled ? 'warn' : cfg.provider === 'demo' ? 'warn' : p.ready ? 'ok' : 'warn');
+    pill.textContent = !cfg.enabled ? 'DESLIGADO' : cfg.provider === 'demo' ? 'MODO DE TESTE' : p.ready ? `EM USO: ${P[cfg.provider].short.toUpperCase()}` : 'FALTA CONFIGURAR';
+  }
+  function renderProviders() {
+    const g = $('#provGrid'); g.innerHTML = '';
+    for (const id of ORDER) {
+      const p = P[id], c = cfg.providers[id];
+      g.append(h('button', { class: 'prov' + (sel === id ? ' on' : ''), onclick: () => { sel = id; cfg.provider = id; dirty = true; renderProviders(); renderCred(); updatePill(); } },
+        h('b', {}, p.label), h('small', {}, id === 'demo' ? 'para testar o fluxo' : c.ready ? h('span', { class: 'ok' }, '✓ configurada' + (c.keyFromEnv ? ' (chave do ambiente)' : '')) : h('span', { class: 'no' }, c.problem || 'não configurada'))));
+    }
+  }
+  function inputFor(id, f) {
+    const c = cfg.providers[id];
+    if (f.key === 'apiKey') {
+      const inp = h('input', { type: 'password', autocomplete: 'off', spellcheck: 'false', placeholder: c.hasKey ? `chave salva: ${c.keyMask} — cole outra para trocar` : 'cole aqui a chave da API', value: keys[id] || '' });
+      inp.addEventListener('input', () => { keys[id] = inp.value.trim(); dirty = true; });
+      const eye = h('button', { class: 'ghost', title: 'Mostrar / esconder', onclick: () => { inp.type = inp.type === 'password' ? 'text' : 'password'; } }, '👁');
+      const clr = c.hasKey && !c.keyFromEnv ? h('button', { class: 'ghost', title: 'Apagar a chave salva', onclick: async () => { if (!(await GCUI.confirm({ title: 'Apagar a chave salva?', tone: 'danger', confirmText: 'Apagar' }))) return; const r = await api('POST', '/api/ai/config', { providers: { [id]: { clearKey: true } } }); if (r.ok) { cfg = r.config; renderCred(); renderProviders(); updatePill(); toast('Chave apagada'); } } }, '🗑') : null;
+      return h('div', {}, h('label', { class: 'f' }, f.label, h('small', {}, P[id].keyUrl ? h('a', { href: P[id].keyUrl, target: '_blank', rel: 'noopener', style: 'color:var(--sel)' }, 'onde conseguir ↗') : '')), h('div', { class: 'keyrow' }, inp, eye, clr),
+        c.keyFromEnv ? h('div', { class: 'hint' }, `usando a variável de ambiente ${P[id].env} do servidor`) : P[id].env ? h('div', { class: 'hint' }, `a chave fica só no servidor (ai.json). Também aceita a variável de ambiente ${P[id].env}.`) : null);
+    }
+    if (f.key === 'model') {
+      const dl = h('datalist', { id: 'dl-' + id }, (P[id].models || []).map((m) => h('option', { value: m })));
+      const inp = h('input', { id: 'model-' + id, value: c.model || P[id].model || '', list: 'dl-' + id, placeholder: P[id].model || 'nome do modelo', spellcheck: 'false' });
+      inp.addEventListener('input', () => { c.model = inp.value.trim(); dirty = true; });
+      const ls = h('button', { title: 'Busca na conta os modelos disponíveis', onclick: async () => {
+        if (keys[id] || dirty) await saveAll(true);
+        const btn = $('#ls-' + id) || ls; btn.disabled = true;
+        const r = await api('GET', '/api/ai/models?provider=' + id); btn.disabled = false;
+        if (!r.ok) return;
+        const dl2 = $('#dl-' + id), inp2 = $('#model-' + id);
+        dl2.innerHTML = ''; r.models.forEach((m) => dl2.append(h('option', { value: m.id }, m.name !== m.id ? m.name : '')));
+        P[id].models = r.models.map((m) => m.id);
+        toast(`${r.models.length} modelo(s) na sua conta — escolha na lista do campo Modelo`);
+        inp2.focus(); inp2.select();
+      } }, '↻ Listar modelos'); ls.id = 'ls-' + id;
+      return h('div', {}, h('label', { class: 'f' }, f.label, h('small', {}, P[id].models.length ? 'sugestões no campo; ou liste os da sua conta' : 'liste os da sua conta')), h('div', { class: 'keyrow' }, inp, id !== 'demo' ? ls : null), dl);
+    }
+    if (f.key === 'api') {
+      const s = h('select', {}, h('option', { value: 'responses' }, 'Responses API (recomendado)'), h('option', { value: 'chat' }, 'Chat Completions'));
+      s.value = c.api || 'responses'; s.addEventListener('change', () => { c.api = s.value; dirty = true; });
+      return h('div', {}, h('label', { class: 'f' }, f.label), s);
+    }
+    const ta = f.key === 'headers';
+    const inp = h(ta ? 'textarea' : 'input', { value: c[f.key] || '', rows: ta ? 3 : undefined, spellcheck: 'false', placeholder: f.key === 'baseUrl' ? (P[id].base || 'https://…/v1') : f.key === 'endpoint' ? 'https://SEU-RECURSO.openai.azure.com' : f.key === 'apiVersion' ? '2024-10-21' : '' });
+    if (ta) inp.value = c[f.key] || '';
+    inp.addEventListener('input', () => { c[f.key] = inp.value.trim(); dirty = true; });
+    return h('div', {}, h('label', { class: 'f' }, f.label), inp);
+  }
+  function renderCred() {
+    const id = sel, p = P[id];
+    $('#credTitle').textContent = id === 'demo' ? 'Modo de teste' : `Credenciais — ${p.label}`;
+    const lead = { demo: 'Nada a configurar. Bom para treinar a equipe; para textos de verdade, escolha uma IA acima.', ollama: 'Roda num computador da emissora: instale o Ollama, baixe um modelo (ex.: ollama pull llama3.2) e informe o nome dele. Nada sai da rede.', custom: 'Qualquer serviço compatível com a API da OpenAI (LM Studio, vLLM, gateways da empresa…).', azure: 'Use o endpoint do recurso, o nome da implantação e uma das chaves do recurso no portal do Azure.' }[id] || 'Cole a chave da API e escolha o modelo. Só isso.';
+    $('#credLead').textContent = lead;
+    const box = $('#credFields'); box.innerHTML = '';
+    const adv = $('#advFields'); adv.innerHTML = '';
+    const advKeys = ADV[id] || [];
+    for (const f of p.fields) (advKeys.includes(f.key) ? adv : box).append(inputFor(id, f));
+    $('#advBox').hidden = !adv.children.length;
+  }
+  const v = (id) => $('#' + id);
+  function fillStyle() {
+    const s = cfg.style;
+    v('enabled').checked = cfg.enabled;
+    v('titleMax').value = s.titleMax; v('lineMax').value = s.lineMax; v('suggestions').value = s.suggestions; v('lines').value = s.lines;
+    v('tone').innerHTML = ''; [['auto', 'Automático (pelo conteúdo)'], ['informativo', 'Informativo'], ['urgente', 'Urgente / plantão'], ['sobrio', 'Sóbrio (tragédias)'], ['popular', 'Popular']].forEach(([k, l]) => v('tone').append(h('option', { value: k }, l)));
+    v('tone').value = s.tone;
+    ['upper', 'ticker', 'gcs', 'alerts'].forEach((k) => { v(k).checked = !!s[k]; });
+    v('context').value = s.context; v('guide').value = s.guide; v('avoid').value = s.avoid;
+    v('fallback').innerHTML = ''; v('fallback').append(h('option', { value: '' }, 'Nenhuma'));
+    ORDER.filter((id) => id !== 'demo').forEach((id) => v('fallback').append(h('option', { value: id }, P[id].label + (cfg.providers[id].ready ? '' : ' (não configurada)'))));
+    v('fallback').value = cfg.fallback;
+    ['operador', 'campo', 'comercial'].forEach((r) => { v('acc_' + r).checked = !!cfg.access[r]; });
+    v('perMinute').value = cfg.limits.perMinute; v('perDay').value = cfg.limits.perDay; v('maxInput').value = cfg.limits.maxInput; v('timeoutS').value = Math.round(cfg.limits.timeoutMs / 1000);
+    v('logText').checked = cfg.logText;
+  }
+  document.addEventListener('input', (e) => { if (e.target.closest('main') && !e.target.closest('#playMount')) dirty = true; });
+  function collect() {
+    const providers = {};
+    for (const id of ORDER) {
+      const c = cfg.providers[id]; providers[id] = {};
+      for (const f of P[id].fields) { if (f.key === 'apiKey') { if (keys[id]) providers[id].apiKey = keys[id]; } else providers[id][f.key] = c[f.key] || ''; }
+    }
+    return {
+      enabled: v('enabled').checked, provider: cfg.provider, fallback: v('fallback').value, logText: v('logText').checked, providers,
+      style: { titleMax: +v('titleMax').value, lineMax: +v('lineMax').value, suggestions: +v('suggestions').value, lines: v('lines').value, tone: v('tone').value, upper: v('upper').checked, ticker: v('ticker').checked, gcs: v('gcs').checked, alerts: v('alerts').checked, context: v('context').value, guide: v('guide').value, avoid: v('avoid').value },
+      access: { operador: v('acc_operador').checked, campo: v('acc_campo').checked, comercial: v('acc_comercial').checked },
+      limits: { perMinute: +v('perMinute').value, perDay: +v('perDay').value, maxInput: +v('maxInput').value, timeoutMs: (+v('timeoutS').value || 35) * 1000 },
+    };
+  }
+  async function saveAll(quiet) {
+    const r = await api('POST', '/api/ai/config', collect());
+    if (!r.ok) return false;
+    cfg = r.config; for (const k of Object.keys(keys)) delete keys[k];
+    dirty = false; renderProviders(); renderCred(); updatePill(); fillStyle();
+    $('#saveHint').textContent = 'salvo às ' + new Date().toLocaleTimeString('pt-BR');
+    if (!quiet) toast('Configuração salva');
+    if (play) play.reload();
+    return true;
+  }
+  $('#saveBtn').addEventListener('click', () => saveAll());
+  $('#testBtn').addEventListener('click', async () => {
+    if (!(await saveAll(true))) return;
+    const btn = $('#testBtn'); btn.disabled = true; $('#testHint').textContent = 'chamando a IA…';
+    const t0 = Date.now();
+    const r = await fetch('/api/ai/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: cfg.provider }) }).then((x) => x.json()).catch(() => ({ ok: false, error: 'sem conexão' }));
+    btn.disabled = false; $('#testHint').textContent = '';
+    const box = $('#testRes'); box.innerHTML = '';
+    if (r.ok) box.append(h('div', { class: 'res ok' }, h('b', {}, `✓ Funcionando — ${P[r.provider].short} · ${r.model} · ${(r.ms / 1000).toFixed(1).replace('.', ',')} s${r.tokens ? ` · ${(r.tokens.input || 0) + (r.tokens.output || 0)} tokens` : ''}`), h('div', {}, r.suggestion.title ? h('small', {}, r.suggestion.title + ' — ') : null, r.suggestion.headline)));
+    else box.append(h('div', { class: 'res err' }, h('b', {}, '✕ Não funcionou'), r.error || 'erro', h('div', { class: 'hint' }, 'Confira a chave, o modelo e se o servidor tem acesso à internet.')));
+    loadHistory();
+    void t0;
+  });
+  addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ------------------------------------------------------- histórico */
+  function renderStats(s) {
+    const box = $('#stats'); box.innerHTML = '';
+    if (!s) return;
+    [['Pedidos hoje', s.today], ['Aprovadas', s.approved], ['Rejeitadas', s.rejected], ['Erros', s.errors], ['Tempo médio', s.avgMs ? (s.avgMs / 1000).toFixed(1).replace('.', ',') + ' s' : '—'], ['Tokens hoje', s.tokens ? s.tokens.toLocaleString('pt-BR') : '—']]
+      .forEach(([l, n]) => box.append(h('div', { class: 'stat' }, h('b', {}, n), h('span', {}, l))));
+  }
+  async function loadHistory() {
+    const r = await fetch('/api/ai/history?limit=100', { cache: 'no-store' }).then((x) => x.json()).catch(() => ({ ok: false }));
+    if (!r.ok) return;
+    renderStats(r.stats);
+    const tb = $('#histBody'); tb.innerHTML = '';
+    if (!r.history.length) tb.append(h('tr', {}, h('td', { colspan: 5, class: 'hint' }, 'Nenhum pedido ainda.')));
+    for (const e of r.history) {
+      tb.append(h('tr', {},
+        h('td', { class: 't' }, new Date(e.at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })),
+        h('td', {}, e.by || e.user, h('div', { class: 'hint' }, e.source)),
+        h('td', {}, e.providerLabel, h('div', { class: 'hint' }, `${e.model || ''}${e.ms ? ' · ' + (e.ms / 1000).toFixed(1).replace('.', ',') + ' s' : ''}${e.fallback ? ' · reserva' : ''}`)),
+        h('td', {}, h('div', { class: 'hint' }, e.text), e.ok ? (e.suggestions[0] ? h('b', {}, e.suggestions[0].headline) : '') : h('span', { style: 'color:var(--air)' }, e.error)),
+        h('td', {}, e.ok ? h('span', { class: 'st ' + e.status }, e.status || '—') : 'erro', e.refine ? h('div', { class: 'hint' }, 'ajuste: ' + e.refine) : null)));
+    }
+  }
+  $('#histRefresh').addEventListener('click', loadHistory);
+
+  let play = null;
+  load().then(() => {
+    play = GCAI.mount($('#playMount'), { source: 'ia', toast, actions: () => [], onGuest: null, onTicker: null });
+  });
+  setInterval(() => { if (!document.hidden) loadHistory(); }, 20000);
+})();
+</script>
+</body>
+</html>

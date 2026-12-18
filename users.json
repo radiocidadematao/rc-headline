@@ -1,46 +1,9 @@
 {
   "users": [
-    {
-      "name": "Administrador",
-      "user": "admin",
-      "role": "admin",
-      "active": true,
-      "hash": "scrypt:16384:8:1:NjUyhZCB9Jjz+7k8rZKysQ==:5mqt7YfbSR1JZOqgZxaGi7HHUu7ppYitgg5PnI9JwVI="
-    },
-    {
-      "name": "Operador",
-      "user": "operador",
-      "role": "operador",
-      "active": true,
-      "hash": "scrypt:16384:8:1:ZOcqP7nlJq/88dCw1sgbEg==:6oa5xoRJuGTRNE6sUDS6baGU0tkzKliEpv4/i4ay9lM="
-    },
-    {
-      "name": "Comercial",
-      "user": "comercial",
-      "role": "comercial",
-      "active": true,
-      "hash": "scrypt:16384:8:1:80ti/McHGq3UcBROb8KG4A==:oqRR3Bm9HfdW0deVWO9XNc7dttapShYHRgUSjDmOe14="
-    },
-    {
-      "name": "Ana Lima",
-      "user": "ana",
-      "role": "campo",
-      "active": true,
-      "hash": "scrypt:16384:8:1:EXNxtR4tdH6h9FU+ciEUUA==:5jh+qygwqGxXYglXLWAZo3ZF9LV6fkoDofDUmisEw/o="
-    },
-    {
-      "name": "Carlos Souza",
-      "user": "carlos",
-      "role": "campo",
-      "active": true,
-      "hash": "scrypt:16384:8:1:pJ5zemVeu5DN2qPHUZGb2w==:qW0RfrH0rBSkOU+GrT7fUS72rZy8PTgK3AKOZazR2vQ="
-    },
-    {
-      "name": "Murilo",
-      "user": "murilo",
-      "role": "admin",
-      "active": true,
-      "hash": "scrypt:16384:8:1:xilAhP2DKmLeX1cZu0NvHg==:CcXKGWwxXD1w2HAvus/1eyJMCooULap1eMepiTeeX0U="
-    }
+    { "name": "Administrador", "user": "admin", "role": "admin", "password": "admin2026" },
+    { "name": "Operador", "user": "operador", "role": "operador", "password": "operador2026" },
+    { "name": "Comercial", "user": "comercial", "role": "comercial", "password": "comercial2026" },
+    { "name": "Ana Lima", "user": "ana", "role": "campo", "password": "campo2026" },
+    { "name": "Carlos Souza", "user": "carlos", "role": "campo", "password": "trocar123" }
   ]
 }

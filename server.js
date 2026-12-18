@@ -23,7 +23,8 @@ const AUTH = require('./auth');
 const GB = require('./guestbook');
 const VT = require('./vtauto');
 const R = require('./render');        // ffmpeg + Chrome sem janela: exportações e fila de render
-const WM = require('./watermark');    // módulo de marca d'água (fotos e vídeos)       // programador de GC automático (VT no PGM do vMix)
+const WM = require('./watermark');    // módulo de marca d'água (fotos e vídeos)
+const AI = require('./ai');           // Redator IA: sugestões de manchete (ChatGPT, Claude, Gemini…)       // programador de GC automático (VT no PGM do vMix)
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const FILES = {
   config: path.join(ROOT, 'config.json'),
@@ -221,6 +222,32 @@ let productions = {};
 // grava já com ids fixos (itens importados sem id recebem um agora)
 if (Object.keys(productions).length) writeJson(FILES.productions, productions);
 const saveProductions = () => { writeJson(FILES.productions, productions); scheduleBackup(); };
+/** Usado pelo Redator IA (e por automações): cria um item numa produção. */
+function addProductionItem(prodId, list, raw, position) {
+  const p = productions[prodId];
+  if (!p) throw new ApiError(404, `produção inexistente: "${prodId}"`);
+  if (!['items', 'guests'].includes(list)) throw new ApiError(400, 'lista inválida');
+  let item;
+  try { item = list === 'guests' ? P.normalizeGuest(raw) : P.normalizeItem(raw); } catch (e) { throw new ApiError(400, e.message); }
+  const arr = p[list];
+  const pos = position === undefined || position === null || position === '' || !Number.isFinite(Number(position)) ? arr.length : Math.max(0, Math.min(arr.length, Number(position)));
+  arr.splice(pos, 0, item);
+  productionChanged(p);
+  return item;
+}
+/** Troca título/manchete/selo de uma manchete que já existe. */
+function updateProductionItem(prodId, itemId, data) {
+  const p = productions[prodId];
+  if (!p) throw new ApiError(404, `produção inexistente: "${prodId}"`);
+  const idx = p.items.findIndex((i) => i.id === itemId);
+  if (idx < 0) throw new ApiError(404, `item inexistente: "${itemId}"`);
+  const item = p.items[idx];
+  if (item.kind !== 'manchete') throw new ApiError(400, 'o item escolhido não é uma manchete');
+  const patch = Object.fromEntries(Object.entries(data || {}).filter(([, v]) => v !== undefined));
+  try { p.items[idx] = P.normalizeItem({ ...item, data: { ...item.data, ...patch } }, true); } catch (e) { throw new ApiError(400, e.message); }
+  productionChanged(p);
+  return p.items[idx];
+}
 function productionChanged(p) {
   p.updatedAt = Date.now();
   saveProductions();
@@ -1377,8 +1404,8 @@ function allowed(who, area) {
   if (r === 'admin') return true;
   if (area === 'users') return false;
   if (r === 'operador' || area === 'read') return true;
-  if (r === 'comercial') return area === 'commercial' || area === 'commercials' || area === 'vt' || area === 'wm';
-  if (r === 'campo') return area === 'field' || area === 'wm';
+  if (r === 'comercial') return area === 'commercial' || area === 'commercials' || area === 'vt' || area === 'wm' || area === 'ai';
+  if (r === 'campo') return area === 'field' || area === 'wm' || area === 'ai';
   return false;
 }
 const whoLabel = (who, req) => (who && who.kind === 'session' ? `${who.name} (${clientIp(req)})` : clientIp(req));
@@ -1716,6 +1743,10 @@ async function handleApi(req, res, url) {
     if (VT.handle({ req, res, parts, params, who, source: whoLabel(who, req), json, gate, ip: clientIp(req) })) return;
   }
   /* ------------------------------------- Marca d'água e fila de render */
+  if (p0 === 'ai') {
+    const gate = (area) => { if (AUTH.cfg().enabled && !allowed(who, area)) throw new ApiError(403, 'seu usuário não tem acesso a esta função'); };
+    if (await AI.handle({ req, res, parts, params, who, source: whoLabel(who, req), json, gate })) return;
+  }
   if (p0 === 'wm' || p0 === 'render') {
     const gate = (area) => {
       if (AUTH.cfg().enabled) { if (!allowed(who, area)) throw new ApiError(403, 'seu usuário não tem acesso a esta função'); }
@@ -2216,7 +2247,7 @@ function serveStatic(req, res, url) {
   let p = decodeURIComponent(url.pathname);
   if (p === '/') { const s0 = AUTH.sessionFromReq(req); res.writeHead(302, { Location: s0 ? s0.home : AUTH.cfg().enabled ? '/login' : '/control' }); return res.end(); }
   // endereços sem extensão: /producao → producao.html (e alguns apelidos)
-  const ALIAS = { '/controle': '/control', '/painel': '/control', '/producão': '/producao', '/produção': '/producao', '/entrar': '/login', '/conta': '/usuarios', '/sair': '/logout', '/marca-dagua': '/marcadagua', '/watermark': '/marcadagua', '/marca': '/marcadagua' };
+  const ALIAS = { '/controle': '/control', '/painel': '/control', '/producão': '/producao', '/produção': '/producao', '/entrar': '/login', '/conta': '/usuarios', '/sair': '/logout', '/marca-dagua': '/marcadagua', '/watermark': '/marcadagua', '/marca': '/marcadagua', '/redator': '/ia', '/ai': '/ia', '/redator-ia': '/ia' };
   if (p.length > 2 && p.endsWith('/') && !p.slice(1, -1).includes('/')) {
     // "/producao/" quebraria os caminhos relativos (css/, js/): redireciona
     res.writeHead(301, { Location: p.slice(0, -1) + url.search }); return res.end();
@@ -2258,6 +2289,7 @@ VT.init({
 });
 R.init({ root: ROOT, config, notify: (j) => broadcast('render', j.status === 'deleted' ? { id: j.id, status: 'deleted' } : R.jobView(j)) });
 WM.init({ root: ROOT, config, R, ApiError, addLog });
+AI.init({ root: ROOT, config, ApiError, addLog, broadcast, addProductionItem, updateProductionItem });
 setInterval(() => R.expireJobs(((config.render && config.render.keepHours) || 48) * 3600000), 3600000).unref();
 if (AUTH.cfg().enabled && !config.token) {
   // automação e RC Controle precisam de um token quando o login está ligado
@@ -2301,6 +2333,7 @@ server.listen(config.port, config.host, () => {
   console.log(`  Usuários:                     ${base}/usuarios`);
   console.log(`  Comerciais (clientes e GCs):  ${base}/comerciais  · ${commercialClients().length} cliente(s) em commercials.json`);
   console.log(`  Programador de GC (VTs):      ${base}/programador  · ${VT.summary().count} VT(s) em vtprograms.json · relatório do vMix: POST ${base}/api/vmix/report`);
+  { const c = AI._cfg(); console.log(`  Redator IA (admin configura): ${base}/ia  · ${c.enabled ? AI.PROVIDERS[c.provider].short + (c.provider === 'demo' ? ' (modo de teste — escolha uma IA em /ia)' : '') : 'desligado'}`); }
   console.log(`  Pastas de mídia (prévia):     ${path.join(ROOT, 'media')}${((config.vtauto || {}).mediaDirs || []).map((d) => ' · ' + d).join('')}`);
   console.log(`  API:                          ${base}/api   (esquema: ${base}/api/schema)`);
   console.log(`  Perfil ativo: ${state.look.profile} (${S.VARIATION_LABELS[state.look.variation]}) · Token: ${config.token ? 'ativado' : 'desativado'}`);

@@ -1,4 +1,4 @@
-# RC Headline — Playout de GC para vMix (v3.2)
+# RC Headline — Playout de GC para vMix (v3.3)
 
 Playout em HTML5 (fundo transparente, 1920×1080) com API de controle própria,
 pensada para ser usada por um controlador externo (ex.: programa Windows em
@@ -43,6 +43,7 @@ Requisito: **Node.js 18+** (sem dependências). `node server.js` — no Windows,
 | `http://IP:8088/comerciais`       | **Comerciais**: cadastro de clientes e GCs para o disparo automático de VTs |
 | `http://IP:8088/programador`      | **Programador de GC**: gráficos automáticos dos VTs no PGM do vMix (timeline) |
 | `http://IP:8088/marcadagua`       | **Marca d'água**: logo/elemento em fotos e vídeos (também no celular) |
+| `http://IP:8088/ia`               | **Redator IA** (admin): escolher a IA, colar a chave e testar — seção 6.0k |
 | `http://IP:8088/usuarios`         | Usuários, senhas e sessões (cada um troca a própria senha) |
 | `http://IP:8088/api/schema`            | Descrição completa da API (para o C++)     |
 
@@ -78,10 +79,10 @@ perfil e ajustes de layout.
 
   | Perfil | Abre | Pode |
   |---|---|---|
-  | `admin` | tudo | tudo, inclusive usuários e sessões |
-  | `operador` | Produção, Painel, Programador, Comerciais, Campo, Marca d'água | toda a operação |
-  | `comercial` | Comerciais, Programador, Marca d'água | cadastro e disparo de comerciais (`/api/commercial*`); programação só dos VTs comerciais |
-  | `campo` | Campo, Marca d'água | só `/api/field/*` e `/api/wm/*` |
+  | `admin` | tudo | tudo, inclusive usuários e sessões e a configuração do Redator IA (`/ia`) |
+  | `operador` | Produção, Painel, Programador, Comerciais, Campo, Marca d'água | toda a operação; usa o Redator IA |
+  | `comercial` | Comerciais, Programador, Marca d'água | cadastro e disparo de comerciais (`/api/commercial*`); programação só dos VTs comerciais; Redator IA só se o admin liberar |
+  | `campo` | Campo, Marca d'água | só `/api/field/*`, `/api/wm/*` e o Redator IA (`/api/ai/*`, pode ser desligado em `/ia`) |
 
   Quem abre uma página que o perfil não permite volta à sua página inicial
   com um aviso.
@@ -529,6 +530,84 @@ com alfa, em loop contínuo).
 
 No iPhone/Safari a prévia das marcas animadas mostra um quadro parado (o
 Safari não toca vídeo com transparência); o arquivo final sai animado.
+
+## 6.0k Redator IA — manchete a partir do relato (v3.3)
+
+O repórter ou o produtor escreve **o que aconteceu**, do jeito que contaria a
+alguém, e a IA devolve **a manchete pronta no formato do GC**: título (barra
+de cima), 1ª e 2ª linha dentro do limite de caracteres e o selo sugerido
+(URGENTE, EXCLUSIVO, AO VIVO, PLANTÃO). **Nada vai ao ar sem aprovação**: cada
+sugestão aparece num cartão para aprovar ou rejeitar.
+
+### Configurar (uma vez, só o admin) — `/ia`
+1. **Escolha a IA**: ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google),
+   Azure OpenAI, Mistral, DeepSeek, Groq, Grok (xAI), OpenRouter, Ollama (IA
+   local, sem internet nem chave), um servidor compatível com a API da OpenAI
+   ou o **modo de teste** (sem IA, regras simples, para treinar a equipe).
+2. **Cole a chave da API** (o link "onde conseguir ↗" abre a página da chave
+   de cada empresa). O modelo já vem preenchido com o recomendado; **↻ Listar
+   modelos** mostra os que a sua conta tem. Opções avançadas (endereço,
+   organização, projeto, cabeçalhos) ficam recolhidas.
+3. **✦ Salvar e testar** — manda um relato de exemplo e mostra a manchete
+   que voltou (✓) ou o motivo do erro em português (✕: chave errada, sem
+   crédito, modelo inexistente, limite de uso, sem internet…).
+
+Ainda em `/ia`: **IA de reserva** (usada sozinha se a principal falhar ou
+demorar), **estilo** (limites de título e linha, 1 ou 2 linhas, tom, MAIÚSCULAS,
+quantas opções, instruções da casa, palavras proibidas, contexto da emissora),
+**acesso por perfil** (operador, campo, comercial), **limites** (pedidos por
+minuto e por dia por usuário, tamanho máximo do relato, tempo de espera),
+**Experimentar** (o mesmo painel da Produção) e o **Histórico** com aprovadas,
+rejeitadas e usadas.
+
+A chave também pode vir de variável de ambiente (`OPENAI_API_KEY`,
+`ANTHROPIC_API_KEY`, `GEMINI_API_KEY` ou `GOOGLE_API_KEY`, `MISTRAL_API_KEY`,
+`DEEPSEEK_API_KEY`, `GROQ_API_KEY`, `XAI_API_KEY`, `OPENROUTER_API_KEY`,
+`AZURE_OPENAI_API_KEY`) — a página mostra "chave do ambiente".
+
+### Na Produção
+Botão **✦ Redator IA** no topo (ou tecla **I**) abre a gaveta à esquerda:
+1. Escreva ou cole o relato (fica salvo enquanto você digita) e toque
+   **✦ Gerar manchete** (Ctrl+Enter). Tom, linhas e quantidade de opções
+   podem ser trocados na hora; **Cancelar** interrompe.
+2. Cada cartão mostra título, 1ª e 2ª linha **editáveis**, com contador
+   (vermelho quando passa do limite). Passe o mouse no cartão para vê-lo no
+   **PREVIEW** com o perfil e a variação atuais.
+3. **✓ Aprovar** libera as ações:
+   - **＋ Criar no espelho** — cria a manchete logo abaixo da selecionada
+     (rótulo "IA");
+   - **▶ Criar e pôr no ar** — cria e dispara (pede confirmação; respeita a
+     trava da operação);
+   - **↻ Trocar na selecionada** — troca o texto da manchete selecionada (se
+     ela estiver no ar, entra de novo com o texto novo);
+   - **⧉ Copiar ▾** — manchete formatada (`linha 1 | linha 2`, pronta para o
+     campo Manchete), só o título, título + manchete, ou linhas separadas.
+4. **Ajustar** pede uma nova rodada a partir das atuais: *Mais curta, Mais
+   urgente, Mais sóbria, Uma linha, Duas linhas, Outras opções, Mais formal*.
+5. Abaixo: **alertas** da IA (ex.: "confirme o número de famílias"),
+   sugestões de **ticker** (＋ Criar ticker) e **GCs** dos entrevistados
+   citados (＋ Convidado). **🕘 Recentes** reabre pedidos anteriores.
+
+### No Campo (celular)
+Cartão **"Escrever a manchete com IA"** acima da manchete: o repórter
+escreve (ou dita pelo teclado do celular), gera, aprova e toca **✓ Usar na
+manchete** — o título e a manchete são preenchidos, aparecem na prévia e ele
+só confere e toca **DISPARAR**. Os entrevistados sugeridos viram convidados
+com um toque.
+
+### Segurança e privacidade
+- As chaves ficam **só no servidor**, no arquivo `ai.json` (permissão 0600).
+  Nenhuma página recebe a chave — só um trecho mascarado (`sk-…1234`). O
+  `ai.json` não é servido pela web, não entra na exportação do projeto nem no
+  pacote; não o copie entre máquinas sem necessidade.
+- O relato é enviado **à empresa da IA escolhida**. Para não mandar nada para
+  fora, use o **Ollama** (IA no próprio computador ou na rede). Com a OpenAI
+  o pedido vai com `store: false`.
+- `ailog/AAAA-MM-DD.jsonl` registra pedidos, aprovações e mudanças de
+  configuração (quem, quando, IA, modelo, tempo). "Guardar o texto do relato
+  no histórico" pode ser desligado em `/ia`.
+- **A IA pode errar nomes, números e lugares**: o painel lembra de conferir
+  os fatos, e nenhuma sugestão vai ao ar sem um clique de aprovação.
 
 ## 6.0f Novidades da v2.10
 
@@ -1230,6 +1309,56 @@ Camada (`layers[]`): `{"name","src":{"type":"preset"|"file","id"},"x","y","w"` (
 imagem; `x`,`y` = canto superior esquerdo, `w` = largura)`,"opacity","start","end"` (s; `end` 0 =
 até o fim)`,"fadeIn","fadeOut","loop","hidden"}`. Evento SSE: `render` (cada mudança de um trabalho).
 
+### 7.4j Redator IA
+
+Usuários com sessão (perfis liberados em `/ia`) ou o token da API
+(`X-API-Key` — RC Controle e automações).
+
+| Rota | Descrição |
+|------|-----------|
+| `GET /api/ai/status` | Ligado, se o usuário tem acesso, IA e modelo em uso, se está pronta (`ready`, `problem`), estilo e limites |
+| `GET /api/ai/providers` | IAs suportadas, modelos sugeridos, campos de cada uma, tons |
+| `POST /api/ai/headline` | Gera as sugestões (ver abaixo) |
+| `POST /api/ai/feedback` | `{"id","index","action":"approved"\|"rejected"\|"copied"\|"created"\|"updated"\|"used"\|"edited"}` |
+| `POST /api/ai/apply` | Cria a manchete na produção: `{"id","index","production","position","label","edited":{"title","line1","line2","flag"}}`; com `"mode":"update","itemId"` troca o texto de uma manchete existente |
+| `GET /api/ai/history` (`?limit`, `?all=0`) · `/api/ai/history/{id}` | Pedidos recentes do usuário (admin: de todos + estatísticas do dia) · pedido completo |
+| `GET/POST /api/ai/config` | Admin. Configuração sem as chaves (`hasKey`, `keyMask`). No POST, `apiKey` vazio mantém a chave salva; `"clearKey": true` apaga |
+| `POST /api/ai/test` · `GET /api/ai/models?provider=` | Admin. Testa uma IA · lista os modelos da conta |
+
+`POST /api/ai/headline`:
+
+```json
+{ "text": "Uma forte chuva atingiu o centro de Itu nesta quinta…",
+  "tone": "auto|informativo|urgente|sobrio|popular",
+  "lines": "auto|1|2", "count": 3,
+  "refine": "curta|urgente|sobria|uma|duas|outras|formal",
+  "previous": [ { "title": "…", "line1": "…", "line2": "…" } ],
+  "variation": "normal|urgente|critico", "source": "rc-controle",
+  "create": { "production": "avozdacidade", "index": 0, "position": 3, "label": "IA" } }
+```
+Só `text` é obrigatório. Resposta:
+
+```json
+{ "ok": true, "id": "ai-…", "provider": "anthropic", "providerLabel": "Claude",
+  "model": "claude-sonnet-5-5", "ms": 2140, "fallback": false, "demo": false,
+  "suggestions": [ { "title": "Chuva em Itu", "line1": "Chuva forte alaga o centro de Itu",
+                     "line2": "12 famílias deixam suas casas",
+                     "headline": "Chuva forte alaga o centro de Itu | 12 famílias deixam suas casas",
+                     "flag": "urgente", "note": "fato principal + serviço",
+                     "over": { "title": false, "line1": false, "line2": false } } ],
+  "ticker": ["…"], "gcs": [ { "name": "Ana Souza", "role": "Prefeita" } ],
+  "alerts": ["Confirme o número de famílias com a Defesa Civil"],
+  "created": { "id": "…" } }
+```
+`headline` já vem no formato do campo Manchete (`|` separa as linhas).
+`create` (opcional) já cria a manchete na produção em uma só chamada — o
+atalho do RC Controle; sem ele, o cliente mostra as sugestões, o operador
+aprova e o cliente chama `apply` (ou copia `headline`). Erros:
+`{"ok":false,"ai":true,"error":"…"}` com 400 (relato curto/longo), 429
+(limite de pedidos), 503 (desligado ou IA não configurada) e 502 (a IA
+falhou — a mensagem diz o motivo). Evento SSE: `ai` (`{"action":"config"}`
+quando a configuração muda).
+
 ### 7.4g Rodízio, as-run e backups
 
 | Rota | Descrição |
@@ -1347,6 +1476,9 @@ vtlog/             registro do programador, um arquivo por dia (.jsonl)
 media/             vídeos de referência enviados pelo programador (criado ao usar)
 render.js          fila de render, ffmpeg e Chrome/Edge sem janela (relógio virtual)
 watermark.js       módulo de marca d'água (envios, presets, trabalhos, render)
+ai.js              Redator IA: adaptadores das IAs, prompt, limites, histórico
+ai.json            configuração do Redator IA com as chaves (criado em /ia; só no servidor, 0600)
+ailog/             registro do Redator IA, um arquivo por dia (.jsonl)
 watermark/presets/ marcas d'água do servidor (PNG, GIF, MOV ProRes 4444, WebM com alfa + .json)
 watermark/files/   fotos, vídeos e elementos enviados (expiram)
 watermark/out/     vídeos prontos (expiram)
@@ -1364,6 +1496,7 @@ public/
   comerciais.html  cadastro de clientes e GCs dos comerciais
   programador.html programador de GC (timeline dos VTs)
   marcadagua.html  marca d'água em fotos e vídeos (celular e computador)
+  ia.html          configuração do Redator IA (admin)
   login.html       tela de login com código de verificação
   usuarios.html    usuários, senhas e sessões
   js/gc-auth.js    sessão nas páginas (menu 👤, volta ao login quando expira)
@@ -1375,6 +1508,7 @@ public/
   js/gc-playout.js motor dos elementos
   js/gc-production.js tipos de item, disparo e ON AIR (servidor e página)
   js/gc-ui.js      diálogos de confirmação
+  js/gc-ai.js      painel do Redator IA (Produção, Campo e /ia)
   js/gc-uitheme.js tema da interface (claro/escuro, cor de destaque)
   fonts/           Inter (padrão, licença OFL)
 ```

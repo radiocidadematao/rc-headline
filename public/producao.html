@@ -44,6 +44,7 @@
   .led.on { background:var(--ok); }
   .profiles { display:flex; gap:2px; }
   @media (max-width: 1750px) { #fxBtn .tx, #inspBtn .tx, #stingerBtn .tx { display:none; } }
+  @media (max-width: 1400px) { #aiBtn .tx { display:none; } }
   #clearContent .l1, #panic .l1 { font-size:inherit; }
   @media (max-width: 1720px) {
     header { gap:5px; padding:0 8px; }
@@ -395,6 +396,13 @@
   .fxrow select { padding:3px 4px; font-size:11px; }
   .fxhead { color:var(--dim); font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
 
+  .aibtn { color:#c4b5fd; }
+  .aibtn.on { background:color-mix(in srgb, #8b5cf6 25%, transparent); color:#fff; }
+  .aidrawer { position:fixed; left:0; top:44px; bottom:0; width:min(500px, 100vw); z-index:175; background:var(--p1); border-right:1px solid var(--line2); box-shadow:12px 0 40px var(--shadow); display:flex; flex-direction:column; animation:aiin .14s ease-out; }
+  @keyframes aiin { from { transform:translateX(-24px); opacity:0; } }
+  .aidrawer .aihd { display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line); }
+  .aidrawer .aihd small { color:var(--dim); }
+  .aidrawer .aibody { flex:1; overflow:auto; padding:12px 14px 30px; }
   .toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:var(--toast); border:1px solid var(--toast-l); padding:7px 14px; border-radius:4px; opacity:0; transition:opacity .15s; pointer-events:none; z-index:50; }
   .toast.show { opacity:1; }
   .toast.err { border-color:var(--air); }
@@ -415,6 +423,7 @@
   <div class="sepv"></div>
   <select id="profSel" title="Perfil (identidade visual) — a variação é mantida" style="min-width:100px;width:130px"></select>
   <div class="profiles varbtns" id="profBtns"></div>
+  <button class="ghost aibtn" id="aiBtn" title="Redator IA: escreve a manchete a partir do relato da notícia (I)" hidden>✦<span class="tx"> Redator IA</span></button>
   <button class="ghost" id="fxBtn" title="Animações de entrada/saída de todos os elementos">✦<span class="tx"> Animações</span></button>
   <button class="ghost" id="inspBtn" title="Controles avançados de cada elemento: posição, escala, cores, tempos">⚙<span class="tx"> Elementos</span></button>
   <span class="stgrp"><button class="ghost" id="stingerBtn" title="Toca o stinger (transição de tela cheia)">◆<span class="tx"> Stinger</span><small id="stPickLbl"></small></button><button class="ghost" id="stingerPick" title="Escolher o estilo do stinger (só seleciona, não toca)">▾</button></span>
@@ -433,6 +442,10 @@
   <button class="danger" id="panic" title="Tira TUDO do ar instantaneamente (Shift+Esc)"><span class="l1">LIMPAR </span>TUDO</button>
 </header>
 
+<aside class="aidrawer" id="aiDrawer" hidden aria-label="Redator IA">
+  <div class="aihd"><b>✦ Redator IA</b><small>relato → manchete · aprove antes de usar</small><span class="sp"></span><button class="ghost" id="aiClose" title="Fechar (Esc)">✕</button></div>
+  <div class="aibody" id="aiMount"></div>
+</aside>
 <div class="lockbar"><span>OPERAÇÃO TRAVADA — clique em 🔒 ou tecle L para liberar</span></div>
 <div class="notice" id="noticeBar" hidden>
   <span class="nic">CAMPO</span>
@@ -564,6 +577,7 @@
 <script src="js/gc-schema.js"></script>
 <script src="js/gc-production.js"></script>
 <script src="js/gc-ui.js"></script>
+<script src="js/gc-ai.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1321,6 +1335,7 @@
       fn('🔍 Busca rápida de GC', 'Ctrl+K · G', quickSearch),
       fn('◎ Redes sociais', 'WhatsApp, YouTube, Instagram, Facebook', () => { editing = { list: 'social' }; renderEditor(); }),
       fn('🎬 Programador de GC', 'gráficos automáticos dos VTs do vMix', () => window.open('programador', 'rc-programador')),
+      fn('✦ Redator IA', 'manchete a partir do relato da notícia (I)', () => aiToggle(true)),
       fn('💧 Marca d\'água', 'logo em fotos e vídeos (também no celular)', () => window.open('marcadagua', 'rc-marcadagua')),
       fn('📱 Página de campo', 'celular do repórter', () => window.open('campo', '_blank')),
       fn('💼 Comerciais', 'clientes e GCs dos VTs', () => window.open('comerciais', '_blank')));
@@ -2471,7 +2486,7 @@
       ['Esc', 'tirar do ar'], ['Espaço', 'próximo item do espelho'], ['Duplo clique', 'no ar / tirar do ar'], ['1…9', 'GC do convidado'],
       ['Alt + 1 · 2 · 3', 'variação NORMAL / URGENTE / CRÍTICO'], ['Alt + Shift + 1 · 2 · 3', 'variação com stinger'],
       ['E', 'editar'], ['Del', 'excluir'], ['N', 'novo convidado'], ['/', 'buscar no espelho'], ['R', 'rodízio automático'],
-      ['F', 'monitores ampliados'], ['L', 'travar / liberar a operação'], ['Ctrl + S', 'salvar no editor'], ['B', 'OCULTAR tudo (break) / REEXIBIR como estava'], ['G · Ctrl + K', 'busca rápida de GC'], ['Shift + Esc', 'LIMPAR TUDO (funciona mesmo travado)'], ['?', 'esta lista'],
+      ['F', 'monitores ampliados'], ['L', 'travar / liberar a operação'], ['Ctrl + S', 'salvar no editor'], ['B', 'OCULTAR tudo (break) / REEXIBIR como estava'], ['G · Ctrl + K', 'busca rápida de GC'], ['I', 'Redator IA (manchete a partir do relato)'], ['Shift + Esc', 'LIMPAR TUDO (funciona mesmo travado)'], ['?', 'esta lista'],
     ];
     const back = h('div', { class: 'gcui-back', onclick: (e) => { if (e.target === back) close(); } },
       h('div', { class: 'gcui-card', style: 'width:min(560px, calc(100vw - 40px))' },
@@ -2546,6 +2561,79 @@
   /* ---------------------------------------------------------- Início */
   renderAddButtons();
   renderEditor();
+  /* ====================================================== REDATOR IA */
+  // Relato → sugestões de manchete (IA) → aprovar → criar no espelho, trocar
+  // na manchete selecionada ou copiar. Passar o mouse numa opção mostra no PREVIEW.
+  let aiUi = null, aiStatus = null;
+  const aiDrawer = $('#aiDrawer');
+  const aiOpen = () => !aiDrawer.hidden;
+  function selectedManchete() { const it = sel.list === 'items' ? findItem('items', sel.id) : null; return it && it.kind === 'manchete' ? it : null; }
+  function aiActions() {
+    return [
+      { label: '＋ Criar no espelho', primary: true, title: 'Cria a manchete logo abaixo do item selecionado e mostra no PREVIEW', onClick: (sg) => aiCreate(sg, false) },
+      { label: '▶ Criar e pôr no ar', title: 'Cria a manchete e coloca no ar (pede confirmação)', onClick: (sg) => aiCreate(sg, true) },
+      { label: '↻ Trocar na selecionada', title: 'Substitui título, manchete e selo da manchete selecionada no espelho', onClick: (sg) => aiReplace(sg) },
+    ];
+  }
+  async function aiCreate(sg, andTake) {
+    if (!prod) return;
+    if (andTake) {
+      if (oplock) return lockedToast();
+      if (!(await GCUI.confirm({ title: 'Criar e colocar no ar?', message: `${sg.title ? sg.title + '\n' : ''}${sg.headline}\n\nConfira os fatos: o texto foi escrito por IA.`, tone: 'warn', confirmText: '▶ Pôr no ar' }))) return;
+    }
+    const pos = sel.list === 'items' && sel.id ? prod.items.findIndex((i) => i.id === sel.id) + 1 : prod.items.length;
+    const r = await post('/api/ai/apply', { id: sg.id, index: sg.index, production: prodId, position: pos, label: 'IA', edited: { title: sg.title, line1: sg.line1, line2: sg.line2, flag: sg.flag } });
+    if (!r.ok) return;
+    await loadProduction();
+    select('items', r.item.id); flash(r.item.id);
+    if (andTake) { take('items', r.item); toast('Manchete criada e no ar'); }
+    else toast('Manchete criada no espelho — Enter coloca no ar');
+  }
+  async function aiReplace(sg) {
+    const it = selectedManchete();
+    if (!it) return toast('Selecione no espelho a manchete que vai receber o texto', true);
+    const onAir = stateOf('items', it) !== 'off';
+    const s0 = P.summary(it);
+    if (!(await GCUI.confirm({ title: 'Trocar o texto da manchete selecionada?', message: `Antes: ${s0.main}\nDepois: ${sg.headline}${onAir ? '\n\nEla está NO AR: o texto também troca na tela.' : ''}`, tone: onAir ? 'warn' : 'info', confirmText: onAir ? 'Trocar (no ar)' : 'Trocar' }))) return;
+    const r = await post('/api/ai/apply', { id: sg.id, index: sg.index, production: prodId, mode: 'update', itemId: it.id, edited: { title: sg.title, line1: sg.line1, line2: sg.line2, flag: sg.flag } });
+    if (!r.ok) return;
+    await loadProduction();
+    select('items', it.id); flash(it.id);
+    if (onAir) { if (oplock) return lockedToast(); take('items', r.item); }
+    toast(onAir ? 'Manchete trocada no espelho e no ar' : 'Manchete trocada no espelho');
+  }
+  function aiToggle(force) {
+    const open = force !== undefined ? force : !aiOpen();
+    aiDrawer.hidden = !open; $('#aiBtn').classList.toggle('on', open);
+    if (open) {
+      if (!aiUi) {
+        aiUi = GCAI.mount($('#aiMount'), {
+          source: 'producao', noTitle: true,
+          variation: () => activeVariation,
+          actions: aiActions,
+          toast,
+          onPreview: (sg) => { if (sg) showPreview({ kind: 'manchete', data: { title: sg.title, headline: sg.headline, flag: sg.flag } }, 'IA · ' + sg.line1); else previewSelection(); },
+          onGuest: async (g) => { const r = await post(`${base()}/guests`, { name: g.name, role: g.role, duration: Number($('#qDur').value) || 8 }); if (r.ok) { await loadProduction(); toast(`${g.name} adicionado aos convidados`); } },
+          onTicker: async (lines) => {
+            const pos = sel.list === 'items' && sel.id ? prod.items.findIndex((i) => i.id === sel.id) + 1 : prod.items.length;
+            const r = await post(`${base()}/items`, { kind: 'ticker', label: 'IA', data: { items: lines }, position: pos });
+            if (r.ok) { await loadProduction(); select('items', r.item.id); toast('Item de ticker criado no espelho'); }
+          },
+        });
+      } else aiUi.reload();
+      setTimeout(() => aiUi.focus(), 30);
+    } else previewSelection();
+  }
+  $('#aiBtn').addEventListener('click', () => aiToggle());
+  $('#aiClose').addEventListener('click', () => aiToggle(false));
+  document.addEventListener('keydown', (e) => {
+    const typing = /^(input|textarea|select)$/i.test(e.target.tagName || '');
+    if (e.key === 'Escape' && aiOpen() && !document.querySelector('.gcui-back, .qs, .gcai-menu') && (!typing || e.target.closest('#aiDrawer'))) { e.preventDefault(); e.stopPropagation(); aiToggle(false); return; }
+    if (typing || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.gcui-back, .qs')) return;
+    if ((e.key === 'i' || e.key === 'I') && aiStatus && aiStatus.allowed && aiStatus.enabled) { e.preventDefault(); e.stopPropagation(); aiToggle(); }
+  }, true);
+  api('GET', '/api/ai/status').then((r) => { aiStatus = r.ok ? r : null; $('#aiBtn').hidden = !(aiStatus && aiStatus.enabled && aiStatus.allowed); });
+
   loadProfiles().then(() => loadProductionList()).then(connect);
   refreshSavedLogo();
 })();

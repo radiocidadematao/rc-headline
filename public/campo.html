@@ -80,6 +80,15 @@
   .card { margin-top:12px; background:var(--p1); border:1px solid var(--line); border-radius:14px; padding:4px 14px 16px; }
   .card h2 { display:flex; align-items:center; gap:8px; margin:12px 2px 2px; font:800 12.5px var(--font); letter-spacing:.14em; text-transform:uppercase; color:var(--mut); }
   .card h2 .sp { flex:1; }
+  .aicard { padding:12px 14px 14px; }
+  .aiopen { width:100%; display:flex; align-items:center; gap:12px; text-align:left; padding:12px 14px; border-radius:12px; background:linear-gradient(120deg, color-mix(in srgb, #8b5cf6 22%, var(--p2)), var(--p2)); border-color:color-mix(in srgb, #8b5cf6 55%, var(--line2)); }
+  .aiopen .ic { font-size:22px; color:#c4b5fd; }
+  .aiopen b { display:block; font-size:15px; }
+  .aiopen small { color:var(--mut); font-size:12.5px; }
+  .aicard.open .aiopen { padding:8px 12px; }
+  .aicard.open .aiopen small { display:none; }
+  .flashcard { animation:flashc 1.1s ease-out; }
+  @keyframes flashc { 0% { box-shadow:0 0 0 3px var(--sel); } 100% { box-shadow:0 0 0 0 transparent; } }
   .card h2 button { height:30px; padding:0 10px; font-size:12px; letter-spacing:.04em; text-transform:none; font-weight:700; }
 
   /* variação */
@@ -173,7 +182,12 @@
   </section>
 
   <main>
-    <section class="card">
+    <section class="card aicard" id="aiCard" hidden>
+      <button type="button" class="aiopen" id="aiOpen"><span class="ic">✦</span><span><b>Escrever a manchete com IA</b><small>conte o que aconteceu — a IA sugere título e manchete para você aprovar</small></span></button>
+      <div id="aiMount" hidden style="margin-top:12px"></div>
+    </section>
+
+    <section class="card" id="mancheteCard">
       <h2>Manchete</h2>
       <div class="seg" id="varSeg" role="radiogroup" aria-label="Variação">
         <button class="v-normal" data-v="normal" role="radio">NORMAL</button>
@@ -228,6 +242,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="js/gc-ui.js"></script>
+<script src="js/gc-ai.js"></script>
 <script>
 (function () {
   'use strict';
@@ -274,8 +289,41 @@
   $('#themeBtn').addEventListener('click', () => { GCTheme.toggleLight(); syncThemeColor(); });
   function syncThemeColor() { const c = getComputedStyle(document.documentElement).getPropertyValue('--p1').trim(); $('meta[name=theme-color]').setAttribute('content', c || '#0c0d10'); }
 
+  /* ---------------------------------------------------------- Redator IA */
+  let aiUi = null;
+  function useSuggestion(sg) {
+    draft.title = sg.title; draft.headline = sg.headline;
+    fillDraft(); saveDraft(); updateFire(); schedulePreview();
+    if (aiUi) aiUi.markUsed(sg, 'used');
+    const card = $('#mancheteCard');
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    card.classList.remove('flashcard'); void card.offsetWidth; card.classList.add('flashcard');
+    buzz(15);
+    toast(sg.flag === 'urgente' && draft.variation === 'normal' ? 'Manchete preenchida. A IA sugeriu URGENTE — toque em URGENTE se for o caso.' : 'Manchete preenchida — confira e toque em DISPARAR');
+  }
+  async function initAi() {
+    const st = await api('GET', '/api/ai/status');
+    if (!st.ok || !st.enabled || !st.allowed) return;
+    $('#aiCard').hidden = false;
+    $('#aiOpen').addEventListener('click', () => {
+      const m = $('#aiMount');
+      const open = m.hidden;
+      m.hidden = !open; $('#aiCard').classList.toggle('open', open);
+      if (open && !aiUi) {
+        aiUi = GCAI.mount(m, {
+          source: 'campo', compact: true, toast,
+          variation: () => draft.variation,
+          actions: () => [{ label: '✓ Usar na manchete', primary: true, title: 'Preenche o título e a manchete abaixo (você ainda confere e dispara)', onClick: (sg) => useSuggestion(sg) }],
+          onGuest: (g) => { addGuest({ name: g.name, role: g.role }); toast(`${g.name} adicionado aos convidados`); },
+        });
+      }
+      if (open) setTimeout(() => aiUi.focus(), 50);
+    });
+  }
+
   function enterApp() {
     $('#app').hidden = false;
+    initAi();
     $('#who').innerHTML = ''; $('#who').append('Olá, ', Object.assign(document.createElement('b'), { textContent: session.name.split(' ')[0] }));
     loadDraft(); renderGuests(); syncThemeColor();
     poll();
